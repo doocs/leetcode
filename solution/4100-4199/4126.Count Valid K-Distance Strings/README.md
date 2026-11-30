@@ -70,32 +70,130 @@ difficulty: 中等
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：快速幂
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $n$ 达到 $10^5$，不能枚举字符串。按位置累乘也可以：前 $k$ 个位置各有 $26$ 种选法，之后每个位置只须与下标减 $k$ 的字符不同，各有 $25$ 种选法。这一遍扫描是 $O(n)$，限制内能够通过。
+>
+> 乘积里真正变化的只有两类因子。从第 $k$ 位起，每一位都是再乘一个 $25$，把它们逐个乘完并没有新的信息。
+>
+> 约束只连接距离为 $k$ 的下标，所以下标按模 $k$ 分成 $k$ 条互不影响的链。每条链的首字符有 $26$ 种选法，链上其余每个位置有 $25$ 种选法。链的条数是 $k$，其余位置一共 $n-k$ 个，答案就是 $26^k \times 25^{n-k}$。
+>
+> 因此不必沿下标扫描，答案只由两个幂决定。先算 $26^k$，再算 $25^{n-k}$，最后在模 $10^9+7$ 下相乘。Python 交给内置的三参数幂，其余语言按二进制拆分指数。
+
+<!-- thinking:end -->
+
+我们在模 $10^9+7$ 下计算 $26^k \times 25^{n-k}$。距离为 $k$ 的约束只作用于下标差为 $k$ 的位置，下标模 $k$ 相同的位置连成一条链，不同链互不影响。由于 $k<n$，每个余数都至少出现一次，这样的链恰有 $k$ 条。一条链的第一个字符可以任选，有 $26$ 种选法；其后每个字符都不能与链上前一个字符相同，有 $25$ 种选法。首字符以外的位置共有 $n-k$ 个，因此总数就是上述乘积。
+
+$26^k$ 与 $25^{n-k}$ 用快速幂计算。Python 调用三个参数的内置幂，直接得到取模后的结果。其余语言把指数从低位拆开：当前最低位为 $1$ 时把底数乘进结果，然后底数自乘，指数右移一位，直到指数变为 $0$。两个幂相乘后再对 $10^9+7$ 取模。
+
+时间复杂度 $O(\log n)$，空间复杂度 $O(1)$。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def countValidStrings(self, n: int, k: int) -> int:
+        mod = 10**9 + 7
+        return pow(26, k, mod) * pow(25, n - k, mod) % mod
 ```
 
 #### Java
 
 ```java
+class Solution {
+    private static final int MOD = 1_000_000_007;
 
+    public int countValidStrings(int n, int k) {
+        return (int) (pow(26, k) * pow(25, n - k) % MOD);
+    }
+
+    private long pow(long x, int n) {
+        long res = 1;
+        while (n > 0) {
+            if ((n & 1) == 1) {
+                res = res * x % MOD;
+            }
+            x = x * x % MOD;
+            n >>= 1;
+        }
+        return res;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+    static constexpr int MOD = 1'000'000'007;
 
+public:
+    int countValidStrings(int n, int k) {
+        return (long long) pow(26, k) * pow(25, n - k) % MOD;
+    }
+
+    long long pow(long long x, int n) {
+        long long res = 1;
+        while (n) {
+            if (n & 1) {
+                res = res * x % MOD;
+            }
+            x = x * x % MOD;
+            n >>= 1;
+        }
+        return res;
+    }
+};
 ```
 
 #### Go
 
 ```go
+const mod = 1_000_000_007
 
+func countValidStrings(n int, k int) int {
+	return pow(26, k) * pow(25, n-k) % mod
+}
+
+func pow(x, n int) int {
+	res := 1
+	for n > 0 {
+		if n&1 == 1 {
+			res = res * x % mod
+		}
+		x = x * x % mod
+		n >>= 1
+	}
+	return res
+}
+```
+
+#### TypeScript
+
+```ts
+const MOD = 1_000_000_007n;
+
+function countValidStrings(n: number, k: number): number {
+    return Number((pow(26n, k) * pow(25n, n - k)) % MOD);
+}
+
+function pow(x: bigint, n: number): bigint {
+    let res = 1n;
+    while (n > 0) {
+        if (n & 1) {
+            res = (res * x) % MOD;
+        }
+        x = (x * x) % MOD;
+        n >>= 1;
+    }
+    return res;
+}
 ```
 
 <!-- tabs:end -->
