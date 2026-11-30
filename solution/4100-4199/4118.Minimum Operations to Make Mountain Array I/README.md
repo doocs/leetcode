@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: 中等
+rating: 2035
+source: 第 196 场双周赛 Q3
 ---
 
 <!-- problem:start -->

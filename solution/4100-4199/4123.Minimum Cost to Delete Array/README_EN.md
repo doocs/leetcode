@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Hard
+rating: 2020
+source: Weekly Contest 529 Q4
 ---
 
 <!-- problem:start -->

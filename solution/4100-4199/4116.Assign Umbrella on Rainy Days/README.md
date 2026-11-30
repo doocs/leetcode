@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: 简单
+rating: 1428
+source: 第 196 场双周赛 Q1
 ---
 
 <!-- problem:start -->

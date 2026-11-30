@@ -35,6 +35,13 @@ comments: true
 
 ## 往期竞赛
 
+#### 第 530 场周赛(2026-11-29 10:30, 90 分钟) 参赛人数 940
+
+- [4125. 找出镜像例外](/solution/4100-4199/4125.Find%20the%20Mirror%20Exception/README.md)
+- [4126. 统计有效的 K 距离字符串数目](/solution/4100-4199/4126.Count%20Valid%20K-Distance%20Strings/README.md)
+- [4127. 最大广告牌收益](/solution/4100-4199/4127.Maximum%20Billboard%20Revenue/README.md)
+- [4128. 查询子数组加权和](/solution/4100-4199/4128.Weighted%20Range%20Sum%20Queries/README.md)
+
 #### 第 529 场周赛(2026-11-22 10:30, 90 分钟) 参赛人数 925
 
 - [4120. 统计优势元素的数量](/solution/4100-4199/4120.Count%20Dominant%20Elements/README.md)
