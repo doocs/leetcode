@@ -72,32 +72,131 @@ difficulty: 简单
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：哈希表
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $n$ 不超过 $100$，每个数也不超过 $100$。对每个数反转后再线性扫描数组，判断反转值是否出现，时间上也能通过。
+>
+> 扫描只为了回答同一个问题：反转后的整数在不在 $\textit{nums}$ 里。同一组数会被反复遍历。
+>
+> 把全部数值放进哈希集合后，存在性查询与数组长度无关。题目保证不同的镜像例外至多一个，第一次找不到就可以返回。
+>
+> 因此先建集合，再按输入顺序逐个反转。集合记下所有原值，取余和整除只负责生成当前数的反转值。
+
+<!-- thinking:end -->
+
+我们先把 $\textit{nums}$ 中的整数放入哈希集合。随后按原顺序枚举每个整数 $x$，用 $t$ 保存 $x$，反复把 $t$ 的末位接到 $y$ 的末尾，再令 $t$ 整除 $10$，直到 $t$ 变为 $0$，得到忽略前导零后的反转值 $y$。若 $y$ 不在集合中，则 $x$ 就是镜像例外，直接返回。若每个数的反转值都在集合中，返回 $-1$。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 是数组长度。每个数至多三位，反转可以看成常数时间。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def findMirrorException(self, nums: list[int]) -> int:
+        st = set(nums)
+        for x in nums:
+            y, t = 0, x
+            t = x
+            while t:
+                y = y * 10 + t % 10
+                t //= 10
+            if y not in st:
+                return x
+        return -1
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int findMirrorException(int[] nums) {
+        Set<Integer> st = new HashSet<>();
+        for (int x : nums) {
+            st.add(x);
+        }
+        for (int x : nums) {
+            int y = 0, t = x;
+            while (t > 0) {
+                y = y * 10 + t % 10;
+                t /= 10;
+            }
+            if (!st.contains(y)) {
+                return x;
+            }
+        }
+        return -1;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    int findMirrorException(vector<int>& nums) {
+        unordered_set<int> st(nums.begin(), nums.end());
+        for (int x : nums) {
+            int y = 0, t = x;
+            while (t) {
+                y = y * 10 + t % 10;
+                t /= 10;
+            }
+            if (!st.count(y)) {
+                return x;
+            }
+        }
+        return -1;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func findMirrorException(nums []int) int {
+	st := make(map[int]bool)
+	for _, x := range nums {
+		st[x] = true
+	}
+	for _, x := range nums {
+		y, t := 0, x
+		for t > 0 {
+			y = y*10 + t%10
+			t /= 10
+		}
+		if !st[y] {
+			return x
+		}
+	}
+	return -1
+}
+```
 
+#### TypeScript
+
+```ts
+function findMirrorException(nums: number[]): number {
+    const st = new Set(nums);
+    for (const x of nums) {
+        let y = 0;
+        let t = x;
+        while (t > 0) {
+            y = y * 10 + (t % 10);
+            t = Math.floor(t / 10);
+        }
+        if (!st.has(y)) {
+            return x;
+        }
+    }
+    return -1;
+}
 ```
 
 <!-- tabs:end -->
