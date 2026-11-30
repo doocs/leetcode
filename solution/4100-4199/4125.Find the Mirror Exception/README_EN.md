@@ -66,32 +66,131 @@ difficulty: Easy
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Hash Table
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> $n$ is at most $100$, and each value is at most $100$. Reversing a number and scanning the array for that reverse still fits the limits.
+>
+> The scan only answers whether the reversed integer occurs in $\textit{nums}$, and the same array is walked again for every value.
+>
+> A hash set of the values makes that test independent of the array length. At most one distinct mirror exception exists, so the first missing reverse is the answer.
+>
+> Build the set before the scan, then reverse each value in input order. The set records every original value, and the remainder-and-division loop only builds the reverse of the current number.
+
+<!-- thinking:end -->
+
+Put every integer of $\textit{nums}$ into a hash set. Then walk the array in its original order. For each integer $x$, copy it into $t$ and build $y$ by appending the last digit of $t$ and dividing $t$ by $10$ until $t$ becomes $0$. Leading zeros disappear because they are never written. If $y$ is absent from the set, return $x$. If every reverse is present, return $-1$.
+
+The time complexity is $O(n)$, and the space complexity is $O(n)$, where $n$ is the length of $\textit{nums}$. Each value has at most three digits, so reversing one number takes constant time.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def findMirrorException(self, nums: list[int]) -> int:
+        st = set(nums)
+        for x in nums:
+            y, t = 0, x
+            t = x
+            while t:
+                y = y * 10 + t % 10
+                t //= 10
+            if y not in st:
+                return x
+        return -1
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int findMirrorException(int[] nums) {
+        Set<Integer> st = new HashSet<>();
+        for (int x : nums) {
+            st.add(x);
+        }
+        for (int x : nums) {
+            int y = 0, t = x;
+            while (t > 0) {
+                y = y * 10 + t % 10;
+                t /= 10;
+            }
+            if (!st.contains(y)) {
+                return x;
+            }
+        }
+        return -1;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    int findMirrorException(vector<int>& nums) {
+        unordered_set<int> st(nums.begin(), nums.end());
+        for (int x : nums) {
+            int y = 0, t = x;
+            while (t) {
+                y = y * 10 + t % 10;
+                t /= 10;
+            }
+            if (!st.count(y)) {
+                return x;
+            }
+        }
+        return -1;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func findMirrorException(nums []int) int {
+	st := make(map[int]bool)
+	for _, x := range nums {
+		st[x] = true
+	}
+	for _, x := range nums {
+		y, t := 0, x
+		for t > 0 {
+			y = y*10 + t%10
+			t /= 10
+		}
+		if !st[y] {
+			return x
+		}
+	}
+	return -1
+}
+```
 
+#### TypeScript
+
+```ts
+function findMirrorException(nums: number[]): number {
+    const st = new Set(nums);
+    for (const x of nums) {
+        let y = 0;
+        let t = x;
+        while (t > 0) {
+            y = y * 10 + (t % 10);
+            t = Math.floor(t / 10);
+        }
+        if (!st.has(y)) {
+            return x;
+        }
+    }
+    return -1;
+}
 ```
 
 <!-- tabs:end -->
