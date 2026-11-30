@@ -1,8 +1,5 @@
-import java.util.*;
-
 class Solution {
     public int maximumSaleItems(int[][] items, int budget) {
-        int n = items.length;
         int maxF = 0, minP = Integer.MAX_VALUE;
 
         for (int[] item : items) {
@@ -30,7 +27,7 @@ class Solution {
             int f = item[0], p = item[1];
 
             if (cnt[f] > 0 && p <= 2 * minP) {
-                deals.add(new int[]{p, cnt[f]});
+                deals.add(new int[] {p, cnt[f]});
             }
         }
 

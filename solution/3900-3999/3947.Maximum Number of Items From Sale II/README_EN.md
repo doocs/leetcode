@@ -89,19 +89,27 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Greedy
 
 <!-- thinking:start -->
 
 > **Thinking**
 >
-> Compared with part I, both the number of items and the budget are huge, so knapsack is gone. Free gifts follow divisibility and each $\textit{factor}$ is at most $n$, so multiples can count how many types a factor unlocks.
+> $n$ reaches $10^5$ and the budget reaches $10^9$, so a knapsack over the budget does not fit.
 >
-> The shape of an optimum is still “one paid trigger plus leftover budget on the cheapest item”. Each candidate first item’s gift count must be obtained in near-linear time and compared against its price.
+> Buying one item can unlock at most one other item whose factor it divides, and each ordered pair can be used only once. The number of gifts one item can trigger is therefore the number of item types whose factor is a multiple of its factor, minus one.
 >
-> This directory has no implemented solution yet; the walkthrough stops at replacing the knapsack by a multiples count.
+> One purchase plus one gift yields two items. The purchase does not lose items when its price is at most the cost of two cheapest items. Cheaper pairs are better, so the candidates are taken in increasing price order.
+>
+> Count every factor's gift quota by enumerating multiples, and keep an item only when that quota is positive and its price is at most twice the minimum price. After sorting by price, buy as many copies as the quota and the budget allow, counting two items each time. The leftover budget buys the cheapest item.
 
 <!-- thinking:end -->
+
+Buying an item whose factor is $f$ can earn one free item: the two items are different types, $f$ divides the other factor, and each ordered pair is used at most once. Let $\textit{freq}[f]$ be the number of item types whose factor equals $f$. Summing over multiples and then subtracting one gives the number of gifts that item can trigger.
+
+Let $p_{\min}$ be the lowest price. Paying $p$ for one item and receiving one gift produces two items. Buying two copies of the cheapest item costs $2p_{\min}$. Keep an item only when its gift quota is positive and $p\le 2p_{\min}$, then buy those items in increasing order of $p$. If the current quota is $g$, buy $t=\min(g,\lfloor\textit{budget}/p\rfloor)$ copies, add $2t$ to the answer, and subtract $tp$ from the budget. After the scan, the leftover budget is spent on items of price $p_{\min}$.
+
+The time complexity is $O(n\log n)$, and the space complexity is $O(n)$, where $n$ is the number of item types.
 
 <!-- tabs:start -->
 
@@ -109,8 +117,7 @@ tags:
 
 ```python
 class Solution:
-    def maximumSaleItems(self, items: List[List[int]], budget: int) -> int:
-        n = len(items)
+    def maximumSaleItems(self, items: list[list[int]], budget: int) -> int:
         mn = min(p for f, p in items)
         mx = max(f for f, p in items)
 
@@ -124,11 +131,7 @@ class Solution:
                 cnt[f] += freq[j]
             cnt[f] -= 1
 
-        deals = [
-            (p, cnt[f])
-            for f, p in items
-            if cnt[f] > 0 and p <= 2 * mn
-        ]
+        deals = [(p, cnt[f]) for f, p in items if cnt[f] > 0 and p <= 2 * mn]
 
         deals.sort()
 
@@ -144,11 +147,8 @@ class Solution:
 #### Java
 
 ```java
-import java.util.*;
-
 class Solution {
     public int maximumSaleItems(int[][] items, int budget) {
-        int n = items.length;
         int maxF = 0, minP = Integer.MAX_VALUE;
 
         for (int[] item : items) {
@@ -176,7 +176,7 @@ class Solution {
             int f = item[0], p = item[1];
 
             if (cnt[f] > 0 && p <= 2 * minP) {
-                deals.add(new int[]{p, cnt[f]});
+                deals.add(new int[] {p, cnt[f]});
             }
         }
 
@@ -201,7 +201,7 @@ class Solution {
 class Solution {
 public:
     int maximumSaleItems(vector<vector<int>>& items, int budget) {
-        int n = items.size(), mx = 0, mn = INT_MAX;
+        int mx = 0, mn = INT_MAX;
 
         for (auto& a : items) {
             mx = max(mx, a[0]);
@@ -236,7 +236,7 @@ public:
             budget -= take * p;
         }
 
-        return ans + budget / mn;
+        return (int) (ans + budget / mn);
     }
 };
 ```
@@ -244,61 +244,57 @@ public:
 #### Go
 
 ```go
-import "sort"
-
 func maximumSaleItems(items [][]int, budget int) int {
-    n := len(items)
-    freq := make([]int, n+1)
-    gain := make([]int, n+1)
+	n := len(items)
+	freq := make([]int, n+1)
+	gain := make([]int, n+1)
 
-    minPrice := int(^uint(0) >> 1)
+	minPrice := int(^uint(0) >> 1)
 
-    for _, item := range items {
-        freq[item[0]]++
-        minPrice = min(minPrice, item[1])
-    }
+	for _, item := range items {
+		freq[item[0]]++
+		minPrice = min(minPrice, item[1])
+	}
 
-    for f := 1; f <= n; f++ {
-        for j := f; j <= n; j += f {
-            gain[f] += freq[j]
-        }
-        gain[f]--
-    }
+	for f := 1; f <= n; f++ {
+		for j := f; j <= n; j += f {
+			gain[f] += freq[j]
+		}
+		gain[f]--
+	}
 
-    type Deal struct {
-        price, count int
-    }
+	type Deal struct {
+		price, count int
+	}
 
-    deals := []Deal{}
+	deals := []Deal{}
 
-    for _, item := range items {
-        f, p := item[0], item[1]
-        if gain[f] > 0 && p <= 2*minPrice {
-            deals = append(deals, Deal{p, gain[f]})
-        }
-    }
+	for _, item := range items {
+		f, p := item[0], item[1]
+		if gain[f] > 0 && p <= 2*minPrice {
+			deals = append(deals, Deal{p, gain[f]})
+		}
+	}
 
-    sort.Slice(deals, func(i, j int) bool {
-        return deals[i].price < deals[j].price
-    })
+	sort.Slice(deals, func(i, j int) bool {
+		return deals[i].price < deals[j].price
+	})
 
-    ans := 0
+	ans := 0
 
-    for _, d := range deals {
-        take := min(d.count, budget/d.price)
-        ans += 2 * take
-        budget -= take * d.price
-    }
+	for _, d := range deals {
+		take := min(d.count, budget/d.price)
+		ans += 2 * take
+		budget -= take * d.price
+	}
 
-    return ans + budget/minPrice
+	return ans + budget/minPrice
 }
 ```
 
 #### Rust
 
 ```rs
-use std::collections::BTreeMap;
-
 impl Solution {
     pub fn maximum_sale_items(items: Vec<Vec<i32>>, budget: i32) -> i32 {
         let n = items.len();
@@ -311,7 +307,6 @@ impl Solution {
         }
 
         let mut cnt = vec![0i64; n + 1];
-
         for f in 1..=n {
             for j in (f..=n).step_by(f) {
                 cnt[f] += freq[j];
@@ -319,26 +314,23 @@ impl Solution {
             cnt[f] -= 1;
         }
 
-        let mut deals = BTreeMap::<i64, i64>::new();
-
+        let mut deals = Vec::new();
         for item in &items {
             let f = item[0] as usize;
             let p = item[1] as i64;
-
             if cnt[f] > 0 && p <= 2 * min_price {
-                *deals.entry(p).or_insert(0) += cnt[f];
+                deals.push((p, cnt[f]));
             }
         }
+        deals.sort_unstable();
 
         let mut budget = budget as i64;
         let mut ans = 0i64;
-
         for (price, count) in deals {
             let take = count.min(budget / price);
             ans += take * 2;
             budget -= take * price;
         }
-
         (ans + budget / min_price) as i32
     }
 }

@@ -1,6 +1,5 @@
 class Solution:
-    def maximumSaleItems(self, items: List[List[int]], budget: int) -> int:
-        n = len(items)
+    def maximumSaleItems(self, items: list[list[int]], budget: int) -> int:
         mn = min(p for f, p in items)
         mx = max(f for f, p in items)
 
@@ -14,11 +13,7 @@ class Solution:
                 cnt[f] += freq[j]
             cnt[f] -= 1
 
-        deals = [
-            (p, cnt[f])
-            for f, p in items
-            if cnt[f] > 0 and p <= 2 * mn
-        ]
+        deals = [(p, cnt[f]) for f, p in items if cnt[f] > 0 and p <= 2 * mn]
 
         deals.sort()
 

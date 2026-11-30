@@ -1,7 +1,7 @@
 class Solution {
 public:
     int maximumSaleItems(vector<vector<int>>& items, int budget) {
-        int n = items.size(), mx = 0, mn = INT_MAX;
+        int mx = 0, mn = INT_MAX;
 
         for (auto& a : items) {
             mx = max(mx, a[0]);
@@ -36,6 +36,6 @@ public:
             budget -= take * p;
         }
 
-        return ans + budget / mn;
+        return (int) (ans + budget / mn);
     }
 };
