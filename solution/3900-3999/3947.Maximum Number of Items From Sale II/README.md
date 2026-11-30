@@ -91,70 +91,35 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：贪心
 
 <!-- thinking:start -->
 
 > **思考**
 >
-> 相对 I，物品数与预算都升到很大，背包不再可行。赠送图由因子关系决定， $\textit{factor}$ 不超过 $n$，可按倍数计数每个因子能带走多少种类。
+> $n$ 达到 $10^5$，预算达到 $10^9$，按预算做背包无法通过。
 >
-> 最优策略仍是「花一笔钱触发一次赠送，其余预算全买最便宜」。需要在线性或线性对数时间内对每个候选第一种物品算出赠送量，再与单价比较。
+> 买下一件物品，最多再白拿一件因子被它整除、且不是它自己的物品，每种有序对只能用一次。因此一件物品能触发的赠送次数，等于因子是它的倍数的物品种数减一。
 >
-> 仓库中该题尚无实现代码，思考止于「倍数计数替代背包」。
+> 一次购买加上一次赠送得到两件物品，只有单价严格小于两件最便宜物品的花费时才更划算。这种搭配越便宜越好，所以按单价从低到高取。
+>
+> 先按倍数把每个因子的赠送额度算出来，再按价格排序。当前额度买不满时，剩下的钱已经不够再买同样贵或更贵的搭配，于是停下，余额全部用来买最便宜的物品。
 
 <!-- thinking:end -->
 
+买下一件因子为 $f$ 的物品，可以免费获得另一件物品：两者不是同一种，且 $f$ 整除对方的因子，每种有序对最多使用一次。令 $\textit{freq}[f]$ 为因子等于 $f$ 的物品种数， $\textit{divCount}[f]$ 为因子是 $f$ 的倍数的物品种数。一件因子为 $f$ 的物品最多带来 $\textit{divCount}[f]-1$ 次赠送。 $\textit{divCount}$ 按倍数枚举得到。
+
+记最低单价为 $p_{\min}$。花 $p$ 买一件并拿到一件赠品，得到两件物品；直接买两件最便宜的物品要花 $2p_{\min}$。因此只考虑 $p<2p_{\min}$ 且赠送次数为正的物品，并按 $p$ 从小到大购买。设当前物品的赠送额度为 $g$，还能买 $t=\min(g,\lfloor\textit{budget}/p\rfloor)$ 件，答案增加 $2t$，预算减去 $tp$。若 $t<g$，剩余预算已经小于 $p$，后面的物品不会更便宜，停止。最后把剩余预算全部用来购买单价为 $p_{\min}$ 的物品。
+
+时间复杂度 $O(n\log n)$，空间复杂度 $O(n)$。其中 $n$ 是物品种数。
+
 <!-- tabs:start -->
-
-#### Python
-
-```python
-class Solution(object):
-    def maximumSaleItems(self, items, budget):
-        n = len(items)
-        freq = [0] * (n + 1)
-        min_price = float('inf')
-
-        for factor, price in items:
-            freq[factor] += 1
-            if price < min_price:
-                min_price = price
-
-        div_count = [0] * (n + 1)
-        for f in range(1, n + 1):
-            if freq[f]:
-                for m in range(f, n + 1, f):
-                    div_count[f] += freq[m]
-
-        sorted_items = sorted((price, div_count[factor] - 1) for factor, price in items)
-
-        ans = 0
-        rem = budget
-        limit = 2 * min_price
-
-        for price, gain in sorted_items:
-            if price >= limit:
-                break
-            if gain <= 0:
-                continue
-
-            can_buy = min(gain, rem // price)
-            ans += can_buy * 2
-            rem -= can_buy * price
-
-            if can_buy < gain:
-                break
-
-        ans += int(rem // min_price)
-        return ans
-```
 
 #### Python3
 
 ```python
-cclass Solution:
-    def maximumSaleItems(self, items: List[List[int]], budget: int) -> int:
+class Solution:
+    def maximumSaleItems(self, items: list[list[int]], budget: int) -> int:
         n = len(items)
         freq = [0] * (n + 1)
         min_price = float('inf')
@@ -283,7 +248,7 @@ public:
             if (price >= 2LL * min_price) break;
             if (gain <= 0) continue;
 
-            long long can_buy = min((long long)gain, rem / price);
+            long long can_buy = min((long long) gain, rem / price);
             ans += can_buy * 2;
             rem -= can_buy * price;
 
@@ -369,29 +334,52 @@ func maximumSaleItems(items [][]int, budget int) int {
 ```ts
 function maximumSaleItems(items: number[][], budget: number): number {
     const n = items.length;
-    const have: number[] = Array(n + 1).fill(0); // have[f]: items with factor f
-    let cheapest = Infinity;
-    for (const [factor, price] of items) {
-        have[factor]++;
-        cheapest = Math.min(cheapest, price);
-    }
-    const deals: number[] = Array(n + 1).fill(-1); // counted when an item is reached
+    const freq = new Array<number>(n + 1).fill(0);
+    let minPrice = Infinity;
 
-    const worth = items.filter(([, price]) => price < 2 * cheapest);
-    const heap = MinPriorityQueue.fromArray(worth, ([, price]) => price); // built in O(n)
-    let copies = 0;
-    while (!heap.isEmpty() && heap.front()![1] <= budget) {
-        // the cheapest deal left is affordable
-        const [factor, price] = heap.dequeue()!;
-        if (deals[factor] < 0)
-            // from -1: the item itself is not a deal
-            for (let multiple = factor; multiple <= n; multiple += factor)
-                deals[factor] += have[multiple];
-        const pairs = Math.min(deals[factor], Math.floor(budget / price));
-        copies += 2 * pairs;
-        budget -= pairs * price;
+    for (const item of items) {
+        freq[item[0]]++;
+        if (item[1] < minPrice) {
+            minPrice = item[1];
+        }
     }
-    return copies + Math.floor(budget / cheapest);
+
+    const divCount = new Array<number>(n + 1).fill(0);
+    for (let f = 1; f <= n; f++) {
+        if (freq[f] === 0) {
+            continue;
+        }
+        for (let m = f; m <= n; m += f) {
+            divCount[f] += freq[m];
+        }
+    }
+
+    const sortedItems = items.map(item => [item[1], divCount[item[0]] - 1]);
+    sortedItems.sort((a, b) => a[0] - b[0]);
+
+    let rem = budget;
+    let ans = 0;
+    const limit = 2 * minPrice;
+
+    for (const [price, gain] of sortedItems) {
+        if (price >= limit) {
+            break;
+        }
+        if (gain <= 0) {
+            continue;
+        }
+
+        const canBuy = Math.min(gain, Math.floor(rem / price));
+        ans += canBuy * 2;
+        rem -= canBuy * price;
+
+        if (canBuy < gain) {
+            break;
+        }
+    }
+
+    ans += Math.floor(rem / minPrice);
+    return ans;
 }
 ```
 
@@ -451,12 +439,16 @@ public class Solution {
 
         foreach (var item in items) {
             freq[item[0]]++;
-            if (item[1] < minPrice) minPrice = item[1];
+            if (item[1] < minPrice) {
+                minPrice = item[1];
+            }
         }
 
         int[] divCount = new int[n + 1];
         for (int f = 1; f <= n; f++) {
-            if (freq[f] == 0) continue;
+            if (freq[f] == 0) {
+                continue;
+            }
             for (int m = f; m <= n; m += f) {
                 divCount[f] += freq[m];
             }
@@ -474,14 +466,20 @@ public class Solution {
         long limit = 2L * minPrice;
 
         foreach (var (price, gain) in sortedItems) {
-            if (price >= limit) break;
-            if (gain <= 0) continue;
+            if (price >= limit) {
+                break;
+            }
+            if (gain <= 0) {
+                continue;
+            }
 
             long canBuy = Math.Min((long)gain, rem / price);
             ans += canBuy * 2;
             rem -= canBuy * price;
 
-            if (canBuy < gain) break;
+            if (canBuy < gain) {
+                break;
+            }
         }
 
         ans += rem / minPrice;
