@@ -1,5 +1,5 @@
 {
-  "cache_date": 1795695078,
+  "cache_date": 1796008936,
   "page_authors": {
     "solution/0000-0099/0001.Two Sum/README.md": {
       "authors": [
@@ -140221,7 +140221,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795344333
+      "retrieved": 1796008313
     },
     "solution/CONTEST_README.md": {
       "authors": [
@@ -140232,7 +140232,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795344339
+      "retrieved": 1796008343
     },
     "solution/4000-4099/4049.Count Values With Equally Spaced Occurrences II/README_EN.md": {
       "authors": [
@@ -141761,7 +141761,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795313441
+      "retrieved": 1796008343
     },
     "solution/4100-4199/4118.Minimum Operations to Make Mountain Array I/README.md": {
       "authors": [
@@ -141772,7 +141772,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795309746
+      "retrieved": 1796008343
     },
     "solution/4100-4199/4116.Assign Umbrella on Rainy Days/README.md": {
       "authors": [
@@ -141783,7 +141783,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795313441
+      "retrieved": 1796008343
     },
     "solution/4100-4199/4119.Minimum Set Bits in a Valid Integer/README.md": {
       "authors": [
@@ -141794,7 +141794,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795309746
+      "retrieved": 1796008343
     },
     "solution/4100-4199/4116.Assign Umbrella on Rainy Days/README_EN.md": {
       "authors": [
@@ -141805,7 +141805,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795313464
+      "retrieved": 1796008313
     },
     "solution/4100-4199/4117.Minimum Range After Sum Operations/README_EN.md": {
       "authors": [
@@ -141816,7 +141816,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795313464
+      "retrieved": 1796008313
     },
     "solution/4100-4199/4118.Minimum Operations to Make Mountain Array I/README_EN.md": {
       "authors": [
@@ -141827,7 +141827,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795309750
+      "retrieved": 1796008313
     },
     "solution/4100-4199/4119.Minimum Set Bits in a Valid Integer/README_EN.md": {
       "authors": [
@@ -141838,7 +141838,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795309750
+      "retrieved": 1796008313
     },
     "solution/4100-4199/4123.Minimum Cost to Delete Array/README_EN.md": {
       "authors": [
@@ -141849,7 +141849,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795344333
+      "retrieved": 1796008313
     },
     "solution/4100-4199/4121.Minimum Cost to Make All Array Elements Equal/README_EN.md": {
       "authors": [
@@ -141860,7 +141860,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795693251
+      "retrieved": 1796008313
     },
     "solution/4100-4199/4120.Count Dominant Elements/README_EN.md": {
       "authors": [
@@ -141871,7 +141871,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795693251
+      "retrieved": 1796008313
     },
     "solution/4100-4199/4122.Earliest Signal Activation Times/README_EN.md": {
       "authors": [
@@ -141882,7 +141882,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795344333
+      "retrieved": 1796008313
     },
     "solution/4100-4199/4121.Minimum Cost to Make All Array Elements Equal/README.md": {
       "authors": [
@@ -141893,7 +141893,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795693244
+      "retrieved": 1796008343
     },
     "solution/4100-4199/4123.Minimum Cost to Delete Array/README.md": {
       "authors": [
@@ -141904,7 +141904,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795344339
+      "retrieved": 1796008343
     },
     "solution/4100-4199/4120.Count Dominant Elements/README.md": {
       "authors": [
@@ -141915,7 +141915,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795693244
+      "retrieved": 1796008343
     },
     "solution/4100-4199/4122.Earliest Signal Activation Times/README.md": {
       "authors": [
@@ -141926,7 +141926,117 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1795344339
+      "retrieved": 1796008343
+    },
+    "solution/4100-4199/4124.Minimum Operations to Make Mountain Array II/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1796008313
+    },
+    "solution/4100-4199/4125.Find the Mirror Exception/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1796008313
+    },
+    "solution/4100-4199/4126.Count Valid K-Distance Strings/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1796008313
+    },
+    "solution/4100-4199/4128.Weighted Range Sum Queries/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1796008313
+    },
+    "solution/4100-4199/4127.Maximum Billboard Revenue/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1796008313
+    },
+    "solution/4100-4199/4126.Count Valid K-Distance Strings/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1796008343
+    },
+    "solution/4100-4199/4125.Find the Mirror Exception/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1796008343
+    },
+    "solution/4100-4199/4124.Minimum Operations to Make Mountain Array II/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1796008343
+    },
+    "solution/4100-4199/4127.Maximum Billboard Revenue/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1796008343
+    },
+    "solution/4100-4199/4128.Weighted Range Sum Queries/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1796008343
     }
   }
 }
