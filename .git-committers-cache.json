@@ -1,5 +1,5 @@
 {
-  "cache_date": 1796039771,
+  "cache_date": 1796040797,
   "page_authors": {
     "solution/0000-0099/0001.Two Sum/README.md": {
       "authors": [
@@ -137948,13 +137948,19 @@
     "solution/3900-3999/3947.Maximum Number of Items From Sale II/README.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1794483603
+      "retrieved": 1796040463
     },
     "solution/3900-3999/3948.Lexicographically Maximum MEX Array/README.md": {
       "authors": [
@@ -137992,13 +137998,19 @@
     "solution/3900-3999/3947.Maximum Number of Items From Sale II/README_EN.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1789193706
+      "retrieved": 1796040459
     },
     "solution/3900-3999/3946.Maximum Number of Items From Sale I/README_EN.md": {
       "authors": [
