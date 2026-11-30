@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Easy
+rating: 1428
+source: Biweekly Contest 196 Q1
 ---
 
 <!-- problem:start -->
