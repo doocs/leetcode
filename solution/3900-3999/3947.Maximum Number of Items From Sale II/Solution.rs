@@ -3,37 +3,47 @@ impl Solution {
         let n = items.len();
         let mut freq = vec![0i64; n + 1];
         let mut min_price = i64::MAX;
-
         for item in &items {
-            freq[item[0] as usize] += 1;
-            min_price = min_price.min(item[1] as i64);
+            let factor = item[0] as usize;
+            let price = item[1] as i64;
+            freq[factor] += 1;
+            min_price = min_price.min(price);
         }
 
-        let mut cnt = vec![0i64; n + 1];
+        let mut div_count = vec![0i64; n + 1];
         for f in 1..=n {
-            for j in (f..=n).step_by(f) {
-                cnt[f] += freq[j];
+            if freq[f] == 0 {
+                continue;
             }
-            cnt[f] -= 1;
-        }
-
-        let mut deals = Vec::new();
-        for item in &items {
-            let f = item[0] as usize;
-            let p = item[1] as i64;
-            if cnt[f] > 0 && p <= 2 * min_price {
-                deals.push((p, cnt[f]));
+            for m in (f..=n).step_by(f) {
+                div_count[f] += freq[m];
             }
         }
-        deals.sort_unstable();
 
-        let mut budget = budget as i64;
+        let mut sorted_items: Vec<(i64, i64)> = items
+            .iter()
+            .map(|item| (item[1] as i64, div_count[item[0] as usize] - 1))
+            .collect();
+        sorted_items.sort_unstable();
+
         let mut ans = 0i64;
-        for (price, count) in deals {
-            let take = count.min(budget / price);
-            ans += take * 2;
-            budget -= take * price;
+        let mut rem = budget as i64;
+        let limit = 2 * min_price;
+        for (price, gain) in sorted_items {
+            if price >= limit {
+                break;
+            }
+            if gain <= 0 {
+                continue;
+            }
+            let can_buy = gain.min(rem / price);
+            ans += can_buy * 2;
+            rem -= can_buy * price;
+            if can_buy < gain {
+                break;
+            }
         }
-        (ans + budget / min_price) as i32
+        ans += rem / min_price;
+        ans as i32
     }
 }

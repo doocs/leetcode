@@ -1,46 +1,48 @@
 class Solution {
     public int maximumSaleItems(int[][] items, int budget) {
-        int maxF = 0, minP = Integer.MAX_VALUE;
-
-        for (int[] item : items) {
-            maxF = Math.max(maxF, item[0]);
-            minP = Math.min(minP, item[1]);
-        }
-
-        int[] freq = new int[maxF + 1];
-        int[] cnt = new int[maxF + 1];
+        int n = items.length;
+        int[] freq = new int[n + 1];
+        int minPrice = Integer.MAX_VALUE;
 
         for (int[] item : items) {
             freq[item[0]]++;
+            minPrice = Math.min(minPrice, item[1]);
         }
 
-        for (int f = 1; f <= maxF; f++) {
-            for (int j = f; j <= maxF; j += f) {
-                cnt[f] += freq[j];
-            }
-            cnt[f]--;
-        }
-
-        List<int[]> deals = new ArrayList<>();
-
-        for (int[] item : items) {
-            int f = item[0], p = item[1];
-
-            if (cnt[f] > 0 && p <= 2 * minP) {
-                deals.add(new int[] {p, cnt[f]});
+        int[] divCount = new int[n + 1];
+        for (int f = 1; f <= n; f++) {
+            if (freq[f] == 0) continue;
+            for (int m = f; m <= n; m += f) {
+                divCount[f] += freq[m];
             }
         }
 
-        deals.sort(Comparator.comparingInt(a -> a[0]));
-
-        int ans = 0;
-
-        for (int[] deal : deals) {
-            int take = Math.min(deal[1], budget / deal[0]);
-            ans += take * 2;
-            budget -= take * deal[0];
+        int[][] sortedItems = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            sortedItems[i][0] = items[i][1];
+            sortedItems[i][1] = divCount[items[i][0]] - 1;
         }
 
-        return ans + budget / minP;
+        Arrays.sort(sortedItems, Comparator.comparingInt(a -> a[0]));
+
+        long rem = budget;
+        long ans = 0;
+        long limit = 2L * minPrice;
+
+        for (int[] item : sortedItems) {
+            int price = item[0];
+            int gain = item[1];
+            if (price >= limit) break;
+            if (gain <= 0) continue;
+
+            long canBuy = Math.min((long) gain, rem / price);
+            ans += canBuy * 2;
+            rem -= canBuy * price;
+
+            if (canBuy < gain) break;
+        }
+
+        ans += rem / minPrice;
+        return (int) ans;
     }
 }

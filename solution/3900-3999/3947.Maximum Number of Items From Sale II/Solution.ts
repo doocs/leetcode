@@ -1,39 +1,49 @@
 function maximumSaleItems(items: number[][], budget: number): number {
     const n = items.length;
-    const freq = new Array(n + 1).fill(0);
-    const cnt = new Array(n + 1).fill(0);
-
+    const freq = new Array<number>(n + 1).fill(0);
     let minPrice = Infinity;
 
-    for (const [f, p] of items) {
-        freq[f]++;
-        minPrice = Math.min(minPrice, p);
+    for (const item of items) {
+        freq[item[0]]++;
+        if (item[1] < minPrice) {
+            minPrice = item[1];
+        }
     }
 
+    const divCount = new Array<number>(n + 1).fill(0);
     for (let f = 1; f <= n; f++) {
-        for (let j = f; j <= n; j += f) {
-            cnt[f] += freq[j];
+        if (freq[f] === 0) {
+            continue;
         }
-        cnt[f]--;
-    }
-
-    const deals: number[][] = [];
-
-    for (const [f, p] of items) {
-        if (cnt[f] > 0 && p <= 2 * minPrice) {
-            deals.push([p, cnt[f]]);
+        for (let m = f; m <= n; m += f) {
+            divCount[f] += freq[m];
         }
     }
 
-    deals.sort((a, b) => a[0] - b[0]);
+    const sortedItems = items.map(item => [item[1], divCount[item[0]] - 1]);
+    sortedItems.sort((a, b) => a[0] - b[0]);
 
+    let rem = budget;
     let ans = 0;
+    const limit = 2 * minPrice;
 
-    for (const [price, count] of deals) {
-        const take = Math.min(count, Math.floor(budget / price));
-        ans += take * 2;
-        budget -= take * price;
+    for (const [price, gain] of sortedItems) {
+        if (price >= limit) {
+            break;
+        }
+        if (gain <= 0) {
+            continue;
+        }
+
+        const canBuy = Math.min(gain, Math.floor(rem / price));
+        ans += canBuy * 2;
+        rem -= canBuy * price;
+
+        if (canBuy < gain) {
+            break;
+        }
     }
 
-    return ans + Math.floor(budget / minPrice);
+    ans += Math.floor(rem / minPrice);
+    return ans;
 }

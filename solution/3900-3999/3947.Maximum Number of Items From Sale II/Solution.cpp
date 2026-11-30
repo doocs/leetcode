@@ -1,41 +1,45 @@
 class Solution {
 public:
-    int maximumSaleItems(vector<vector<int>>& items, int budget) {
-        int mx = 0, mn = INT_MAX;
+    long long maximumSaleItems(vector<vector<int>>& items, int budget) {
+        int n = items.size();
+        vector<int> freq(n + 1, 0);
+        int min_price = 2e9;
 
-        for (auto& a : items) {
-            mx = max(mx, a[0]);
-            mn = min(mn, a[1]);
+        for (const auto& item : items) {
+            freq[item[0]]++;
+            min_price = min(min_price, item[1]);
         }
 
-        vector<int> freq(mx + 1), cnt(mx + 1);
-
-        for (auto& a : items)
-            freq[a[0]]++;
-
-        for (int i = 1; i <= mx; i++) {
-            for (int j = i; j <= mx; j += i)
-                cnt[i] += freq[j];
-            cnt[i]--;
+        vector<int> div_count(n + 1, 0);
+        for (int f = 1; f <= n; ++f) {
+            if (freq[f] == 0) continue;
+            for (int m = f; m <= n; m += f) {
+                div_count[f] += freq[m];
+            }
         }
 
-        vector<pair<int, int>> deals;
-
-        for (auto& a : items) {
-            if (cnt[a[0]] > 0 && a[1] <= 2 * mn)
-                deals.push_back({a[1], cnt[a[0]]});
+        vector<pair<int, int>> sorted_items;
+        sorted_items.reserve(n);
+        for (const auto& item : items) {
+            sorted_items.push_back({item[1], div_count[item[0]] - 1});
         }
+        sort(sorted_items.begin(), sorted_items.end());
 
-        sort(deals.begin(), deals.end());
-
+        long long rem = budget;
         long long ans = 0;
 
-        for (auto [p, c] : deals) {
-            int take = min(c, budget / p);
-            ans += 2LL * take;
-            budget -= take * p;
+        for (const auto& [price, gain] : sorted_items) {
+            if (price >= 2LL * min_price) break;
+            if (gain <= 0) continue;
+
+            long long can_buy = min((long long) gain, rem / price);
+            ans += can_buy * 2;
+            rem -= can_buy * price;
+
+            if (can_buy < gain) break;
         }
 
-        return (int) (ans + budget / mn);
+        ans += rem / min_price;
+        return ans;
     }
 };

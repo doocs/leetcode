@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Easy
+rating: 1266
+source: Weekly Contest 529 Q1
 ---
 
 <!-- problem:start -->

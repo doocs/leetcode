@@ -1,46 +1,63 @@
 func maximumSaleItems(items [][]int, budget int) int {
 	n := len(items)
 	freq := make([]int, n+1)
-	gain := make([]int, n+1)
-
-	minPrice := int(^uint(0) >> 1)
+	minPrice := int(2e9)
 
 	for _, item := range items {
 		freq[item[0]]++
-		minPrice = min(minPrice, item[1])
+		if item[1] < minPrice {
+			minPrice = item[1]
+		}
 	}
 
+	divCount := make([]int, n+1)
 	for f := 1; f <= n; f++ {
-		for j := f; j <= n; j += f {
-			gain[f] += freq[j]
+		if freq[f] == 0 {
+			continue
 		}
-		gain[f]--
-	}
-
-	type Deal struct {
-		price, count int
-	}
-
-	deals := []Deal{}
-
-	for _, item := range items {
-		f, p := item[0], item[1]
-		if gain[f] > 0 && p <= 2*minPrice {
-			deals = append(deals, Deal{p, gain[f]})
+		for m := f; m <= n; m += f {
+			divCount[f] += freq[m]
 		}
 	}
 
-	sort.Slice(deals, func(i, j int) bool {
-		return deals[i].price < deals[j].price
+	type pair struct {
+		price int
+		gain  int
+	}
+	sortedItems := make([]pair, n)
+	for i, item := range items {
+		sortedItems[i] = pair{price: item[1], gain: divCount[item[0]] - 1}
+	}
+
+	sort.Slice(sortedItems, func(i, j int) bool {
+		return sortedItems[i].price < sortedItems[j].price
 	})
 
-	ans := 0
+	rem := int64(budget)
+	var ans int64 = 0
+	limit := int64(2) * int64(minPrice)
 
-	for _, d := range deals {
-		take := min(d.count, budget/d.price)
-		ans += 2 * take
-		budget -= take * d.price
+	for _, item := range sortedItems {
+		if int64(item.price) >= limit {
+			break
+		}
+		if item.gain <= 0 {
+			continue
+		}
+
+		canBuy := rem / int64(item.price)
+		if int64(item.gain) < canBuy {
+			canBuy = int64(item.gain)
+		}
+
+		ans += canBuy * 2
+		rem -= canBuy * int64(item.price)
+
+		if canBuy < int64(item.gain) {
+			break
+		}
 	}
 
-	return ans + budget/minPrice
+	ans += rem / int64(minPrice)
+	return int(ans)
 }

@@ -1,26 +1,38 @@
 class Solution:
     def maximumSaleItems(self, items: list[list[int]], budget: int) -> int:
-        mn = min(p for f, p in items)
-        mx = max(f for f, p in items)
+        n = len(items)
+        freq = [0] * (n + 1)
+        min_price = float('inf')
 
-        freq = [0] * (mx + 1)
-        for f, p in items:
-            freq[f] += 1
+        for factor, price in items:
+            freq[factor] += 1
+            if price < min_price:
+                min_price = price
 
-        cnt = [0] * (mx + 1)
-        for f in range(1, mx + 1):
-            for j in range(f, mx + 1, f):
-                cnt[f] += freq[j]
-            cnt[f] -= 1
+        div_count = [0] * (n + 1)
+        for f in range(1, n + 1):
+            if freq[f]:
+                for m in range(f, n + 1, f):
+                    div_count[f] += freq[m]
 
-        deals = [(p, cnt[f]) for f, p in items if cnt[f] > 0 and p <= 2 * mn]
-
-        deals.sort()
+        sorted_items = sorted((price, div_count[factor] - 1) for factor, price in items)
 
         ans = 0
-        for p, c in deals:
-            take = min(c, budget // p)
-            ans += take * 2
-            budget -= take * p
+        rem = budget
+        limit = 2 * min_price
 
-        return ans + budget // mn
+        for price, gain in sorted_items:
+            if price >= limit:
+                break
+            if gain <= 0:
+                continue
+
+            can_buy = min(gain, rem // price)
+            ans += can_buy * 2
+            rem -= can_buy * price
+
+            if can_buy < gain:
+                break
+
+        ans += rem // min_price
+        return ans

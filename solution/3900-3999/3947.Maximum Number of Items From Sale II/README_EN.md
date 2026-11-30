@@ -99,15 +99,15 @@ tags:
 >
 > Buying one item can unlock at most one other item whose factor it divides, and each ordered pair can be used only once. The number of gifts one item can trigger is therefore the number of item types whose factor is a multiple of its factor, minus one.
 >
-> One purchase plus one gift yields two items. The purchase does not lose items when its price is at most the cost of two cheapest items. Cheaper pairs are better, so the candidates are taken in increasing price order.
+> One purchase plus one gift yields two items, and that is worthwhile only when the price is strictly less than the cost of two cheapest items. Cheaper pairs are better, so the candidates are taken in increasing price order.
 >
-> Count every factor's gift quota by enumerating multiples, and keep an item only when that quota is positive and its price is at most twice the minimum price. After sorting by price, buy as many copies as the quota and the budget allow, counting two items each time. The leftover budget buys the cheapest item.
+> Count every factor's gift quota by enumerating multiples, then sort by price. If the current quota cannot be filled, the remaining budget cannot pay for an equally expensive or costlier pair, so the scan stops and the rest of the budget buys the cheapest item.
 
 <!-- thinking:end -->
 
-Buying an item whose factor is $f$ can earn one free item: the two items are different types, $f$ divides the other factor, and each ordered pair is used at most once. Let $\textit{freq}[f]$ be the number of item types whose factor equals $f$. Summing over multiples and then subtracting one gives the number of gifts that item can trigger.
+Buying an item whose factor is $f$ can earn one free item: the two items are different types, $f$ divides the other factor, and each ordered pair is used at most once. Let $\textit{freq}[f]$ be the number of item types whose factor equals $f$, and let $\textit{divCount}[f]$ be the number whose factor is a multiple of $f$. An item of factor $f$ yields at most $\textit{divCount}[f]-1$ gifts. $\textit{divCount}$ is filled by enumerating multiples.
 
-Let $p_{\min}$ be the lowest price. Paying $p$ for one item and receiving one gift produces two items. Buying two copies of the cheapest item costs $2p_{\min}$. Keep an item only when its gift quota is positive and $p\le 2p_{\min}$, then buy those items in increasing order of $p$. If the current quota is $g$, buy $t=\min(g,\lfloor\textit{budget}/p\rfloor)$ copies, add $2t$ to the answer, and subtract $tp$ from the budget. After the scan, the leftover budget is spent on items of price $p_{\min}$.
+Let $p_{\min}$ be the lowest price. Paying $p$ for one item and receiving one gift produces two items. Buying two copies of the cheapest item costs $2p_{\min}$. Only items with $p<2p_{\min}$ and a positive gift quota are useful, and they are bought in increasing order of $p$. If the current quota is $g$, buy $t=\min(g,\lfloor\textit{budget}/p\rfloor)$ copies, add $2t$ to the answer, and subtract $tp$ from the budget. When $t<g$, the remaining budget is less than $p$. Later items are no cheaper, so the scan stops. The leftover budget is spent on items of price $p_{\min}$.
 
 The time complexity is $O(n\log n)$, and the space complexity is $O(n)$, where $n$ is the number of item types.
 
@@ -118,30 +118,42 @@ The time complexity is $O(n\log n)$, and the space complexity is $O(n)$, where $
 ```python
 class Solution:
     def maximumSaleItems(self, items: list[list[int]], budget: int) -> int:
-        mn = min(p for f, p in items)
-        mx = max(f for f, p in items)
+        n = len(items)
+        freq = [0] * (n + 1)
+        min_price = float('inf')
 
-        freq = [0] * (mx + 1)
-        for f, p in items:
-            freq[f] += 1
+        for factor, price in items:
+            freq[factor] += 1
+            if price < min_price:
+                min_price = price
 
-        cnt = [0] * (mx + 1)
-        for f in range(1, mx + 1):
-            for j in range(f, mx + 1, f):
-                cnt[f] += freq[j]
-            cnt[f] -= 1
+        div_count = [0] * (n + 1)
+        for f in range(1, n + 1):
+            if freq[f]:
+                for m in range(f, n + 1, f):
+                    div_count[f] += freq[m]
 
-        deals = [(p, cnt[f]) for f, p in items if cnt[f] > 0 and p <= 2 * mn]
-
-        deals.sort()
+        sorted_items = sorted((price, div_count[factor] - 1) for factor, price in items)
 
         ans = 0
-        for p, c in deals:
-            take = min(c, budget // p)
-            ans += take * 2
-            budget -= take * p
+        rem = budget
+        limit = 2 * min_price
 
-        return ans + budget // mn
+        for price, gain in sorted_items:
+            if price >= limit:
+                break
+            if gain <= 0:
+                continue
+
+            can_buy = min(gain, rem // price)
+            ans += can_buy * 2
+            rem -= can_buy * price
+
+            if can_buy < gain:
+                break
+
+        ans += rem // min_price
+        return ans
 ```
 
 #### Java
@@ -149,48 +161,50 @@ class Solution:
 ```java
 class Solution {
     public int maximumSaleItems(int[][] items, int budget) {
-        int maxF = 0, minP = Integer.MAX_VALUE;
-
-        for (int[] item : items) {
-            maxF = Math.max(maxF, item[0]);
-            minP = Math.min(minP, item[1]);
-        }
-
-        int[] freq = new int[maxF + 1];
-        int[] cnt = new int[maxF + 1];
+        int n = items.length;
+        int[] freq = new int[n + 1];
+        int minPrice = Integer.MAX_VALUE;
 
         for (int[] item : items) {
             freq[item[0]]++;
+            minPrice = Math.min(minPrice, item[1]);
         }
 
-        for (int f = 1; f <= maxF; f++) {
-            for (int j = f; j <= maxF; j += f) {
-                cnt[f] += freq[j];
-            }
-            cnt[f]--;
-        }
-
-        List<int[]> deals = new ArrayList<>();
-
-        for (int[] item : items) {
-            int f = item[0], p = item[1];
-
-            if (cnt[f] > 0 && p <= 2 * minP) {
-                deals.add(new int[] {p, cnt[f]});
+        int[] divCount = new int[n + 1];
+        for (int f = 1; f <= n; f++) {
+            if (freq[f] == 0) continue;
+            for (int m = f; m <= n; m += f) {
+                divCount[f] += freq[m];
             }
         }
 
-        deals.sort(Comparator.comparingInt(a -> a[0]));
-
-        int ans = 0;
-
-        for (int[] deal : deals) {
-            int take = Math.min(deal[1], budget / deal[0]);
-            ans += take * 2;
-            budget -= take * deal[0];
+        int[][] sortedItems = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            sortedItems[i][0] = items[i][1];
+            sortedItems[i][1] = divCount[items[i][0]] - 1;
         }
 
-        return ans + budget / minP;
+        Arrays.sort(sortedItems, Comparator.comparingInt(a -> a[0]));
+
+        long rem = budget;
+        long ans = 0;
+        long limit = 2L * minPrice;
+
+        for (int[] item : sortedItems) {
+            int price = item[0];
+            int gain = item[1];
+            if (price >= limit) break;
+            if (gain <= 0) continue;
+
+            long canBuy = Math.min((long) gain, rem / price);
+            ans += canBuy * 2;
+            rem -= canBuy * price;
+
+            if (canBuy < gain) break;
+        }
+
+        ans += rem / minPrice;
+        return (int) ans;
     }
 }
 ```
@@ -200,43 +214,47 @@ class Solution {
 ```cpp
 class Solution {
 public:
-    int maximumSaleItems(vector<vector<int>>& items, int budget) {
-        int mx = 0, mn = INT_MAX;
+    long long maximumSaleItems(vector<vector<int>>& items, int budget) {
+        int n = items.size();
+        vector<int> freq(n + 1, 0);
+        int min_price = 2e9;
 
-        for (auto& a : items) {
-            mx = max(mx, a[0]);
-            mn = min(mn, a[1]);
+        for (const auto& item : items) {
+            freq[item[0]]++;
+            min_price = min(min_price, item[1]);
         }
 
-        vector<int> freq(mx + 1), cnt(mx + 1);
-
-        for (auto& a : items)
-            freq[a[0]]++;
-
-        for (int i = 1; i <= mx; i++) {
-            for (int j = i; j <= mx; j += i)
-                cnt[i] += freq[j];
-            cnt[i]--;
+        vector<int> div_count(n + 1, 0);
+        for (int f = 1; f <= n; ++f) {
+            if (freq[f] == 0) continue;
+            for (int m = f; m <= n; m += f) {
+                div_count[f] += freq[m];
+            }
         }
 
-        vector<pair<int, int>> deals;
-
-        for (auto& a : items) {
-            if (cnt[a[0]] > 0 && a[1] <= 2 * mn)
-                deals.push_back({a[1], cnt[a[0]]});
+        vector<pair<int, int>> sorted_items;
+        sorted_items.reserve(n);
+        for (const auto& item : items) {
+            sorted_items.push_back({item[1], div_count[item[0]] - 1});
         }
+        sort(sorted_items.begin(), sorted_items.end());
 
-        sort(deals.begin(), deals.end());
-
+        long long rem = budget;
         long long ans = 0;
 
-        for (auto [p, c] : deals) {
-            int take = min(c, budget / p);
-            ans += 2LL * take;
-            budget -= take * p;
+        for (const auto& [price, gain] : sorted_items) {
+            if (price >= 2LL * min_price) break;
+            if (gain <= 0) continue;
+
+            long long can_buy = min((long long) gain, rem / price);
+            ans += can_buy * 2;
+            rem -= can_buy * price;
+
+            if (can_buy < gain) break;
         }
 
-        return (int) (ans + budget / mn);
+        ans += rem / min_price;
+        return ans;
     }
 };
 ```
@@ -247,92 +265,65 @@ public:
 func maximumSaleItems(items [][]int, budget int) int {
 	n := len(items)
 	freq := make([]int, n+1)
-	gain := make([]int, n+1)
-
-	minPrice := int(^uint(0) >> 1)
+	minPrice := int(2e9)
 
 	for _, item := range items {
 		freq[item[0]]++
-		minPrice = min(minPrice, item[1])
+		if item[1] < minPrice {
+			minPrice = item[1]
+		}
 	}
 
+	divCount := make([]int, n+1)
 	for f := 1; f <= n; f++ {
-		for j := f; j <= n; j += f {
-			gain[f] += freq[j]
+		if freq[f] == 0 {
+			continue
 		}
-		gain[f]--
-	}
-
-	type Deal struct {
-		price, count int
-	}
-
-	deals := []Deal{}
-
-	for _, item := range items {
-		f, p := item[0], item[1]
-		if gain[f] > 0 && p <= 2*minPrice {
-			deals = append(deals, Deal{p, gain[f]})
+		for m := f; m <= n; m += f {
+			divCount[f] += freq[m]
 		}
 	}
 
-	sort.Slice(deals, func(i, j int) bool {
-		return deals[i].price < deals[j].price
+	type pair struct {
+		price int
+		gain  int
+	}
+	sortedItems := make([]pair, n)
+	for i, item := range items {
+		sortedItems[i] = pair{price: item[1], gain: divCount[item[0]] - 1}
+	}
+
+	sort.Slice(sortedItems, func(i, j int) bool {
+		return sortedItems[i].price < sortedItems[j].price
 	})
 
-	ans := 0
+	rem := int64(budget)
+	var ans int64 = 0
+	limit := int64(2) * int64(minPrice)
 
-	for _, d := range deals {
-		take := min(d.count, budget/d.price)
-		ans += 2 * take
-		budget -= take * d.price
+	for _, item := range sortedItems {
+		if int64(item.price) >= limit {
+			break
+		}
+		if item.gain <= 0 {
+			continue
+		}
+
+		canBuy := rem / int64(item.price)
+		if int64(item.gain) < canBuy {
+			canBuy = int64(item.gain)
+		}
+
+		ans += canBuy * 2
+		rem -= canBuy * int64(item.price)
+
+		if canBuy < int64(item.gain) {
+			break
+		}
 	}
 
-	return ans + budget/minPrice
-}
-```
-
-#### Rust
-
-```rs
-impl Solution {
-    pub fn maximum_sale_items(items: Vec<Vec<i32>>, budget: i32) -> i32 {
-        let n = items.len();
-        let mut freq = vec![0i64; n + 1];
-        let mut min_price = i64::MAX;
-
-        for item in &items {
-            freq[item[0] as usize] += 1;
-            min_price = min_price.min(item[1] as i64);
-        }
-
-        let mut cnt = vec![0i64; n + 1];
-        for f in 1..=n {
-            for j in (f..=n).step_by(f) {
-                cnt[f] += freq[j];
-            }
-            cnt[f] -= 1;
-        }
-
-        let mut deals = Vec::new();
-        for item in &items {
-            let f = item[0] as usize;
-            let p = item[1] as i64;
-            if cnt[f] > 0 && p <= 2 * min_price {
-                deals.push((p, cnt[f]));
-            }
-        }
-        deals.sort_unstable();
-
-        let mut budget = budget as i64;
-        let mut ans = 0i64;
-        for (price, count) in deals {
-            let take = count.min(budget / price);
-            ans += take * 2;
-            budget -= take * price;
-        }
-        (ans + budget / min_price) as i32
-    }
+	ans += rem / int64(minPrice)
+	return int(ans)
 }
 ```
 
@@ -341,42 +332,217 @@ impl Solution {
 ```ts
 function maximumSaleItems(items: number[][], budget: number): number {
     const n = items.length;
-    const freq = new Array(n + 1).fill(0);
-    const cnt = new Array(n + 1).fill(0);
-
+    const freq = new Array<number>(n + 1).fill(0);
     let minPrice = Infinity;
 
-    for (const [f, p] of items) {
-        freq[f]++;
-        minPrice = Math.min(minPrice, p);
+    for (const item of items) {
+        freq[item[0]]++;
+        if (item[1] < minPrice) {
+            minPrice = item[1];
+        }
     }
 
+    const divCount = new Array<number>(n + 1).fill(0);
     for (let f = 1; f <= n; f++) {
-        for (let j = f; j <= n; j += f) {
-            cnt[f] += freq[j];
+        if (freq[f] === 0) {
+            continue;
         }
-        cnt[f]--;
-    }
-
-    const deals: number[][] = [];
-
-    for (const [f, p] of items) {
-        if (cnt[f] > 0 && p <= 2 * minPrice) {
-            deals.push([p, cnt[f]]);
+        for (let m = f; m <= n; m += f) {
+            divCount[f] += freq[m];
         }
     }
 
-    deals.sort((a, b) => a[0] - b[0]);
+    const sortedItems = items.map(item => [item[1], divCount[item[0]] - 1]);
+    sortedItems.sort((a, b) => a[0] - b[0]);
 
+    let rem = budget;
     let ans = 0;
+    const limit = 2 * minPrice;
 
-    for (const [price, count] of deals) {
-        const take = Math.min(count, Math.floor(budget / price));
-        ans += take * 2;
-        budget -= take * price;
+    for (const [price, gain] of sortedItems) {
+        if (price >= limit) {
+            break;
+        }
+        if (gain <= 0) {
+            continue;
+        }
+
+        const canBuy = Math.min(gain, Math.floor(rem / price));
+        ans += canBuy * 2;
+        rem -= canBuy * price;
+
+        if (canBuy < gain) {
+            break;
+        }
     }
 
-    return ans + Math.floor(budget / minPrice);
+    ans += Math.floor(rem / minPrice);
+    return ans;
+}
+```
+
+#### JavaScript
+
+```js
+var maximumSaleItems = function (items, budget) {
+    const n = items.length;
+    const freq = new Int32Array(n + 1);
+    let minPrice = Infinity;
+
+    for (let i = 0; i < n; i++) {
+        freq[items[i][0]]++;
+        if (items[i][1] < minPrice) minPrice = items[i][1];
+    }
+
+    const divCount = new Int32Array(n + 1);
+    for (let f = 1; f <= n; f++) {
+        if (freq[f] === 0) continue;
+        for (let m = f; m <= n; m += f) {
+            divCount[f] += freq[m];
+        }
+    }
+
+    const sortedItems = items.map(([factor, price]) => [price, divCount[factor] - 1]);
+    sortedItems.sort((a, b) => a[0] - b[0]);
+
+    let rem = budget;
+    let ans = 0;
+    const limit = 2 * minPrice;
+
+    for (let i = 0; i < n; i++) {
+        const [price, gain] = sortedItems[i];
+        if (price >= limit) break;
+        if (gain <= 0) continue;
+
+        const canBuy = Math.min(gain, Math.floor(rem / price));
+        ans += canBuy * 2;
+        rem -= canBuy * price;
+
+        if (canBuy < gain) break;
+    }
+
+    ans += Math.floor(rem / minPrice);
+    return ans;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public int MaximumSaleItems(int[][] items, int budget) {
+        int n = items.Length;
+        int[] freq = new int[n + 1];
+        int minPrice = int.MaxValue;
+
+        foreach (var item in items) {
+            freq[item[0]]++;
+            if (item[1] < minPrice) {
+                minPrice = item[1];
+            }
+        }
+
+        int[] divCount = new int[n + 1];
+        for (int f = 1; f <= n; f++) {
+            if (freq[f] == 0) {
+                continue;
+            }
+            for (int m = f; m <= n; m += f) {
+                divCount[f] += freq[m];
+            }
+        }
+
+        var sortedItems = new (int price, int gain)[n];
+        for (int i = 0; i < n; i++) {
+            sortedItems[i] = (items[i][1], divCount[items[i][0]] - 1);
+        }
+
+        Array.Sort(sortedItems, (a, b) => a.price.CompareTo(b.price));
+
+        long rem = budget;
+        long ans = 0;
+        long limit = 2L * minPrice;
+
+        foreach (var (price, gain) in sortedItems) {
+            if (price >= limit) {
+                break;
+            }
+            if (gain <= 0) {
+                continue;
+            }
+
+            long canBuy = Math.Min((long)gain, rem / price);
+            ans += canBuy * 2;
+            rem -= canBuy * price;
+
+            if (canBuy < gain) {
+                break;
+            }
+        }
+
+        ans += rem / minPrice;
+        return (int)ans;
+    }
+}
+```
+
+#### PHP
+
+```php
+class Solution {
+    function maximumSaleItems($items, $budget) {
+        $n = count($items);
+        $freq = array_fill(0, $n + 1, 0);
+        $minPrice = PHP_INT_MAX;
+
+        foreach ($items as $item) {
+            $freq[$item[0]]++;
+            if ($item[1] < $minPrice) {
+                $minPrice = $item[1];
+            }
+        }
+
+        $divCount = array_fill(0, $n + 1, 0);
+        for ($f = 1; $f <= $n; $f++) {
+            if ($freq[$f] === 0) {
+                continue;
+            }
+            for ($m = $f; $m <= $n; $m += $f) {
+                $divCount[$f] += $freq[$m];
+            }
+        }
+
+        $sortedItems = [];
+        foreach ($items as $item) {
+            $sortedItems[] = [$item[1], $divCount[$item[0]] - 1];
+        }
+
+        usort($sortedItems, fn($a, $b) => $a[0] <=> $b[0]);
+
+        $rem = $budget;
+        $ans = 0;
+        $limit = 2 * $minPrice;
+
+        foreach ($sortedItems as [$price, $gain]) {
+            if ($price >= $limit) {
+                break;
+            }
+            if ($gain <= 0) {
+                continue;
+            }
+
+            $canBuy = min($gain, intdiv($rem, $price));
+            $ans += $canBuy * 2;
+            $rem -= $canBuy * $price;
+
+            if ($canBuy < $gain) {
+                break;
+            }
+        }
+
+        $ans += intdiv($rem, $minPrice);
+        return $ans;
+    }
 }
 ```
 

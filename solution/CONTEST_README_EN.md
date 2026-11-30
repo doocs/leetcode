@@ -38,6 +38,13 @@ If you want to estimate your score changes after the contest ends, you can visit
 
 ## Past Contests
 
+#### Weekly Contest 530
+
+- [4125. Find the Mirror Exception](/solution/4100-4199/4125.Find%20the%20Mirror%20Exception/README_EN.md)
+- [4126. Count Valid K-Distance Strings](/solution/4100-4199/4126.Count%20Valid%20K-Distance%20Strings/README_EN.md)
+- [4127. Maximum Billboard Revenue](/solution/4100-4199/4127.Maximum%20Billboard%20Revenue/README_EN.md)
+- [4128. Weighted Range Sum Queries](/solution/4100-4199/4128.Weighted%20Range%20Sum%20Queries/README_EN.md)
+
 #### Weekly Contest 529
 
 - [4120. Count Dominant Elements](/solution/4100-4199/4120.Count%20Dominant%20Elements/README_EN.md)
