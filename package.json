@@ -11,7 +11,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.6.1",
     "prettier": "^3.10.1",
-    "prettier-plugin-sql-cst": "^0.25.1"
+    "prettier-plugin-sql-cst": "^0.26.2"
   },
   "lint-staged": {
     "*.{js,ts,php,sql,md}": "prettier --write",
