@@ -1,0 +1,29 @@
+name: worker-test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - worker.js
+      - scripts/worker.test.mjs
+      - .github/workflows/worker-test.yml
+  pull_request:
+    paths:
+      - worker.js
+      - scripts/worker.test.mjs
+      - .github/workflows/worker-test.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test search index worker
+        run: node scripts/worker.test.mjs
