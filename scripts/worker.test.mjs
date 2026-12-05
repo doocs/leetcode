@@ -64,6 +64,74 @@ assert.equal(await notModified.text(), '');
 
 assert.equal(worker.searchIndexResponse(indexRequest('gzip'), asset(404)), null);
 
+const gzipAsset = asset(200);
+const identityAsset = asset(200);
+const OriginalResponse = globalThis.Response;
+const responseInits = [];
+globalThis.Response = class extends OriginalResponse {
+    constructor(body, init) {
+        responseInits.push(init);
+        super(body, init);
+    }
+};
+try {
+    worker.searchIndexResponse(indexRequest('gzip'), gzipAsset);
+    worker.searchIndexResponse(indexRequest('identity'), identityAsset);
+} finally {
+    globalThis.Response = OriginalResponse;
+}
+assert.equal(responseInits.length, 2);
+assert.equal(responseInits[0].encodeBody, 'manual');
+assert.equal(responseInits[1].encodeBody, undefined);
+
+assert.equal(
+    worker.rewriteIfNoneMatch('"abc-identity", W/"def-identity", "zzz"', true),
+    '"abc", W/"def"',
+);
+assert.equal(worker.rewriteIfNoneMatch('"abc", "abc-identity", W/"def-identity"', false), '"abc"');
+assert.equal(worker.rewriteIfNoneMatch('"abc"', true), null);
+assert.equal(worker.rewriteIfNoneMatch('"abc-identity"', false), null);
+assert.equal(worker.rewriteIfNoneMatch('*', true), '*');
+assert.equal(worker.rewriteIfNoneMatch('W/"abc-identity"', true), 'W/"abc"');
+
+const indexUrl = 'https://leetcode.doocs.org/search/search_index.json';
+async function forwarded(headers, response) {
+    let seen;
+    const res = await worker.default.fetch(new Request(indexUrl, { headers }), {
+        ASSETS: {
+            async fetch(request) {
+                seen = request.headers.get('If-None-Match');
+                return response;
+            },
+        },
+    });
+    return { res, seen };
+}
+
+const identityHit = await forwarded(
+    { 'Accept-Encoding': 'identity', 'If-None-Match': '"abc-identity", W/"def-identity", "zzz"' },
+    asset(304, { etag: '"abc"' }),
+);
+assert.equal(identityHit.seen, '"abc", W/"def"');
+assert.equal(identityHit.res.status, 304);
+assert.equal(identityHit.res.headers.get('ETag'), '"abc-identity"');
+assert.equal(identityHit.res.headers.get('Content-Encoding'), null);
+assert.equal(await identityHit.res.text(), '');
+
+const gzipHit = await forwarded(
+    { 'Accept-Encoding': 'gzip', 'If-None-Match': '"abc", "abc-identity"' },
+    asset(304),
+);
+assert.equal(gzipHit.seen, '"abc"');
+assert.equal(gzipHit.res.status, 304);
+assert.equal(gzipHit.res.headers.get('ETag'), '"abc"');
+assert.equal(gzipHit.res.headers.get('Content-Encoding'), 'gzip');
+
+const cross = await forwarded({ 'If-None-Match': '"abc"' }, asset(200));
+assert.equal(cross.seen, null);
+assert.equal(cross.res.headers.get('ETag'), '"abc-identity"');
+assert.equal(await cross.res.text(), payload);
+
 const calls = [];
 const env = {
     ASSETS: {
