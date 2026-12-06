@@ -70,32 +70,123 @@ difficulty: Medium
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Simulation
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> The length of $s$ reaches $10^5$, and a key can be as large as $10^9$. Shifting each letter one step at a time does not fit.
+>
+> The alphabet has only $26$ letters, so moving backward by $x$ is the same as moving by $x \bmod 26$. The cost of a token then depends only on how many letters it contains.
+>
+> A token is a run of letters, a `#`, and a key. After splitting on spaces, the text before `#` is the ciphertext and the integer after it is $x$. Letter $c$ decrypts to the lowercase letter at index $(c-\text{'a'}-x \bmod 26+26) \bmod 26$. Adding $26$ before the modulo keeps the index non-negative.
+>
+> Tokens do not affect one another. Decrypt them in order and join the words with a single space.
+
+<!-- thinking:end -->
+
+Split $s$ into tokens on spaces. In each token, the letters before `#` are the ciphertext and the integer after `#` is the key $x$. The alphabet has length $26$, so the shift is $x \bmod 26$.
+
+For each letter $c$, subtract that shift from its alphabetic index. The index may be negative, so add $26$ before reducing modulo $26$. Drop the keys, keep the original order, and join the words with a single space.
+
+The time complexity is $O(n)$, and the space complexity is $O(n)$, where $n$ is the length of $s$.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def decryptMessage(self, s: str) -> str:
+        ans = []
+        for w in s.split():
+            i = w.find("#")
+            x = int(w[i + 1 :])
+            t = []
+            for c in w[:i]:
+                t.append(chr(ord("a") + (ord(c) - ord("a") - x % 26 + 26) % 26))
+            ans.append("".join(t))
+        return " ".join(ans)
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public String decryptMessage(String s) {
+        StringBuilder ans = new StringBuilder();
+        for (String w : s.split(" ")) {
+            int i = w.indexOf('#');
+            int x = Integer.parseInt(w.substring(i + 1)) % 26;
+            for (int j = 0; j < i; j++) {
+                char c = (char) ('a' + (w.charAt(j) - 'a' - x + 26) % 26);
+                ans.append(c);
+            }
+            ans.append(' ');
+        }
+        return ans.substring(0, ans.length() - 1);
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    string decryptMessage(string s) {
+        stringstream ss(s);
+        string w, ans;
+        while (ss >> w) {
+            int i = w.find('#');
+            int x = stoi(w.substr(i + 1)) % 26;
+            for (int j = 0; j < i; j++) {
+                ans += 'a' + (w[j] - 'a' - x + 26) % 26;
+            }
+            ans += ' ';
+        }
+        ans.pop_back();
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func decryptMessage(s string) string {
+	words := strings.Fields(s)
+	ans := make([]string, 0, len(words))
+	for _, w := range words {
+		i := strings.IndexByte(w, '#')
+		x, _ := strconv.Atoi(w[i+1:])
+		x %= 26
+		t := make([]byte, i)
+		for j := 0; j < i; j++ {
+			t[j] = byte('a' + (int(w[j]-'a')-x+26)%26)
+		}
+		ans = append(ans, string(t))
+	}
+	return strings.Join(ans, " ")
+}
+```
 
+#### TypeScript
+
+```ts
+function decryptMessage(s: string): string {
+    return s
+        .split(/\s+/)
+        .map(w => {
+            const i = w.indexOf('#');
+            const x = Number(w.slice(i + 1)) % 26;
+            return Array.from(w.slice(0, i), c =>
+                String.fromCharCode('a'.charCodeAt(0) + ((c.charCodeAt(0) - 97 - x + 26) % 26)),
+            ).join('');
+        })
+        .join(' ');
+}
 ```
 
 <!-- tabs:end -->
