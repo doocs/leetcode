@@ -38,6 +38,13 @@ If you want to estimate your score changes after the contest ends, you can visit
 
 ## Past Contests
 
+#### Biweekly Contest 197
+
+- [4130. Time Needed to Receive Candy](/solution/4100-4199/4130.Time%20Needed%20to%20Receive%20Candy/README_EN.md)
+- [4131. Decrypt the Message](/solution/4100-4199/4131.Decrypt%20the%20Message/README_EN.md)
+- [4132. Valid Prefix Sum Rearrangement](/solution/4100-4199/4132.Valid%20Prefix%20Sum%20Rearrangement/README_EN.md)
+- [4133. Longest Mirror Subsequence](/solution/4100-4199/4133.Longest%20Mirror%20Subsequence/README_EN.md)
+
 #### Weekly Contest 530
 
 - [4125. Find the Mirror Exception](/solution/4100-4199/4125.Find%20the%20Mirror%20Exception/README_EN.md)

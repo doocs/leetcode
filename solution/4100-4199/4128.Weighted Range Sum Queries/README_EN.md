@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Hard
+rating: 2019
+source: Weekly Contest 530 Q4
 ---
 
 <!-- problem:start -->

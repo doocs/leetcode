@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: 困难
+rating: 2019
+source: 第 530 场周赛 Q4
 ---
 
 <!-- problem:start -->
