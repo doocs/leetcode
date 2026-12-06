@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Easy
+rating: 1265
+source: Weekly Contest 530 Q1
 ---
 
 <!-- problem:start -->

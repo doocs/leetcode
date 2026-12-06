@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Medium
+rating: 1368
+source: Weekly Contest 530 Q2
 ---
 
 <!-- problem:start -->

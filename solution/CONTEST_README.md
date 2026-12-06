@@ -35,6 +35,13 @@ comments: true
 
 ## 往期竞赛
 
+#### 第 197 场双周赛(2026-12-05 22:30, 90 分钟) 参赛人数 675
+
+- [4130. 获得糖果需要的时间](/solution/4100-4199/4130.Time%20Needed%20to%20Receive%20Candy/README.md)
+- [4131. 解密消息](/solution/4100-4199/4131.Decrypt%20the%20Message/README.md)
+- [4132. 重新排列有效前缀和](/solution/4100-4199/4132.Valid%20Prefix%20Sum%20Rearrangement/README.md)
+- [4133. 最长镜像子序列](/solution/4100-4199/4133.Longest%20Mirror%20Subsequence/README.md)
+
 #### 第 530 场周赛(2026-11-29 10:30, 90 分钟) 参赛人数 940
 
 - [4125. 找出镜像例外](/solution/4100-4199/4125.Find%20the%20Mirror%20Exception/README.md)
