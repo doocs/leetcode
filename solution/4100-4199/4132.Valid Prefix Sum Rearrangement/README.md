@@ -71,32 +71,169 @@ difficulty: 中等
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：排序
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $n$ 达到 $10^5$，枚举全部排列无法通过。元素都是正数，前缀和严格递增，要找的是一个每个前缀和都避开 $k$ 的顺序。
+>
+> 先升序排序，再从左累加。前缀和小于 $k$ 时，后面仍可能撞上；一旦某个前缀和超过 $k$，后面只会更大，这个顺序已经有效。
+>
+> 前缀和在下标 $i$ 处等于 $k$ 时，若 $i$ 是最后一个位置，总和就是 $k$，任何排列的最后一个前缀都等于 $k$。若所有元素相等，任何排列的前缀和都相同。这两种情形没有答案。
+>
+> 其余情况下，把 $\textit{nums}[i]$ 换成末尾的最大值，该前缀和就大于 $k$。 $i$ 处已经是最大值时，先与 $\textit{nums}[0]$ 交换，再与末尾交换，否则最大值会和自己交换。只与末尾交换时， $i$ 之前的前缀不变。先与开头交换时， $i$ 之前的前缀增加的量严格小于从后一个元素加到 $i$ 的和，因为这些数都是正数，且最后一个等于最大值，所以更早的前缀仍然不等于 $k$。元素为正，下一次累加就超过 $k$。
+
+<!-- thinking:end -->
+
+将 $\textit{nums}$ 升序排序，用 $64$ 位整数维护前缀和 $s$。 $k$ 最大为 $10^{14}$。
+
+$s<k$ 时继续累加。 $s>k$ 时，每个元素都为正，之后的前缀和都大于 $k$，当前数组已经有效，结束扫描并返回。
+
+$s=k$ 时，若已经加到最后一个元素，或者 $\textit{nums}[0]=\textit{nums}[n-1]$，返回空数组。否则当 $\textit{nums}[i]$ 等于最大值时，先将它与 $\textit{nums}[0]$ 交换，再将下标 $i$ 与数组末尾交换；当它小于最大值时，只与末尾交换。排序后的末尾就是最大值，因此下标 $i$ 上的前缀和变为大于 $k$。下一个元素为正，继续累加后 $s>k$，扫描结束。
+
+时间复杂度 $O(n\log n)$，空间复杂度 $O(\log n)$。其中 $n$ 是 $\textit{nums}$ 的长度。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def rearrangeArray(self, nums: list[int], k: int) -> list[int]:
+        nums.sort()
+        n = len(nums)
+        s = 0
+        for i, x in enumerate(nums):
+            s += x
+            if s < k:
+                continue
+            if s > k:
+                break
+            if i == n - 1 or nums[0] == nums[-1]:
+                return []
+            if nums[i] == nums[-1]:
+                nums[i], nums[0] = nums[0], nums[i]
+            nums[i], nums[-1] = nums[-1], nums[i]
+        return nums
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int[] rearrangeArray(int[] nums, long k) {
+        Arrays.sort(nums);
+        int n = nums.length;
+        long s = 0;
+        for (int i = 0; i < n; i++) {
+            s += nums[i];
+            if (s < k) {
+                continue;
+            }
+            if (s > k) {
+                break;
+            }
+            if (i == n - 1 || nums[0] == nums[n - 1]) {
+                return new int[0];
+            }
+            if (nums[i] == nums[n - 1]) {
+                int t = nums[i];
+                nums[i] = nums[0];
+                nums[0] = t;
+            }
+            int t = nums[i];
+            nums[i] = nums[n - 1];
+            nums[n - 1] = t;
+        }
+        return nums;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    vector<int> rearrangeArray(vector<int>& nums, long long k) {
+        ranges::sort(nums);
+        int n = nums.size();
+        long long s = 0;
+        for (int i = 0; i < n; i++) {
+            s += nums[i];
+            if (s < k) {
+                continue;
+            }
+            if (s > k) {
+                break;
+            }
+            if (i == n - 1 || nums[0] == nums[n - 1]) {
+                return {};
+            }
+            if (nums[i] == nums[n - 1]) {
+                swap(nums[i], nums[0]);
+            }
+            swap(nums[i], nums[n - 1]);
+        }
+        return nums;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func rearrangeArray(nums []int, k int64) []int {
+	sort.Ints(nums)
+	n := len(nums)
+	var s int64
+	for i, x := range nums {
+		s += int64(x)
+		if s < k {
+			continue
+		}
+		if s > k {
+			break
+		}
+		if i == n-1 || nums[0] == nums[n-1] {
+			return []int{}
+		}
+		if nums[i] == nums[n-1] {
+			nums[i], nums[0] = nums[0], nums[i]
+		}
+		nums[i], nums[n-1] = nums[n-1], nums[i]
+	}
+	return nums
+}
+```
 
+#### TypeScript
+
+```ts
+function rearrangeArray(nums: number[], k: number): number[] {
+    nums.sort((a, b) => a - b);
+    const n = nums.length;
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+        s += nums[i];
+        if (s < k) {
+            continue;
+        }
+        if (s > k) {
+            break;
+        }
+        if (i === n - 1 || nums[0] === nums[n - 1]) {
+            return [];
+        }
+        if (nums[i] === nums[n - 1]) {
+            [nums[i], nums[0]] = [nums[0], nums[i]];
+        }
+        [nums[i], nums[n - 1]] = [nums[n - 1], nums[i]];
+    }
+    return nums;
+}
 ```
 
 <!-- tabs:end -->
