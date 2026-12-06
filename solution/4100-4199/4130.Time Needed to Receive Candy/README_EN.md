@@ -92,32 +92,90 @@ difficulty: Medium
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Mathematics
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> With at most $100$ people, simulating both queues bag by bag is fast enough. The extra bookkeeping is the transfer of unused candies when fewer than $4$ adults or fewer than $8$ children are waiting.
+>
+> Let $A=\textit{numAdults}$, and let $C=\textit{numChildren}+1$ be the children including Bob. Before Bob is served, children take $8$ candies per bag and take more only when an adult slot is empty. Over the first $t$ bags, children receive at most $8t$ candies while any adult is still waiting, and at most $12t-A$ candies once all $A$ adults have been served. Reaching $C$ candies therefore needs $t\ge\lceil C/8\rceil$ while adults remain, and $t\ge\lceil (A+C)/12\rceil$ after every adult has been served.
+>
+> A smaller $t$ fails in both cases. Children are always offered $8$ candies first, and no candy is wasted before Bob, so the bag index cannot exceed those bounds either. The index is their minimum. Bag $1$ opens at time $0$, which is $5(t-1)$ minutes.
+
+<!-- thinking:end -->
+
+Let $A=\textit{numAdults}$ and $C=\textit{numChildren}+1$. Bob is the $C$-th child.
+
+Each bag gives $8$ candies to the children and $4$ to the adults, and unused candies move to the other queue. The bounds above put Bob in bag
+
+$$
+\min\left(\left\lceil\frac{C}{8}\right\rceil,\left\lceil\frac{A+C}{12}\right\rceil\right),
+$$
+
+counting from $1$. The first bag opens at time $0$, and later bags are $5$ minutes apart, so the answer is
+
+$$
+5\cdot\min\left(\left\lceil\frac{C}{8}\right\rceil,\left\lceil\frac{A+C}{12}\right\rceil\right)-5.
+$$
+
+Integer division writes the two ceilings as $(\textit{numChildren}+8)/8$ and $(\textit{numAdults}+\textit{numChildren}+12)/12$.
+
+The time complexity is $O(1)$, and the space complexity is $O(1)$.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def candyDistribution(self, numAdults: int, numChildren: int) -> int:
+        return 5 * min((numChildren + 8) // 8, (numAdults + numChildren + 12) // 12) - 5
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int candyDistribution(int numAdults, int numChildren) {
+        return 5 * Math.min((numChildren + 8) / 8, (numAdults + numChildren + 12) / 12) - 5;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    int candyDistribution(int numAdults, int numChildren) {
+        return 5 * min((numChildren + 8) / 8, (numAdults + numChildren + 12) / 12) - 5;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func candyDistribution(numAdults int, numChildren int) int {
+	return 5*min((numChildren+8)/8, (numAdults+numChildren+12)/12) - 5
+}
+```
 
+#### TypeScript
+
+```ts
+function candyDistribution(numAdults: number, numChildren: number): number {
+    return (
+        5 *
+            Math.min(
+                Math.floor((numChildren + 8) / 8),
+                Math.floor((numAdults + numChildren + 12) / 12),
+            ) -
+        5
+    );
+}
 ```
 
 <!-- tabs:end -->
