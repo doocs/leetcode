@@ -35,6 +35,13 @@ comments: true
 
 ## 往期竞赛
 
+#### 第 531 场周赛(2026-12-06 10:30, 90 分钟) 参赛人数 1015
+
+- [4134. K 步数组仿真](/solution/4100-4199/4134.K-Step%20Array%20Simulation/README.md)
+- [4135. 到达目标单元格的最少步数](/solution/4100-4199/4135.Minimum%20Steps%20to%20Target%20Cell/README.md)
+- [4136. 使数组变为回文数组的最少操作次数](/solution/4100-4199/4136.Minimum%20Operations%20to%20Make%20Array%20Palindromic/README.md)
+- [4137. 通过反转前缀对数组排序 II](/solution/4100-4199/4137.Sort%20Array%20Using%20Prefix%20Reversals%20II/README.md)
+
 #### 第 197 场双周赛(2026-12-05 22:30, 90 分钟) 参赛人数 675
 
 - [4130. 获得糖果需要的时间](/solution/4100-4199/4130.Time%20Needed%20to%20Receive%20Candy/README.md)
