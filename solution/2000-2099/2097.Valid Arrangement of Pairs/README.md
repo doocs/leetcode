@@ -84,42 +84,217 @@ end<sub>1</sub> = 1 == 1 = start<sub>2</sub>
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：欧拉路径
 
 <!-- thinking:start -->
 
 > **思考**
 >
-> 数对首尾相接，即有向图的欧拉路径：边为 $(\textit{start} \to \textit{end})$。 $m \le 10^5$，Hierholzer 算法一次走完。起点取「出度比入度多 $1$」的点，否则任取。
+> $m$ 达到 $10^5$，把数对全排列再检查首尾相接无法通过。
 >
-> 后序将边加入答案再反转，得到合法排列。题面代码栏为空，思考按欧拉路径书写。
+> 合法排列要求每条有向边恰好用一次，开销在寻找这条顺序。
+>
+> 每个数对 $[u,v]$ 是从 $u$ 到 $v$ 的边，题目保证存在欧拉路径。出度比入度多 $1$ 的点是唯一起点。若所有点出入度相等，从任意有出边的点出发都可以，代码取 $\textit{pairs}[0][0]$。
+>
+> 因此用邻接表保存尚未使用的出边。Hierholzer 先弹出一条边并递归走完，返回后再把这条边记入答案，最后整体反转。后序记录是因为死胡同必须先写入，回到分叉点再走剩下的边。
 
 <!-- thinking:end -->
+
+我们把每个数对看成一条有向边，并统计每个点的入度。遍历所有有出边的点，若某个点的出度等于入度加 $1$，就把它当作起点；否则起点保持为 $\textit{pairs}[0][0]$。
+
+从起点做深度优先搜索。当前点仍有未使用的出边 $(u,v)$ 时，弹出这条边，先递归访问 $v$，再把边追加到答案末尾。递归结束后答案是欧拉路径的逆序，反转后即得合法排列。
+
+时间复杂度 $O(m)$，空间复杂度 $O(m)$。其中 $m$ 是 $\textit{pairs}$ 的长度。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def validArrangement(self, pairs: list[list[int]]) -> list[list[int]]:
+        g = defaultdict(list)
+        indeg = defaultdict(int)
+        for u, v in pairs:
+            g[u].append(v)
+            indeg[v] += 1
 
+        start = pairs[0][0]
+        for u, vs in g.items():
+            if len(vs) == indeg[u] + 1:
+                start = u
+                break
+
+        ans = []
+
+        def dfs(u: int):
+            while len(g[u]):
+                v = g[u].pop()
+                dfs(v)
+                ans.append((u, v))
+
+        dfs(start)
+        ans.reverse()
+        return ans
 ```
 
 #### Java
 
 ```java
+class Solution {
+    Map<Integer, List<Integer>> g = new HashMap<>();
+    List<int[]> ans = new ArrayList<>();
 
+    public int[][] validArrangement(int[][] pairs) {
+        Map<Integer, Integer> indeg = new HashMap<>();
+        for (int[] p : pairs) {
+            g.computeIfAbsent(p[0], k -> new ArrayList<>()).add(p[1]);
+            indeg.merge(p[1], 1, Integer::sum);
+        }
+
+        int start = pairs[0][0];
+        for (int u : g.keySet()) {
+            if (g.get(u).size() == indeg.getOrDefault(u, 0) + 1) {
+                start = u;
+                break;
+            }
+        }
+
+        dfs(start);
+        Collections.reverse(ans);
+        return ans.toArray(new int[ans.size()][]);
+    }
+
+    private void dfs(int u) {
+        List<Integer> vs = g.get(u);
+        while (vs != null && !vs.isEmpty()) {
+            int v = vs.remove(vs.size() - 1);
+            dfs(v);
+            ans.add(new int[] {u, v});
+        }
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
+        unordered_map<int, vector<pair<int, int>>> g;
+        unordered_map<int, int> indeg;
 
+        for (int i = 0; i < pairs.size(); i++) {
+            int u = pairs[i][0], v = pairs[i][1];
+            g[u].emplace_back(v, i);
+            indeg[v]++;
+        }
+
+        int start = pairs[0][0];
+        for (auto& [u, vs] : g) {
+            if (vs.size() == indeg[u] + 1) {
+                start = u;
+                break;
+            }
+        }
+
+        vector<vector<int>> ans;
+        auto dfs = [&](this auto&& dfs, int u) -> void {
+            while (!g[u].empty()) {
+                auto [v, i] = g[u].back();
+                g[u].pop_back();
+                dfs(v);
+                ans.push_back(pairs[i]);
+            }
+        };
+
+        dfs(start);
+        ranges::reverse(ans);
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func validArrangement(pairs [][]int) [][]int {
+	g := map[int][]int{}
+	indeg := map[int]int{}
 
+	for _, p := range pairs {
+		u, v := p[0], p[1]
+		g[u] = append(g[u], v)
+		indeg[v]++
+	}
+
+	start := pairs[0][0]
+	for u, vs := range g {
+		if len(vs) == indeg[u]+1 {
+			start = u
+			break
+		}
+	}
+
+	ans := [][]int{}
+	var dfs func(int)
+	dfs = func(u int) {
+		for len(g[u]) > 0 {
+			vs := g[u]
+			v := vs[len(vs)-1]
+			g[u] = vs[:len(vs)-1]
+			dfs(v)
+			ans = append(ans, []int{u, v})
+		}
+	}
+
+	dfs(start)
+
+	for i, j := 0, len(ans)-1; i < j; i, j = i+1, j-1 {
+		ans[i], ans[j] = ans[j], ans[i]
+	}
+	return ans
+}
+```
+
+#### TypeScript
+
+```ts
+function validArrangement(pairs: number[][]): number[][] {
+    const g = new Map<number, number[]>();
+    const indeg = new Map<number, number>();
+
+    for (const [u, v] of pairs) {
+        if (!g.has(u)) {
+            g.set(u, []);
+        }
+        g.get(u)!.push(v);
+        indeg.set(v, (indeg.get(v) || 0) + 1);
+    }
+
+    let start = pairs[0][0];
+    for (const [u, vs] of g) {
+        if (vs.length === (indeg.get(u) || 0) + 1) {
+            start = u;
+            break;
+        }
+    }
+
+    const ans: number[][] = [];
+    const dfs = (u: number): void => {
+        const vs = g.get(u);
+        while (vs && vs.length > 0) {
+            const v = vs.pop()!;
+            dfs(v);
+            ans.push([u, v]);
+        }
+    };
+
+    dfs(start);
+    ans.reverse();
+    return ans;
+}
 ```
 
 <!-- tabs:end -->
