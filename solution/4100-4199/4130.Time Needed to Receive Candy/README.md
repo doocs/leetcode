@@ -94,32 +94,90 @@ difficulty: 中等
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：数学
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> 人数不超过 $100$，按每袋 $12$ 颗糖模拟两个队列就能算出 Bob 的时刻。模拟的开销不在规模，而在成人不足 $4$ 人、儿童不足 $8$ 人时，剩余糖果要转给另一侧。
+>
+> 设成人有 $A=\textit{numAdults}$ 人，儿童队列含 Bob 共 $C=\textit{numChildren}+1$ 人。Bob 领到糖之前，儿童每袋先拿 $8$ 颗，只有成人的 $4$ 个名额空出来才能再拿。因此在前 $t$ 袋里，成人还没领完时儿童最多拿到 $8t$ 颗；成人全部领完后，儿童最多拿到 $12t-A$ 颗。凑满 $C$ 颗分别要求 $t\ge\lceil C/8\rceil$ 和 $t\ge\lceil (A+C)/12\rceil$。
+>
+> 更小的 $t$ 在两种情形下都不够。儿童每袋至少能先拿 $8$ 颗，而且 Bob 之前不会浪费糖果，袋号也不会超过这两个上界。袋号就是较小值。第一袋在时刻 $0$，答案是 $5(t-1)$ 分钟。
+
+<!-- thinking:end -->
+
+记 $A=\textit{numAdults}$， $C=\textit{numChildren}+1$。Bob 是儿童队列中的第 $C$ 人。
+
+每袋糖果先分 $8$ 颗给儿童、 $4$ 颗给成人，人数不足的一侧把剩余糖果转给另一侧。由上面的上下界，Bob 领到糖果的袋号（从 $1$ 计数）为
+
+$$
+\min\left(\left\lceil\frac{C}{8}\right\rceil,\left\lceil\frac{A+C}{12}\right\rceil\right).
+$$
+
+第一袋对应时刻 $0$，之后每袋间隔 $5$ 分钟，因此答案是
+
+$$
+5\cdot\min\left(\left\lceil\frac{C}{8}\right\rceil,\left\lceil\frac{A+C}{12}\right\rceil\right)-5.
+$$
+
+代码用整数除法计算这两个上取整，分别是 $(\textit{numChildren}+8)/8$ 和 $(\textit{numAdults}+\textit{numChildren}+12)/12$。
+
+时间复杂度 $O(1)$，空间复杂度 $O(1)$。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def candyDistribution(self, numAdults: int, numChildren: int) -> int:
+        return 5 * min((numChildren + 8) // 8, (numAdults + numChildren + 12) // 12) - 5
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int candyDistribution(int numAdults, int numChildren) {
+        return 5 * Math.min((numChildren + 8) / 8, (numAdults + numChildren + 12) / 12) - 5;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    int candyDistribution(int numAdults, int numChildren) {
+        return 5 * min((numChildren + 8) / 8, (numAdults + numChildren + 12) / 12) - 5;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func candyDistribution(numAdults int, numChildren int) int {
+	return 5*min((numChildren+8)/8, (numAdults+numChildren+12)/12) - 5
+}
+```
 
+#### TypeScript
+
+```ts
+function candyDistribution(numAdults: number, numChildren: number): number {
+    return (
+        5 *
+            Math.min(
+                Math.floor((numChildren + 8) / 8),
+                Math.floor((numAdults + numChildren + 12) / 12),
+            ) -
+        5
+    );
+}
 ```
 
 <!-- tabs:end -->
