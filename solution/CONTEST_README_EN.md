@@ -38,6 +38,13 @@ If you want to estimate your score changes after the contest ends, you can visit
 
 ## Past Contests
 
+#### Weekly Contest 531
+
+- [4134. K-Step Array Simulation](/solution/4100-4199/4134.K-Step%20Array%20Simulation/README_EN.md)
+- [4135. Minimum Steps to Target Cell](/solution/4100-4199/4135.Minimum%20Steps%20to%20Target%20Cell/README_EN.md)
+- [4136. Minimum Operations to Make Array Palindromic](/solution/4100-4199/4136.Minimum%20Operations%20to%20Make%20Array%20Palindromic/README_EN.md)
+- [4137. Sort Array Using Prefix Reversals II](/solution/4100-4199/4137.Sort%20Array%20Using%20Prefix%20Reversals%20II/README_EN.md)
+
 #### Biweekly Contest 197
 
 - [4130. Time Needed to Receive Candy](/solution/4100-4199/4130.Time%20Needed%20to%20Receive%20Candy/README_EN.md)
