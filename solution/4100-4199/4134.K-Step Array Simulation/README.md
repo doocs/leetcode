@@ -221,32 +221,134 @@ difficulty: 简单
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：模拟
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $n$ 和 $k$ 都不超过 $100$，按题意把每一步做完就能得到答案。
+>
+> 同一步中，每个位置的增减都要依据更新前的邻居。若直接改 $\textit{nums}$，右侧比较会读到左侧已经改过的值。
+>
+> 因此比较始终使用当前的 $\textit{nums}$，增减记在副本 $\textit{updated}$ 上。大于左邻居时加 $1$，不大于右邻居时减 $1$，两件事可以同时发生。
+>
+> $\textit{updated}$ 在循环前就是 $\textit{nums}$ 的副本，之后每步只累加新的变化，再把结果复制回 $\textit{nums}$，下一步的比较用的就是上一步的结果。
+
+<!-- thinking:end -->
+
+将 $\textit{nums}$ 复制为 $\textit{updated}$，然后重复 $k$ 步。
+
+每一步都只读当前的 $\textit{nums}$。对于下标 $i$，若 $i>0$ 且 $\textit{nums}[i]>\textit{nums}[i-1]$，则 $\textit{updated}[i]$ 加 $1$；若 $i<n-1$ 且 $\textit{nums}[i]\le\textit{nums}[i+1]$，则 $\textit{updated}[i]$ 减 $1$。两个条件可以同时成立。一步结束后，用 $\textit{updated}$ 的副本替换 $\textit{nums}$。 $\textit{updated}$ 本身保留这一步的结果，下一步只在它上面继续增减。
+
+时间复杂度 $O(nk)$，空间复杂度 $O(n)$。其中 $n$ 是数组长度， $k$ 是步数。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def simulateArray(self, nums: list[int], k: int) -> list[int]:
+        updated = nums[:]
+        n = len(nums)
+        for _ in range(k):
+            for i in range(n):
+                if i > 0 and nums[i] > nums[i - 1]:
+                    updated[i] += 1
+                if i < n - 1 and nums[i] <= nums[i + 1]:
+                    updated[i] -= 1
+            nums = updated[:]
+        return nums
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int[] simulateArray(int[] nums, int k) {
+        int[] updated = nums.clone();
+        int n = nums.length;
+        for (int t = 0; t < k; t++) {
+            for (int i = 0; i < n; i++) {
+                if (i > 0 && nums[i] > nums[i - 1]) {
+                    updated[i]++;
+                }
+                if (i < n - 1 && nums[i] <= nums[i + 1]) {
+                    updated[i]--;
+                }
+            }
+            nums = updated.clone();
+        }
+        return nums;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    vector<int> simulateArray(vector<int>& nums, int k) {
+        vector<int> updated = nums;
+        int n = nums.size();
+        for (int t = 0; t < k; t++) {
+            for (int i = 0; i < n; i++) {
+                if (i > 0 && nums[i] > nums[i - 1]) {
+                    updated[i]++;
+                }
+                if (i < n - 1 && nums[i] <= nums[i + 1]) {
+                    updated[i]--;
+                }
+            }
+            nums = updated;
+        }
+        return nums;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func simulateArray(nums []int, k int) []int {
+	updated := slices.Clone(nums)
+	n := len(nums)
+	for t := 0; t < k; t++ {
+		for i, x := range nums {
+			if i > 0 && x > nums[i-1] {
+				updated[i]++
+			}
+			if i < n-1 && x <= nums[i+1] {
+				updated[i]--
+			}
+		}
+		nums = slices.Clone(updated)
+	}
+	return nums
+}
+```
 
+#### TypeScript
+
+```ts
+function simulateArray(nums: number[], k: number): number[] {
+    let updated = [...nums];
+    const n = nums.length;
+    for (let t = 0; t < k; t++) {
+        for (let i = 0; i < n; i++) {
+            if (i > 0 && nums[i] > nums[i - 1]) {
+                updated[i]++;
+            }
+            if (i < n - 1 && nums[i] <= nums[i + 1]) {
+                updated[i]--;
+            }
+        }
+        nums = [...updated];
+    }
+    return nums;
+}
 ```
 
 <!-- tabs:end -->

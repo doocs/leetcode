@@ -218,32 +218,134 @@ difficulty: Easy
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Simulation
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> Both $n$ and $k$ are at most $100$, so performing the steps exactly as stated is enough.
+>
+> In one step, every change depends on the neighbors from before that step. Writing into $\textit{nums}$ directly would make a right-hand comparison read a value that was already changed.
+>
+> Comparisons therefore stay on the current $\textit{nums}$, and the increments are stored in the copy $\textit{updated}$. A value greater than its left neighbor gains $1$, and a value that is not greater than its right neighbor loses $1$. Both changes can apply together.
+>
+> $\textit{updated}$ starts as a copy of $\textit{nums}$. Each later step only adds the new changes, then copies the result back to $\textit{nums}$, so the next comparison uses the previous step.
+
+<!-- thinking:end -->
+
+Copy $\textit{nums}$ into $\textit{updated}$, then repeat the update for $k$ steps.
+
+Each step reads only the current $\textit{nums}$. For index $i$, if $i>0$ and $\textit{nums}[i]>\textit{nums}[i-1]$, add $1$ to $\textit{updated}[i]$. If $i<n-1$ and $\textit{nums}[i]\le\textit{nums}[i+1]$, subtract $1$ from $\textit{updated}[i]$. The two conditions can both hold. After the step, replace $\textit{nums}$ with a copy of $\textit{updated}$. $\textit{updated}$ keeps that result, and the next step continues from it.
+
+The time complexity is $O(nk)$, and the space complexity is $O(n)$, where $n$ is the length of the array and $k$ is the number of steps.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def simulateArray(self, nums: list[int], k: int) -> list[int]:
+        updated = nums[:]
+        n = len(nums)
+        for _ in range(k):
+            for i in range(n):
+                if i > 0 and nums[i] > nums[i - 1]:
+                    updated[i] += 1
+                if i < n - 1 and nums[i] <= nums[i + 1]:
+                    updated[i] -= 1
+            nums = updated[:]
+        return nums
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int[] simulateArray(int[] nums, int k) {
+        int[] updated = nums.clone();
+        int n = nums.length;
+        for (int t = 0; t < k; t++) {
+            for (int i = 0; i < n; i++) {
+                if (i > 0 && nums[i] > nums[i - 1]) {
+                    updated[i]++;
+                }
+                if (i < n - 1 && nums[i] <= nums[i + 1]) {
+                    updated[i]--;
+                }
+            }
+            nums = updated.clone();
+        }
+        return nums;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    vector<int> simulateArray(vector<int>& nums, int k) {
+        vector<int> updated = nums;
+        int n = nums.size();
+        for (int t = 0; t < k; t++) {
+            for (int i = 0; i < n; i++) {
+                if (i > 0 && nums[i] > nums[i - 1]) {
+                    updated[i]++;
+                }
+                if (i < n - 1 && nums[i] <= nums[i + 1]) {
+                    updated[i]--;
+                }
+            }
+            nums = updated;
+        }
+        return nums;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func simulateArray(nums []int, k int) []int {
+	updated := slices.Clone(nums)
+	n := len(nums)
+	for t := 0; t < k; t++ {
+		for i, x := range nums {
+			if i > 0 && x > nums[i-1] {
+				updated[i]++
+			}
+			if i < n-1 && x <= nums[i+1] {
+				updated[i]--
+			}
+		}
+		nums = slices.Clone(updated)
+	}
+	return nums
+}
+```
 
+#### TypeScript
+
+```ts
+function simulateArray(nums: number[], k: number): number[] {
+    let updated = [...nums];
+    const n = nums.length;
+    for (let t = 0; t < k; t++) {
+        for (let i = 0; i < n; i++) {
+            if (i > 0 && nums[i] > nums[i - 1]) {
+                updated[i]++;
+            }
+            if (i < n - 1 && nums[i] <= nums[i + 1]) {
+                updated[i]--;
+            }
+        }
+        nums = [...updated];
+    }
+    return nums;
+}
 ```
 
 <!-- tabs:end -->
