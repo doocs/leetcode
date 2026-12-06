@@ -88,32 +88,185 @@ difficulty: Medium
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Union-Find
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> $n$ reaches $10^5$ and the values reach $10^9$. One operation rewrites every occurrence of a value, so changing positions one by one does not match that effect.
+>
+> A palindrome only requires each symmetric pair to end up equal. The operation changes a value as a whole: it stays, or every occurrence becomes another value.
+>
+> Thus an unequal pair $\textit{nums}[i]$ and $\textit{nums}[n-1-i]$ means those two values must become the same. The requirement is transitive, so linked values form a component. A component of $s$ distinct values needs $s-1$ replacements. A pair that is already equal adds no requirement.
+>
+> Union-find records these values. If the two roots of a pair differ, link them and count one operation. Equal roots mean they are already in the same component. The values are too large for an array of parents, so the parents live in a hash map and finds use path compression. The middle cell of an odd-length array has no partner, and the loop covers only $n/2$ pairs.
+
+<!-- thinking:end -->
+
+A palindrome requires index $i$ and index $n-1-i$ to end up equal. One operation rewrites every occurrence of a value, so the values are what get merged.
+
+Scan from both ends toward the middle. If $\textit{nums}[i]=\textit{nums}[n-1-i]$, that pair is already satisfied. Otherwise the two values must become one value, so merge their sets in the union-find structure. Link them only when their roots differ, and add $1$ to the answer. When several positions repeat the same group of values, the roots are already equal and the merge is not counted again. A component of $s$ distinct values produces exactly $s-1$ merges.
+
+The time complexity is $O(n\alpha(n))$, and the space complexity is $O(n)$, where $n$ is the length of $\textit{nums}$ and $\alpha$ is the inverse Ackermann function.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def minOperations(self, nums: list[int]) -> int:
+        p = {}
 
+        def find(x: int) -> int:
+            if x not in p:
+                p[x] = x
+            if p[x] != x:
+                p[x] = find(p[x])
+            return p[x]
+
+        ans = 0
+        n = len(nums)
+        for i in range(n // 2):
+            x, y = nums[i], nums[n - i - 1]
+            if x != y:
+                px, py = find(x), find(y)
+                if px != py:
+                    p[px] = py
+                    ans += 1
+        return ans
 ```
 
 #### Java
 
 ```java
+class Solution {
+    Map<Integer, Integer> p = new HashMap<>();
 
+    int find(int x) {
+        p.putIfAbsent(x, x);
+        if (p.get(x) != x) {
+            p.put(x, find(p.get(x)));
+        }
+        return p.get(x);
+    }
+
+    public int minOperations(int[] nums) {
+        int ans = 0, n = nums.length;
+        for (int i = 0; i < n / 2; i++) {
+            int x = nums[i], y = nums[n - i - 1];
+            if (x != y) {
+                int px = find(x), py = find(y);
+                if (px != py) {
+                    p.put(px, py);
+                    ans++;
+                }
+            }
+        }
+        return ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    int minOperations(vector<int>& nums) {
+        unordered_map<int, int> p;
 
+        auto find = [&](this auto&& find, int x) -> int {
+            if (!p.count(x)) {
+                p[x] = x;
+            }
+            if (p[x] != x) {
+                p[x] = find(p[x]);
+            }
+            return p[x];
+        };
+
+        int ans = 0, n = nums.size();
+        for (int i = 0; i < n / 2; i++) {
+            int x = nums[i], y = nums[n - i - 1];
+            if (x != y) {
+                int px = find(x), py = find(y);
+                if (px != py) {
+                    p[px] = py;
+                    ans++;
+                }
+            }
+        }
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func minOperations(nums []int) int {
+	p := map[int]int{}
 
+	var find func(int) int
+	find = func(x int) int {
+		if _, ok := p[x]; !ok {
+			p[x] = x
+		}
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+
+	ans, n := 0, len(nums)
+	for i := 0; i < n/2; i++ {
+		x, y := nums[i], nums[n-i-1]
+		if x != y {
+			px, py := find(x), find(y)
+			if px != py {
+				p[px] = py
+				ans++
+			}
+		}
+	}
+	return ans
+}
+```
+
+#### TypeScript
+
+```ts
+function minOperations(nums: number[]): number {
+    const p = new Map<number, number>();
+
+    const find = (x: number): number => {
+        if (!p.has(x)) {
+            p.set(x, x);
+        }
+        if (p.get(x) !== x) {
+            p.set(x, find(p.get(x)!));
+        }
+        return p.get(x)!;
+    };
+
+    let ans = 0;
+    const n = nums.length;
+    for (let i = 0; i < n / 2; i++) {
+        const x = nums[i],
+            y = nums[n - i - 1];
+        if (x !== y) {
+            const px = find(x),
+                py = find(y);
+            if (px !== py) {
+                p.set(px, py);
+                ans++;
+            }
+        }
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->
