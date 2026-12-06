@@ -88,32 +88,185 @@ difficulty: 中等
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：并查集
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $n$ 达到 $10^5$，数值达到 $10^9$。一次操作会把某个值的全部出现都改掉，按位置单独替换和这个效果对不上。
+>
+> 回文只要求每一对对称位置最终相等。操作改的是数值本身，一个数值要么整组保留，要么整组换成另一个数值。
+>
+> 因此 $\textit{nums}[i]$ 与 $\textit{nums}[n-1-i]$ 不相等时，这两个值必须变成同一个值。要求可以传递，连在一起的值形成一个连通块。块里有 $s$ 个不同的值，就需要 $s-1$ 次替换。已经相等的对称位置不产生新的要求。
+>
+> 用并查集记录这些值。一对位置的两个根不同就合并，并计一次操作；根相同说明它们已经在同一个块里。数值太大，父节点放在哈希表中，查找时做路径压缩。奇数长度的正中间没有配对，循环只处理 $n/2$ 对。
+
+<!-- thinking:end -->
+
+回文要求下标 $i$ 与 $n-1-i$ 最终相等。一次操作把某个值的全部出现改成另一个值，所以要合并的是数值。
+
+从两端向中间扫描。若 $\textit{nums}[i]=\textit{nums}[n-1-i]$，这一对已经满足。否则这两个值必须变成同一个值，在并查集里合并它们所在的集合。两个根不同才合并，并把答案加 $1$。同一组值被多对位置重复要求时，根已经相同，不会重复计数。一个连通块含有 $s$ 个不同的值时，合并次数恰好是 $s-1$。
+
+时间复杂度 $O(n\alpha(n))$，空间复杂度 $O(n)$。其中 $n$ 是 $\textit{nums}$ 的长度， $\alpha$ 是阿克曼函数的反函数。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def minOperations(self, nums: list[int]) -> int:
+        p = {}
 
+        def find(x: int) -> int:
+            if x not in p:
+                p[x] = x
+            if p[x] != x:
+                p[x] = find(p[x])
+            return p[x]
+
+        ans = 0
+        n = len(nums)
+        for i in range(n // 2):
+            x, y = nums[i], nums[n - i - 1]
+            if x != y:
+                px, py = find(x), find(y)
+                if px != py:
+                    p[px] = py
+                    ans += 1
+        return ans
 ```
 
 #### Java
 
 ```java
+class Solution {
+    Map<Integer, Integer> p = new HashMap<>();
 
+    int find(int x) {
+        p.putIfAbsent(x, x);
+        if (p.get(x) != x) {
+            p.put(x, find(p.get(x)));
+        }
+        return p.get(x);
+    }
+
+    public int minOperations(int[] nums) {
+        int ans = 0, n = nums.length;
+        for (int i = 0; i < n / 2; i++) {
+            int x = nums[i], y = nums[n - i - 1];
+            if (x != y) {
+                int px = find(x), py = find(y);
+                if (px != py) {
+                    p.put(px, py);
+                    ans++;
+                }
+            }
+        }
+        return ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    int minOperations(vector<int>& nums) {
+        unordered_map<int, int> p;
 
+        auto find = [&](this auto&& find, int x) -> int {
+            if (!p.count(x)) {
+                p[x] = x;
+            }
+            if (p[x] != x) {
+                p[x] = find(p[x]);
+            }
+            return p[x];
+        };
+
+        int ans = 0, n = nums.size();
+        for (int i = 0; i < n / 2; i++) {
+            int x = nums[i], y = nums[n - i - 1];
+            if (x != y) {
+                int px = find(x), py = find(y);
+                if (px != py) {
+                    p[px] = py;
+                    ans++;
+                }
+            }
+        }
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func minOperations(nums []int) int {
+	p := map[int]int{}
 
+	var find func(int) int
+	find = func(x int) int {
+		if _, ok := p[x]; !ok {
+			p[x] = x
+		}
+		if p[x] != x {
+			p[x] = find(p[x])
+		}
+		return p[x]
+	}
+
+	ans, n := 0, len(nums)
+	for i := 0; i < n/2; i++ {
+		x, y := nums[i], nums[n-i-1]
+		if x != y {
+			px, py := find(x), find(y)
+			if px != py {
+				p[px] = py
+				ans++
+			}
+		}
+	}
+	return ans
+}
+```
+
+#### TypeScript
+
+```ts
+function minOperations(nums: number[]): number {
+    const p = new Map<number, number>();
+
+    const find = (x: number): number => {
+        if (!p.has(x)) {
+            p.set(x, x);
+        }
+        if (p.get(x) !== x) {
+            p.set(x, find(p.get(x)!));
+        }
+        return p.get(x)!;
+    };
+
+    let ans = 0;
+    const n = nums.length;
+    for (let i = 0; i < n / 2; i++) {
+        const x = nums[i],
+            y = nums[n - i - 1];
+        if (x !== y) {
+            const px = find(x),
+                py = find(y);
+            if (px !== py) {
+                p.set(px, py);
+                ans++;
+            }
+        }
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->
