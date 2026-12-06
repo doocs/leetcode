@@ -72,32 +72,123 @@ difficulty: 中等
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：模拟
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $s$ 的长度达到 $10^5$，密钥最大是 $10^9$。按密钥把每个字母逐位前移，单次就会超时。
+>
+> 字母表只有 $26$ 个字母，向前移动 $x$ 位与移动 $x \bmod 26$ 位相同，每个标记的开销就只跟字母个数有关。
+>
+> 标记由字母串、`#` 和密钥连在一起。按空格切开后，`#` 左边是密文，右边是密钥。字母 $c$ 解密为下标 $(c-\text{'a'}-x \bmod 26+26) \bmod 26$ 对应的小写字母。先加 $26$ 再取模，是为了让减法得到的下标保持非负。
+>
+> 各标记互不影响，按原顺序解密后用单个空格拼回即可。
+
+<!-- thinking:end -->
+
+我们按空格把 $s$ 拆成若干标记。每个标记中，`#` 左侧是小写字母组成的密文，右侧是密钥 $x$。字母表长度为 $26$，实际位移量是 $x \bmod 26$。
+
+对密文中的每个字母 $c$，把它在字母表中的下标减去该位移量。下标可能为负，因此先加上 $26$，再对 $26$ 取模，得到解密后的字母。去掉密钥后，各单词仍按原来的顺序，用单个空格连接。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 是 $s$ 的长度。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def decryptMessage(self, s: str) -> str:
+        ans = []
+        for w in s.split():
+            i = w.find("#")
+            x = int(w[i + 1 :])
+            t = []
+            for c in w[:i]:
+                t.append(chr(ord("a") + (ord(c) - ord("a") - x % 26 + 26) % 26))
+            ans.append("".join(t))
+        return " ".join(ans)
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public String decryptMessage(String s) {
+        StringBuilder ans = new StringBuilder();
+        for (String w : s.split(" ")) {
+            int i = w.indexOf('#');
+            int x = Integer.parseInt(w.substring(i + 1)) % 26;
+            for (int j = 0; j < i; j++) {
+                char c = (char) ('a' + (w.charAt(j) - 'a' - x + 26) % 26);
+                ans.append(c);
+            }
+            ans.append(' ');
+        }
+        return ans.substring(0, ans.length() - 1);
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    string decryptMessage(string s) {
+        stringstream ss(s);
+        string w, ans;
+        while (ss >> w) {
+            int i = w.find('#');
+            int x = stoi(w.substr(i + 1)) % 26;
+            for (int j = 0; j < i; j++) {
+                ans += 'a' + (w[j] - 'a' - x + 26) % 26;
+            }
+            ans += ' ';
+        }
+        ans.pop_back();
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func decryptMessage(s string) string {
+	words := strings.Fields(s)
+	ans := make([]string, 0, len(words))
+	for _, w := range words {
+		i := strings.IndexByte(w, '#')
+		x, _ := strconv.Atoi(w[i+1:])
+		x %= 26
+		t := make([]byte, i)
+		for j := 0; j < i; j++ {
+			t[j] = byte('a' + (int(w[j]-'a')-x+26)%26)
+		}
+		ans = append(ans, string(t))
+	}
+	return strings.Join(ans, " ")
+}
+```
 
+#### TypeScript
+
+```ts
+function decryptMessage(s: string): string {
+    return s
+        .split(/\s+/)
+        .map(w => {
+            const i = w.indexOf('#');
+            const x = Number(w.slice(i + 1)) % 26;
+            return Array.from(w.slice(0, i), c =>
+                String.fromCharCode('a'.charCodeAt(0) + ((c.charCodeAt(0) - 97 - x + 26) % 26)),
+            ).join('');
+        })
+        .join(' ');
+}
 ```
 
 <!-- tabs:end -->
