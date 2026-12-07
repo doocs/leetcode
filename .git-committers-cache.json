@@ -1,5 +1,5 @@
 {
-  "cache_date": 1796561855,
+  "cache_date": 1796622148,
   "page_authors": {
     "solution/0000-0099/0001.Two Sum/README.md": {
       "authors": [
@@ -21368,13 +21368,19 @@
     "solution/2000-2099/2086.Minimum Number of Food Buckets to Feed the Hamsters/README.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1793659938
+      "retrieved": 1796621533
     },
     "solution/2000-2099/2087.Minimum Cost Homecoming of a Robot in a Grid/README.md": {
       "authors": [
@@ -89323,13 +89329,19 @@
     "solution/2000-2099/2086.Minimum Number of Food Buckets to Feed the Hamsters/README_EN.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1789193706
+      "retrieved": 1796621526
     },
     "solution/2000-2099/2087.Minimum Cost Homecoming of a Robot in a Grid/README_EN.md": {
       "authors": [
