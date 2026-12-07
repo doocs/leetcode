@@ -95,32 +95,261 @@ difficulty: Hard
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Shortest Path
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> $n$ is at most $8$, so there are only $n!$ permutations, at most $40320$ states. A sequence of reversals can be long, and enumerating sequences by length does not fit.
+>
+> The reversals have different costs. Reachability is not enough. The required value is the minimum total cost.
+>
+> Treat the current permutation as a vertex. Choosing index $i$ and reversing the first $\textit{pre}[i]$ elements adds an edge of weight $\textit{cost}[i]$. The source is $\textit{nums}$, and the target is $0,1,\ldots,n-1$.
+>
+> Edge weights are positive, so Dijkstra applies. The heap may contain the same permutation more than once. A popped entry whose cost is already worse than the recorded distance is discarded. The first time the target is popped, that cost is the answer. If the queue runs out, return $-1$.
+
+<!-- thinking:end -->
+
+There are $n!$ permutations. Run Dijkstra with a min-heap of the current cost and the corresponding permutation. A distance table stores the minimum cost of each permutation.
+
+The source has cost $0$. Pop the permutation with the smallest cost. Skip it when that cost is worse than the recorded distance. If the permutation is $0,1,\ldots,n-1$, return the cost. Otherwise, for each operation $i$, reverse the first $\textit{pre}[i]$ elements. The new cost is the current cost plus $\textit{cost}[i]$. Update the distance and push the permutation only when the new cost is smaller.
+
+If every reached state is processed and the target is still absent, return $-1$.
+
+The time complexity is $O(n!\cdot m\log(n!))$, and the space complexity is $O(n\cdot n!)$, where $n$ is the length of the permutation and $m$ is the length of $\textit{pre}$.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def sortArray(self, nums: list[int], pre: list[int], cost: list[int]) -> int:
+        start = tuple(nums)
+        target = tuple(range(len(nums)))
+        dist = {start: 0}
+        pq = [(0, start)]
 
+        while pq:
+            d, x = heappop(pq)
+            if d > dist[x]:
+                continue
+            if x == target:
+                return d
+
+            for k, w in zip(pre, cost):
+                y = x[:k][::-1] + x[k:]
+                nd = d + w
+                if nd < dist.get(y, inf):
+                    dist[y] = nd
+                    heappush(pq, (nd, y))
+
+        return -1
 ```
 
 #### Java
 
 ```java
+class Solution {
+    record Node(int d, String s) {}
 
+    public int sortArray(int[] nums, int[] pre, int[] cost) {
+        int n = nums.length;
+        String start = Arrays.toString(nums);
+        String target = Arrays.toString(IntStream.range(0, n).toArray());
+
+        Map<String, Integer> dist = new HashMap<>();
+        dist.put(start, 0);
+        PriorityQueue<Node> pq = new PriorityQueue<>(Comparator.comparingInt(Node::d));
+        pq.offer(new Node(0, start));
+
+        while (!pq.isEmpty()) {
+            var cur = pq.poll();
+            var d = cur.d();
+            var x = cur.s();
+
+            if (d > dist.get(x)) {
+                continue;
+            }
+            if (x.equals(target)) {
+                return d;
+            }
+
+            int[] a = Arrays.stream(x.substring(1, x.length() - 1).split(", "))
+                .mapToInt(Integer::parseInt).toArray();
+
+            for (int i = 0; i < pre.length; i++) {
+                int k = pre[i];
+                int[] b = a.clone();
+                for (int l = 0, r = k - 1; l < r; l++, r--) {
+                    int t = b[l];
+                    b[l] = b[r];
+                    b[r] = t;
+                }
+
+                String y = Arrays.toString(b);
+                int nd = d + cost[i];
+
+                if (nd < dist.getOrDefault(y, Integer.MAX_VALUE)) {
+                    dist.put(y, nd);
+                    pq.offer(new Node(nd, y));
+                }
+            }
+        }
+
+        return -1;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    int sortArray(vector<int>& nums, vector<int>& pre, vector<int>& cost) {
+        using State = vector<int>;
+        using Node = pair<int, State>;
 
+        int n = nums.size();
+        State target(n);
+        iota(target.begin(), target.end(), 0);
+
+        map<State, int> dist;
+        dist[nums] = 0;
+
+        priority_queue<Node, vector<Node>, greater<>> pq;
+        pq.emplace(0, nums);
+
+        while (!pq.empty()) {
+            auto [d, x] = pq.top();
+            pq.pop();
+
+            if (d > dist[x]) {
+                continue;
+            }
+            if (x == target) {
+                return d;
+            }
+
+            for (int i = 0; i < pre.size(); i++) {
+                auto y = x;
+                ranges::reverse(y.begin(), y.begin() + pre[i]);
+                int nd = d + cost[i];
+
+                if (!dist.contains(y) || nd < dist[y]) {
+                    dist[y] = nd;
+                    pq.emplace(nd, y);
+                }
+            }
+        }
+
+        return -1;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func sortArray(nums []int, pre []int, cost []int) int {
+	n := len(nums)
+	start, target := make([]byte, n), make([]byte, n)
 
+	for i, x := range nums {
+		start[i] = byte(x)
+		target[i] = byte(i)
+	}
+
+	s, t := string(start), string(target)
+	dist := map[string]int{s: 0}
+	pq := &PriorityQueue{{0, s}}
+	heap.Init(pq)
+
+	for pq.Len() > 0 {
+		cur := heap.Pop(pq).(Node)
+		d, x := cur.d, cur.s
+
+		if d > dist[x] {
+			continue
+		}
+		if x == t {
+			return d
+		}
+
+		for i, k := range pre {
+			y := []byte(x)
+			slices.Reverse(y[:k])
+			ns := string(y)
+			nd := d + cost[i]
+
+			if old, ok := dist[ns]; !ok || nd < old {
+				dist[ns] = nd
+				heap.Push(pq, Node{nd, ns})
+			}
+		}
+	}
+
+	return -1
+}
+
+type Node struct {
+	d int
+	s string
+}
+
+type PriorityQueue []Node
+
+func (h PriorityQueue) Len() int           { return len(h) }
+func (h PriorityQueue) Less(i, j int) bool { return h[i].d < h[j].d }
+func (h PriorityQueue) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *PriorityQueue) Push(x any)        { *h = append(*h, x.(Node)) }
+func (h *PriorityQueue) Pop() any {
+	old := *h
+	x := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return x
+}
+```
+
+#### TypeScript
+
+```ts
+function sortArray(nums: number[], pre: number[], cost: number[]): number {
+    const n = nums.length;
+    const start = nums.join(',');
+    const target = Array.from({ length: n }, (_, i) => i).join(',');
+
+    const dist = new Map([[start, 0]]);
+    const pq = new PriorityQueue<[number, string]>((a, b) => a[0] - b[0]);
+    pq.enqueue([0, start]);
+
+    while (!pq.isEmpty()) {
+        const [d, x] = pq.dequeue();
+
+        if (d > dist.get(x)!) {
+            continue;
+        }
+        if (x === target) {
+            return d;
+        }
+
+        const a = x.split(',').map(Number);
+
+        for (const [i, k] of pre.entries()) {
+            const y = [...a.slice(0, k).reverse(), ...a.slice(k)].join(',');
+            const nd = d + cost[i];
+
+            if (nd < (dist.get(y) ?? Infinity)) {
+                dist.set(y, nd);
+                pq.enqueue([nd, y]);
+            }
+        }
+    }
+
+    return -1;
+}
 ```
 
 <!-- tabs:end -->
