@@ -332,4 +332,63 @@ process.stdin.on('end', function () {
 });
 ```
 
+#### Nolang
+
+```no
+; Nolang 实现：切片通过可写输出参数组传回。
+; 调用点写 `v, _ = quick-sort()`。
+
+; 交换两个位置（多处复用，保留为函数；内部直接内联索引读写）
+v-swap = (a i64, b i64) (v []i64, r ?no) {
+    r = nil
+    t ?= v[a]
+    x ?= v[b]
+    v[a] ?= x
+    v[b] ?= t
+}
+
+; 快速排序入口：取中点为轴，避免随机数依赖
+quick-sort = () (v []i64, r ?no) {
+    r = nil
+    n = v.len()
+    n <= 1 -> return
+    last ?= n - 1
+
+    ; 遞迴入口以 nil 表示「無需排序」，不能當成錯誤用 ?= 上拋
+    v, _ = quick-rec(0, last)
+}
+
+quick-rec = (lo i64, hi i64) (v []i64, r ?no) {
+    r = nil
+    lo >= hi -> return
+    mid ?= lo + (hi - lo) / 2
+    v, _ = v-swap(lo, mid)
+    pivot ?= v[lo]
+    i = lo
+    j = hi
+    (i < j) {
+        (i < j) {
+            x ?= v[j]
+            x >= pivot -> {
+                j ?= j - 1
+            }
+            x < pivot -> break
+        }
+        v[i] ?= v[j]
+        (i < j) {
+            y ?= v[i]
+            y < pivot -> {
+                i ?= i + 1
+            }
+            y >= pivot -> break
+        }
+        v[j] ?= v[i]
+    }
+    v[i] ?= pivot
+    v, _ = quick-rec(lo, i)
+    next ?= i + 1
+    v, _ = quick-rec(next, hi)
+}
+```
+
 <!-- tabs:end -->

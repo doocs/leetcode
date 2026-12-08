@@ -1,0 +1,28 @@
+; Nolang 实现：切片通过可写输出参数组传回。
+; 调用点写 `v, _ = bubble-sort()`。
+
+; 冒泡排序：相邻比较，提前退出
+bubble-sort = () (v []i64, r ?no) {
+    r = nil
+    n = v.len()
+    last ?= n - 1
+    i = 0
+    (i < last) {
+        changed = false
+        j = 0
+        m ?= last - i
+        (j < m) {
+            a ?= v[j]
+            j1 ?= j + 1
+            b ?= v[j1]
+            a > b -> {
+                v[j] ?= b
+                v[j1] ?= a
+                changed = true
+            }
+            j ?= j + 1
+        }
+        ! changed -> break
+        i ?= i + 1
+    }
+}

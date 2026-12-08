@@ -1,0 +1,67 @@
+; Nolang 实现：切片通过可写输出参数组传回。
+; 调用点写 `v, _ = merge-sort()`。
+
+; 归并排序入口：预分配缓冲，递归合并
+merge-sort = () (v []i64, r ?no) {
+    r = nil
+    n = v.len()
+    n <= 1 -> return
+    tmp []i64 = with-cap-len(n, n)
+    last ?= n - 1
+
+    ; 遞迴入口以 nil 表示「無需合并」，不能當成錯誤用 ?= 上拋
+    v, tmp, _ = merge-rec(0, last)
+}
+
+merge-rec = (lo i64, hi i64) (v []i64, tmp []i64, r ?no) {
+    r = nil
+    lo >= hi -> return
+    mid ?= lo + (hi - lo) / 2
+    v, tmp, _ = merge-rec(lo, mid)
+    next ?= mid + 1
+    v, tmp, _ = merge-rec(next, hi)
+    i = lo
+    j = next
+    k = lo
+    !! {
+        {
+            i <= mid && j <= hi -> {
+                vi ?= v[i]
+                vj ?= v[j]
+                {
+                    vi <= vj -> {
+                        tmp[k] ?= vi
+                        i ?= i + 1
+                    }
+
+                    -> {
+                        tmp[k] ?= vj
+                        j ?= j + 1
+                    }
+                }
+                k ?= k + 1
+            }
+
+            i <= mid -> {
+                vi ?= v[i]
+                tmp[k] ?= vi
+                i ?= i + 1
+                k ?= k + 1
+            }
+
+            j <= hi -> {
+                vj ?= v[j]
+                tmp[k] ?= vj
+                j ?= j + 1
+                k ?= k + 1
+            }
+
+            -> break
+        }
+    }
+    p = lo
+    (p <= hi) {
+        v[p] ?= tmp[p]
+        p ?= p + 1
+    }
+}

@@ -1,0 +1,29 @@
+; Nolang 实现：切片通过可写输出参数组传回。
+; 调用点写 `v, _ = insertion-sort()`。
+
+; 插入排序：逐个插入前缀有序区
+;
+; 守卫 `n <= 1 -> return` 与 merge-sort / quick-sort 一致，同时让编译器证明
+; `[1..n)` 的下界 1 不超过 len（区间是双向的，空切片上 `[1..0)` 会降序执行一次）。
+insertion-sort = () (v []i64, r ?no) {
+    r = nil
+    n = v.len()
+    n <= 1 -> return
+    i <- [1..n): {
+        key ?= v[i]
+        j = i
+        (j > 0) {
+            prev-i ?= j - 1
+            prev ?= v[prev-i]
+            {
+                prev > key -> {
+                    v[j] ?= prev
+                    j ?= j - 1
+                }
+
+                prev <= key -> break
+            }
+        }
+        v[j] ?= key
+    }
+}

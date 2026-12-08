@@ -57,6 +57,89 @@ When doing binary search problems, you can follow the following routine:
 
 Note that the advantage of these two templates is that they always keep the answer within the binary search interval, and the value corresponding to the end condition of the binary search is exactly at the position of the answer. For the case that may have no solution, just check whether the $\textit{left}$ or $\textit{right}$ after the binary search ends satisfies the problem.
 
+## Nolang implementation
+
+```no
+; Nolang 实现：`nil` 表示未命中；可失败算术与索引访问用 `?=` 上抛。
+
+; 经典二分：命中返回下标，未命中返回 nil
+; idx ?i64：nil 表示不存在
+binary-search = (v []i64, target i64) (idx ?i64) {
+    idx = nil
+    lo = 0
+    hi ?= v.len() - 1
+    (lo <= hi) {
+        mid ?= lo + (hi - lo) / 2
+        m ?= v[mid]
+        {
+            m == target -> {
+                idx = mid
+                return
+            }
+
+            m < target -> {
+                lo ?= mid + 1
+            }
+
+            -> {
+                hi ?= mid - 1
+            }
+        }
+    }
+}
+
+; 模板 1：lower-bound，第一个 >= target 的下标（答案在 [0, n] 内）
+lower-bound = (v []i64, target i64) (idx ?i64) {
+    idx = nil
+    left = 0
+    right = v.len()
+    (left < right) {
+        mid ?= left + (right - left) / 2
+        m ?= v[mid]
+        {
+            m >= target -> right = mid
+
+            -> {
+                left ?= mid + 1
+            }
+        }
+    }
+    idx = left
+}
+
+; 模板 2：upper-bound，最后一个 <= target 的下标；不存在返回 -1
+upper-bound = (v []i64, target i64) (idx ?i64) {
+    idx = nil
+    left = 0
+    right ?= v.len() - 1
+    idx = -1
+    (left < right) {
+
+        ; 中点向上取整：left + floor((right-left)/2) + ((right-left) mod 2)
+        d ?= right - left
+        mid ?= left + d / 2
+        d % 2 == 1 -> {
+            mid ?= mid + 1
+        }
+        m ?= v[mid]
+        {
+            m <= target -> {
+                left = mid
+                idx = mid
+            }
+
+            -> {
+                right ?= mid - 1
+            }
+        }
+    }
+    left == right -> {
+        x ?= v[left]
+        x <= target -> idx = left
+    }
+}
+```
+
 ## Examples
 
 - [Find First and Last Position of Element in Sorted Array](/solution/0000-0099/0034.Find%20First%20and%20Last%20Position%20of%20Element%20in%20Sorted%20Array/README_EN.md)

@@ -205,4 +205,37 @@ public class Program {
 }
 ```
 
+#### Nolang
+
+```no
+; Nolang 实现：切片通过可写输出参数组传回。
+; 调用点写 `v, _ = selection-sort()`。
+
+; 交换两个位置（多处复用，保留为函数；内部直接内联索引读写）
+v-swap = (a i64, b i64) (v []i64, r ?no) {
+    r = nil
+    t ?= v[a]
+    x ?= v[b]
+    v[a] ?= x
+    v[b] ?= t
+}
+
+; 选择排序：每轮选最小放到前面
+selection-sort = () (v []i64, r ?no) {
+    r = nil
+    n = v.len()
+    last ?= n - 1
+    i <- [0..last): {
+        min-i = i
+        from ?= i + 1
+        j <- [from..n): {
+            x ?= v[j]
+            y ?= v[min-i]
+            x < y -> min-i = j
+        }
+        v, _ = v-swap(i, min-i)
+    }
+}
+```
+
 <!-- tabs:end -->

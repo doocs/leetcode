@@ -493,4 +493,72 @@ fn main() -> io::Result<()> {
 }
 ```
 
+#### Nolang
+
+```no
+; Nolang 实现：切片通过可写输出参数组传回。
+; 调用点写 `v, _ = heap-sort()`。
+
+; 交换两个位置（多处复用，保留为函数；内部直接内联索引读写）
+v-swap = (a i64, b i64) (v []i64, r ?no) {
+    r = nil
+    t ?= v[a]
+    x ?= v[b]
+    v[a] ?= x
+    v[b] ?= t
+}
+
+; 堆排序：大顶堆，自底向上建堆后逐个弹出
+heap-sort = () (v []i64, r ?no) {
+    r = nil
+    n = v.len()
+    i ?= n / 2
+    (i > 0) {
+        i ?= i - 1
+        v, _ = heap-sink(i, n)
+    }
+    k = n
+    (k > 1) {
+        k ?= k - 1
+        v, _ = v-swap(0, k)
+        v, _ = heap-sink(0, k)
+    }
+}
+
+heap-sink = (start i64, n i64) (v []i64, r ?no) {
+    r = nil
+
+    ; 两个前置条件断言：调用点都满足，写出来是为了让编译器证明下面四个下标
+    ; 在界内（`start < 0 || start >= v.len()` 同时给出「start 非负」与
+    ; 「start <= len-1」，`n > v.len()` 给出「n <= len」，配合条件块里的
+    ; `l < n` / `rr < n` 就能推出 l / rr 的上界）。
+    start < 0 || start >= v.len() -> return
+    n > v.len() -> return
+
+    i = start
+    !! {
+        l ?= i * 2 + 1
+        rr ?= l + 1
+        big = i
+        {
+            l < n -> {
+                lv ?= v[l]
+                bv ?= v[big]
+                lv > bv -> big = l
+            }
+
+            rr < n -> {
+                rv ?= v[rr]
+                bv ?= v[big]
+                rv > bv -> big = rr
+            }
+
+            big == i -> break
+        }
+        v, _ = v-swap(i, big)
+        i = big
+    }
+}
+```
+
 <!-- tabs:end -->

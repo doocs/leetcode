@@ -17,3 +17,45 @@
 时间复杂度 $O(n + k)$，空间复杂度 $O(n + k)$。其中 $n$ 为排序数组长度，而 $k$ 为排序数组中数值的取值范围，当 $k \lt n$ 时，时间复杂度和空间复杂度均为 $O(n)$。
 
 <!-- solution:end -->
+
+## 代码示例
+
+<!-- tabs:start -->
+
+#### Nolang
+
+```no
+; Nolang 实现：切片通过可写输出参数组传回。
+; 调用点写 `v, _ = counting-sort(min, max)`。
+
+; 计数排序：值域 [min-v, max-v]，稳定
+counting-sort = (min-v i64, max-v i64) (v []i64, r ?no) {
+    r = nil
+    k ?= max-v - min-v + 1
+    cnt []i64 = with-cap-len(k, k)
+    i <- [0..v.len()): {
+        d ?= v[i] - min-v
+        cnt[d] ?= cnt[d] + 1
+    }
+    i <- [1..k): {
+        prev-i ?= i - 1
+        cnt[i] ?= cnt[i] + cnt[prev-i]
+    }
+    out []i64 = with-cap-len(v.len(), v.len())
+    last ?= v.len() - 1
+    i = last
+    (i >= 0) {
+        x ?= v[i]
+        d ?= x - min-v
+        c1 ?= cnt[d] - 1
+        out[c1] ?= x
+        cnt[d] ?= c1
+        i ?= i - 1
+    }
+    i <- [0..v.len()): {
+        v[i] ?= out[i]
+    }
+}
+```
+
+<!-- tabs:end -->

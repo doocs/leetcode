@@ -121,4 +121,38 @@ let arr = [6, 3, 2, 1, 5];
 console.log(shellSort(arr));
 ```
 
+#### Nolang
+
+```no
+; Nolang 实现：切片通过可写输出参数组传回。
+; 调用点写 `v, _ = shell-sort()`。
+
+; 希尔排序：按 gap 分组插入
+shell-sort = () (v []i64, r ?no) {
+    r = nil
+    n = v.len()
+    gap ?= n / 2
+    (gap > 0) {
+        i <- [gap..n): {
+            key ?= v[i]
+            j = i
+            (j >= gap) {
+                prev-i ?= j - gap
+                prev ?= v[prev-i]
+                {
+                    prev > key -> {
+                        v[j] ?= prev
+                        j ?= j - gap
+                    }
+
+                    prev <= key -> break
+                }
+            }
+            v[j] ?= key
+        }
+        gap ?= gap / 2
+    }
+}
+```
+
 <!-- tabs:end -->
