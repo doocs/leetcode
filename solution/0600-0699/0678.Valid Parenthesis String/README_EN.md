@@ -323,6 +323,52 @@ func checkValidString(s string) bool {
 }
 ```
 
+#### TypeScript
+
+```ts
+function checkValidString(s: string): boolean {
+    let low = 0,
+        high = 0;
+    for (let c of s) {
+        if (c === '(') {
+            low++;
+            high++;
+        } else if (c === ')') {
+            low--;
+            high--;
+        } else {
+            low--;
+            high++;
+        }
+        if (high < 0) return false;
+        if (low < 0) low = 0;
+    }
+    return low === 0;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {string} s
+ * @return {boolean}
+ */
+const checkValidString = s => {
+    let l = 0,
+        h = 0;
+
+    for (const c of s) {
+        l += ((c == '(') << 1) - 1;
+        h += ((c != ')') << 1) - 1;
+        if (h < 0) return false;
+        l = Math.max(l, 0);
+    }
+
+    return l === 0;
+};
+```
+
 <!-- tabs:end -->
 
 <!-- solution:end -->
