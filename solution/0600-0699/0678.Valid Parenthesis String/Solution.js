@@ -1,17 +1,24 @@
-/**
- * @param {string} s
- * @return {boolean}
- */
-const checkValidString = s => {
-    let l = 0,
-        h = 0;
-
+var checkValidString = function (s) {
+    let x = 0;
     for (const c of s) {
-        l += ((c == '(') << 1) - 1;
-        h += ((c != ')') << 1) - 1;
-        if (h < 0) return false;
-        l = Math.max(l, 0);
+        if (c === '(' || c === '*') {
+            ++x;
+        } else if (x) {
+            --x;
+        } else {
+            return false;
+        }
     }
-
-    return l === 0;
+    x = 0;
+    for (let i = s.length - 1; i >= 0; --i) {
+        const c = s[i];
+        if (c === ')' || c === '*') {
+            ++x;
+        } else if (x) {
+            --x;
+        } else {
+            return false;
+        }
+    }
+    return true;
 };
