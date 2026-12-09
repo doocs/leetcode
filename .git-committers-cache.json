@@ -1,5 +1,5 @@
 {
-  "cache_date": 1796819364,
+  "cache_date": 1796821531,
   "page_authors": {
     "solution/0000-0099/0001.Two Sum/README.md": {
       "authors": [
@@ -25232,13 +25232,19 @@
     "solution/2300-2399/2301.Match Substring After Replacement/README.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796821116
     },
     "solution/2300-2399/2302.Count Subarrays With Score Less Than K/README.md": {
       "authors": [
@@ -42163,13 +42169,19 @@
     "solution/3300-3399/3312.Sorted GCD Pair Queries/README.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1794483603
+      "retrieved": 1796821116
     },
     "solution/3300-3399/3313.Find the Last Marked Nodes in Tree/README.md": {
       "authors": [
@@ -44893,6 +44905,12 @@
     "solution/3500-3599/3501.Maximize Active Section with Trade II/README.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -44917,7 +44935,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/112577337?v=4"
         }
       ],
-      "retrieved": 1794483603
+      "retrieved": 1796821116
     },
     "solution/3500-3599/3502.Minimum Cost to Reach Every Position/README.md": {
       "authors": [
@@ -45532,6 +45550,12 @@
     "solution/0000-0099/0037.Sudoku Solver/README.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -45544,7 +45568,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/84593674?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796821116
     },
     "solution/0300-0399/0370.Range Addition/README.md": {
       "authors": [
@@ -93235,13 +93259,19 @@
     "solution/2300-2399/2301.Match Substring After Replacement/README_EN.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796821099
     },
     "solution/2300-2399/2302.Count Subarrays With Score Less Than K/README_EN.md": {
       "authors": [
@@ -109932,13 +109962,19 @@
     "solution/3300-3399/3312.Sorted GCD Pair Queries/README_EN.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796821099
     },
     "solution/3300-3399/3313.Find the Last Marked Nodes in Tree/README_EN.md": {
       "authors": [
@@ -112638,6 +112674,12 @@
     "solution/3500-3599/3501.Maximize Active Section with Trade II/README_EN.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -112662,7 +112704,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/112577337?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796821099
     },
     "solution/3500-3599/3502.Minimum Cost to Reach Every Position/README_EN.md": {
       "authors": [
@@ -113277,6 +113319,12 @@
     "solution/0000-0099/0037.Sudoku Solver/README_EN.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -113289,7 +113337,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/84593674?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796821099
     },
     "solution/0300-0399/0370.Range Addition/README_EN.md": {
       "authors": [
