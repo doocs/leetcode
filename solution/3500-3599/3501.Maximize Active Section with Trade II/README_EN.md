@@ -502,6 +502,120 @@ func maxActiveSectionsAfterTrade(s string, queries [][]int) []int {
 }
 ```
 
+#### TypeScript
+
+```ts
+function maxActiveSectionsAfterTrade(s: string, queries: number[][]): number[] {
+    const n = s.length;
+    let ones_total = 0;
+    for (let i = 0; i < n; i++) if (s[i] === '1') ones_total++;
+
+    const zero_runs: [number, number][] = [];
+    let i = 0;
+    while (i < n) {
+        if (s[i] === '0') {
+            let start = i;
+            while (i < n && s[i] === '0') i++;
+            zero_runs.push([start, i - 1]);
+        } else {
+            i++;
+        }
+    }
+
+    const pairs: [number, number, number, number, number][] = [];
+    for (let k = 0; k < zero_runs.length - 1; k++) {
+        const [L1, R1] = zero_runs[k];
+        const [L2, R2] = zero_runs[k + 1];
+        pairs.push([L1, R1, L2, R2, R1 - L1 + 1 + (R2 - L2 + 1)]);
+    }
+
+    const num_pairs = pairs.length;
+    const qLen = queries.length;
+    const ans: number[] = [];
+
+    if (num_pairs === 0) {
+        for (let q = 0; q < qLen; q++) {
+            ans.push(ones_total);
+        }
+        return ans;
+    }
+
+    const K = num_pairs.toString(2).length;
+    const st: number[][] = Array.from({ length: num_pairs }, () => new Array(K).fill(0));
+    for (let j = 0; j < num_pairs; j++) {
+        st[j][0] = pairs[j][4];
+    }
+
+    for (let j = 1; j < K; j++) {
+        for (let idx = 0; idx <= num_pairs - (1 << j); idx++) {
+            st[idx][j] = Math.max(st[idx][j - 1], st[idx + (1 << (j - 1))][j - 1]);
+        }
+    }
+
+    const query_st = (L: number, R: number): number => {
+        if (L > R) return 0;
+        const j = (R - L + 1).toString(2).length - 1;
+        return Math.max(st[L][j], st[R - (1 << j) + 1][j]);
+    };
+
+    const lowerBound = (arr: number[], val: number): number => {
+        let l = 0,
+            r = arr.length;
+        while (l < r) {
+            const mid = (l + r) >> 1;
+            if (arr[mid] >= val) r = mid;
+            else l = mid + 1;
+        }
+        return l;
+    };
+
+    const upperBound = (arr: number[], val: number): number => {
+        let l = 0,
+            r = arr.length;
+        while (l < r) {
+            const mid = (l + r) >> 1;
+            if (arr[mid] > val) r = mid;
+            else l = mid + 1;
+        }
+        return l;
+    };
+
+    const R1_list = pairs.map(p => p[1]);
+    const L2_list = pairs.map(p => p[2]);
+
+    for (const [l, r] of queries) {
+        const first_k = lowerBound(R1_list, l);
+        const last_k = upperBound(L2_list, r) - 1;
+
+        if (first_k > last_k) {
+            ans.push(ones_total);
+            continue;
+        }
+
+        let best_gain = 0;
+        if (first_k === last_k) {
+            const [L1, R1, L2, R2] = pairs[first_k];
+            const gain = R1 - Math.max(L1, l) + 1 + (Math.min(R2, r) - L2 + 1);
+            best_gain = Math.max(best_gain, gain);
+        } else {
+            const [L1, R1, L2, R2] = pairs[first_k];
+            const gain1 = R1 - Math.max(L1, l) + 1 + (Math.min(R2, r) - L2 + 1);
+            best_gain = Math.max(best_gain, gain1);
+
+            const [L1_l, R1_l, L2_l, R2_l] = pairs[last_k];
+            const gain2 = R1_l - Math.max(L1_l, l) + 1 + (Math.min(R2_l, r) - L2_l + 1);
+            best_gain = Math.max(best_gain, gain2);
+
+            if (first_k + 1 <= last_k - 1) {
+                best_gain = Math.max(best_gain, query_st(first_k + 1, last_k - 1));
+            }
+        }
+        ans.push(ones_total + best_gain);
+    }
+    return ans;
+}
+```
+
 #### Rust
 
 ```rust
@@ -619,140 +733,6 @@ impl Solution {
                 best_total
             })
             .collect()
-    }
-}
-```
-
-#### C#
-
-```cs
-public class Solution {
-    public IList<int> MaxActiveSectionsAfterTrade(string s, int[][] queries) {
-        if (s.Length == 1) {
-            if (s[0] == '1') return [1];
-            else return [0];
-        }
-        int sqrtn = (int)Math.Sqrt(s.Length);
-        int[,] sparse = new int[(int)Math.Ceiling((double)s.Length/sqrtn)+1, s.Length];
-        (int, int, int)[] dp = new (int, int, int)[s.Length];
-
-        int maxTot = 0;
-        int ret = 0;
-        (int start, int prev, int next) = (0, 0, 0);
-        int state = 0;
-        for (int i=0; i<s.Length; i++) {
-            char c = s[i];
-            if (c == '0' && state == 0) {
-                prev++;
-            } else if (c == '1' && (state == 0 || state == 1) && prev != 0) {
-                state = 1;
-                ret++;
-                dp[i] = (0, 0, 0);
-            } else if (c == '0' && (state == 1 || state == 2)) {
-                next++;
-                state = 2;
-            } else if (c == '1' && state == 2) {
-                if (prev + next > maxTot) {
-                    maxTot = prev + next;
-                }
-                state = 1;
-                ret++;
-                dp[i] = (0, 0, 0);
-                dp[start] = (prev+next, i-next, i-1);
-                while (s[start+1] == '0') {
-                    start++;
-                    dp[start] = (dp[start-1].Item1-1, i-next, i-1);
-                }
-                start = i-next;
-                prev = next;
-                next = 0;
-            } else {
-                ret++;
-                dp[i] = (0, 0, 0);
-                start++;
-            }
-            if (next == 0)
-                sparse[0, i] = maxTot;
-            else
-                sparse[0, i] = Math.Max(maxTot, prev+next);
-        }
-        if (s[^1] == '0' && next != 0) {
-            dp[start] = (prev+next, s.Length-next, s.Length-1);
-            while (start+1 < s.Length && s[start+1] == '0') {
-                start++;
-                dp[start] = (dp[start-1].Item1-1, s.Length-next, s.Length-1);
-            }
-        }
-
-        for (int j=1; j<sparse.GetLength(0); j++) {
-            maxTot = 0;
-            prev = 0;
-            next = 0;
-            state = 0;
-            for (int i=j*sqrtn; i<s.Length; i++) {
-                char c = s[i];
-                if (c == '0' && state == 0) {
-                    prev++;
-                } else if (c == '1' && (state == 0 || state == 1) && prev != 0) {
-                    state = 1;
-                } else if (c == '0' && (state == 1 || state == 2)) {
-                    next++;
-                    state = 2;
-                } else if (c == '1' && state == 2) {
-                    if (prev + next > maxTot) {
-                        maxTot = prev + next;
-                    }
-                    state = 1;
-                    prev = next;
-                    next = 0;
-                }
-                if (next == 0)
-                    sparse[j, i] = maxTot;
-                else
-                    sparse[j, i] = Math.Max(maxTot, prev+next);
-            }
-        }
-
-        int[] ans = new int[queries.Length];
-        for (int i=0; i<queries.Length; i++) {
-            int[] query = queries[i];
-            start = query[0];
-            if (start == query[1]) {
-                ans[i] = ret;
-                continue;
-            }
-            maxTot = 0;
-            int end = 0;
-            int mid = 0;
-            while (start % sqrtn != 0 && start <= query[1]) {
-                (int tot, int m, int e) = dp[start];
-                if (tot > maxTot && m <= query[1]) {
-                    if (e > query[1]) {
-                        if (tot - (e - query[1]) > maxTot) {
-                            maxTot = tot - (e - query[1]);
-                            end = e;
-                            mid = m;
-                        }
-                    } else {
-                        maxTot = tot;
-                        end = e;
-                        mid = m;
-                    }
-                }
-                start++;
-            }
-
-            ans[i] = maxTot;
-            if (start % sqrtn == 0) {
-                ans[i] = Math.Max(ans[i], sparse[start/sqrtn, query[1]]);
-            }
-
-            ans[i] += ret;
-        }
-
-
-
-        return ans;
     }
 }
 ```
@@ -875,117 +855,104 @@ var maxActiveSectionsAfterTrade = function (s, queries) {
 };
 ```
 
-#### TypeScript
+#### C#
 
-```ts
-function maxActiveSectionsAfterTrade(s: string, queries: number[][]): number[] {
-    const n = s.length;
-    let ones_total = 0;
-    for (let i = 0; i < n; i++) if (s[i] === '1') ones_total++;
-
-    const zero_runs: [number, number][] = [];
-    let i = 0;
-    while (i < n) {
-        if (s[i] === '0') {
-            let start = i;
-            while (i < n && s[i] === '0') i++;
-            zero_runs.push([start, i - 1]);
-        } else {
-            i++;
+```cs
+public class Solution {
+    public IList<int> MaxActiveSectionsAfterTrade(string s, int[][] queries) {
+        int n = s.Length;
+        int active = 0;
+        for (int i = 0; i < n; i++) {
+            if (s[i] == '1') {
+                active++;
+            }
         }
-    }
+        if (s.IndexOf('0') < 0) {
+            int[] all = new int[queries.Length];
+            for (int i = 0; i < all.Length; i++) {
+                all[i] = active;
+            }
+            return all;
+        }
 
-    const pairs: [number, number, number, number, number][] = [];
-    for (let k = 0; k < zero_runs.length - 1; k++) {
-        const [L1, R1] = zero_runs[k];
-        const [L2, R2] = zero_runs[k + 1];
-        pairs.push([L1, R1, L2, R2, R1 - L1 + 1 + (R2 - L2 + 1)]);
-    }
+        List<int[]> zeros = new List<int[]>();
+        int[] idx = new int[n];
+        for (int i = 0; i < n; i++) {
+            if (s[i] == '0') {
+                if (i > 0 && s[i - 1] == '0') {
+                    zeros[zeros.Count - 1][1]++;
+                } else {
+                    zeros.Add(new int[] { i, 1 });
+                }
+            }
+            idx[i] = zeros.Count - 1;
+        }
 
-    const num_pairs = pairs.length;
-    const qLen = queries.length;
-    const ans: number[] = [];
+        int m = zeros.Count - 1;
+        int K = 0;
+        for (int x = m; x > 0; x >>= 1) {
+            K++;
+        }
+        int rows = Math.Max(K, 1);
+        int cols = Math.Max(m, 0);
+        int[][] st = new int[rows][];
+        for (int k = 0; k < rows; k++) {
+            st[k] = new int[cols];
+        }
+        for (int i = 0; i < m; i++) {
+            st[0][i] = zeros[i][1] + zeros[i + 1][1];
+        }
+        for (int k = 1; k < K; k++) {
+            for (int i = 0; i + (1 << k) <= m; i++) {
+                st[k][i] = Math.Max(st[k - 1][i], st[k - 1][i + (1 << (k - 1))]);
+            }
+        }
 
-    if (num_pairs === 0) {
-        for (let q = 0; q < qLen; q++) {
-            ans.push(ones_total);
+        int Query(int l, int r) {
+            if (l > r || m <= 0) {
+                return 0;
+            }
+            int k = 0;
+            for (int x = r - l + 1; x > 1; x >>= 1) {
+                k++;
+            }
+            return Math.Max(st[k][l], st[k][r - (1 << k) + 1]);
+        }
+
+        int[] ans = new int[queries.Length];
+        for (int qi = 0; qi < queries.Length; qi++) {
+            int L = queries[qi][0], R = queries[qi][1];
+            int iL = idx[L], iR = idx[R];
+            int cntL = -1, cntR = -1;
+            if (iL >= 0) {
+                cntL = zeros[iL][1] - (L - zeros[iL][0]);
+            }
+            if (iR >= 0) {
+                cntR = R - zeros[iR][0] + 1;
+            }
+            int start = iL + 1;
+            int end = iR;
+            if (s[R] == '0') {
+                end--;
+            }
+            int best = active;
+            if (start < end) {
+                best = Math.Max(best, active + Query(start, end - 1));
+            }
+            if (s[L] == '0' && s[R] == '0' && iL + 1 == iR) {
+                best = Math.Max(best, active + cntL + cntR);
+            }
+            int add = s[R] == '1' ? 1 : 0;
+            if (s[L] == '0' && iL + 1 < iR + add) {
+                best = Math.Max(best, active + cntL + zeros[iL + 1][1]);
+            }
+            if (s[R] == '0' && iL < iR - 1) {
+                best = Math.Max(best, active + cntR + zeros[iR - 1][1]);
+            }
+            ans[qi] = best;
         }
         return ans;
     }
-
-    const K = num_pairs.toString(2).length;
-    const st: number[][] = Array.from({ length: num_pairs }, () => new Array(K).fill(0));
-    for (let j = 0; j < num_pairs; j++) {
-        st[j][0] = pairs[j][4];
-    }
-
-    for (let j = 1; j < K; j++) {
-        for (let idx = 0; idx <= num_pairs - (1 << j); idx++) {
-            st[idx][j] = Math.max(st[idx][j - 1], st[idx + (1 << (j - 1))][j - 1]);
-        }
-    }
-
-    const query_st = (L: number, R: number): number => {
-        if (L > R) return 0;
-        const j = (R - L + 1).toString(2).length - 1;
-        return Math.max(st[L][j], st[R - (1 << j) + 1][j]);
-    };
-
-    const lowerBound = (arr: number[], val: number): number => {
-        let l = 0,
-            r = arr.length;
-        while (l < r) {
-            const mid = (l + r) >> 1;
-            if (arr[mid] >= val) r = mid;
-            else l = mid + 1;
-        }
-        return l;
-    };
-
-    const upperBound = (arr: number[], val: number): number => {
-        let l = 0,
-            r = arr.length;
-        while (l < r) {
-            const mid = (l + r) >> 1;
-            if (arr[mid] > val) r = mid;
-            else l = mid + 1;
-        }
-        return l;
-    };
-
-    const R1_list = pairs.map(p => p[1]);
-    const L2_list = pairs.map(p => p[2]);
-
-    for (const [l, r] of queries) {
-        const first_k = lowerBound(R1_list, l);
-        const last_k = upperBound(L2_list, r) - 1;
-
-        if (first_k > last_k) {
-            ans.push(ones_total);
-            continue;
-        }
-
-        let best_gain = 0;
-        if (first_k === last_k) {
-            const [L1, R1, L2, R2] = pairs[first_k];
-            const gain = R1 - Math.max(L1, l) + 1 + (Math.min(R2, r) - L2 + 1);
-            best_gain = Math.max(best_gain, gain);
-        } else {
-            const [L1, R1, L2, R2] = pairs[first_k];
-            const gain1 = R1 - Math.max(L1, l) + 1 + (Math.min(R2, r) - L2 + 1);
-            best_gain = Math.max(best_gain, gain1);
-
-            const [L1_l, R1_l, L2_l, R2_l] = pairs[last_k];
-            const gain2 = R1_l - Math.max(L1_l, l) + 1 + (Math.min(R2_l, r) - L2_l + 1);
-            best_gain = Math.max(best_gain, gain2);
-
-            if (first_k + 1 <= last_k - 1) {
-                best_gain = Math.max(best_gain, query_st(first_k + 1, last_k - 1));
-            }
-        }
-        ans.push(ones_total + best_gain);
-    }
-    return ans;
 }
 ```
 
