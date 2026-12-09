@@ -248,6 +248,192 @@ func gcdValues(nums []int, queries []int64) (ans []int) {
 }
 ```
 
+#### C#
+
+```cs
+public class Solution {
+    public int[] GcdValues(int[] nums, long[] queries) {
+        int m = nums.Max();
+        long[] cnt = new long[m + 1];
+        foreach (int num in nums) {
+            cnt[num]++;
+        }
+        for (int i = 1; i <= m; i++) {
+            for (int j = i * 2; j <= m; j += i) {
+                cnt[i] += cnt[j];
+            }
+        }
+        for (int i = 1; i <= m; i++) {
+            cnt[i] = cnt[i] * (cnt[i] - 1) / 2;
+        }
+        for (int i = m; i >= 1; i--) {
+            for (int j = i * 2; j <= m; j += i) {
+                cnt[i] -= cnt[j];
+            }
+        }
+        for (int i = 1; i <= m; i++) {
+            cnt[i] += cnt[i - 1];
+        }
+        int[] ans = new int[queries.Length];
+        for (int k = 0; k < queries.Length; k++) {
+            long q = queries[k] + 1;
+            int left = 1, right = m;
+            while (left < right) {
+                int mid = (left + right) / 2;
+                if (cnt[mid] >= q) {
+                    right = mid;
+                } else {
+                    left = mid + 1;
+                }
+            }
+            ans[k] = left;
+        }
+        return ans;
+    }
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {number[]} nums
+ * @param {number[]} queries
+ * @return {number[]}
+ */
+var gcdValues = function (nums, queries) {
+    const maxValue = Math.max(...nums);
+
+    const freq = Array(maxValue + 1).fill(0);
+
+    for (const num of nums) {
+        freq[num]++;
+    }
+
+    const count = Array(maxValue + 1).fill(0);
+
+    for (let gcdValue = maxValue; gcdValue >= 1; gcdValue--) {
+        let total = 0;
+
+        for (let multiple = gcdValue; multiple <= maxValue; multiple += gcdValue) {
+            total += freq[multiple];
+        }
+
+        let pairs = (total * (total - 1)) / 2;
+
+        for (let multiple = 2 * gcdValue; multiple <= maxValue; multiple += gcdValue) {
+            pairs -= count[multiple];
+        }
+
+        count[gcdValue] = pairs;
+    }
+
+    const prefix = [];
+    const values = [];
+
+    let sum = 0;
+
+    for (let gcdValue = 1; gcdValue <= maxValue; gcdValue++) {
+        if (count[gcdValue] > 0) {
+            sum += count[gcdValue];
+            prefix.push(sum);
+            values.push(gcdValue);
+        }
+    }
+
+    const result = [];
+
+    for (const query of queries) {
+        const target = query + 1;
+
+        let left = 0;
+        let right = prefix.length;
+
+        while (left < right) {
+            const mid = Math.floor((left + right) / 2);
+
+            if (prefix[mid] < target) {
+                left = mid + 1;
+            } else {
+                right = mid;
+            }
+        }
+
+        result.push(values[left]);
+    }
+
+    return result;
+};
+```
+
+#### TypeScript
+
+```ts
+function gcdValues(nums: number[], queries: number[]): number[] {
+    const maxValue = Math.max(...nums);
+
+    const freq: number[] = Array(maxValue + 1).fill(0);
+
+    for (const num of nums) {
+        freq[num]++;
+    }
+
+    const count: number[] = Array(maxValue + 1).fill(0);
+
+    for (let gcdValue = maxValue; gcdValue >= 1; gcdValue--) {
+        let total = 0;
+
+        for (let multiple = gcdValue; multiple <= maxValue; multiple += gcdValue) {
+            total += freq[multiple];
+        }
+
+        let pairs = (total * (total - 1)) / 2;
+
+        for (let multiple = 2 * gcdValue; multiple <= maxValue; multiple += gcdValue) {
+            pairs -= count[multiple];
+        }
+
+        count[gcdValue] = pairs;
+    }
+
+    const prefix: number[] = [];
+    const values: number[] = [];
+
+    let sum = 0;
+
+    for (let gcdValue = 1; gcdValue <= maxValue; gcdValue++) {
+        if (count[gcdValue] > 0) {
+            sum += count[gcdValue];
+            prefix.push(sum);
+            values.push(gcdValue);
+        }
+    }
+
+    const result: number[] = [];
+
+    for (const query of queries) {
+        const target = query + 1;
+
+        let left = 0;
+        let right = prefix.length;
+
+        while (left < right) {
+            const mid = Math.floor((left + right) / 2);
+
+            if (prefix[mid] < target) {
+                left = mid + 1;
+            } else {
+                right = mid;
+            }
+        }
+
+        result.push(values[left]);
+    }
+
+    return result;
+}
+```
+
 <!-- tabs:end -->
 
 <!-- solution:end -->
