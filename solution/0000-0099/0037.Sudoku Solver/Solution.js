@@ -1,52 +1,41 @@
-const solveSudoku = board => {
-    const n = 3,
-        N = n * n;
-    const rows = Array.from({ length: N }, () => Array(N + 1).fill(0));
-    const cols = Array.from({ length: N }, () => Array(N + 1).fill(0));
-    const boxes = Array.from({ length: N }, () => Array(N + 1).fill(0));
-    let sudokuSolved = false;
-
-    const couldPlace = (d, row, col) => {
-        const idx = Math.floor(row / n) * n + Math.floor(col / n);
-        return rows[row][d] + cols[col][d] + boxes[idx][d] === 0;
-    };
-
-    const placeNumber = (d, row, col) => {
-        const idx = Math.floor(row / n) * n + Math.floor(col / n);
-        rows[row][d]++;
-        cols[col][d]++;
-        boxes[idx][d]++;
-        board[row][col] = `${d}`;
-    };
-
-    const removeNumber = (d, row, col) => {
-        const idx = Math.floor(row / n) * n + Math.floor(col / n);
-        rows[row][d]--;
-        cols[col][d]--;
-        boxes[idx][d]--;
-        board[row][col] = '.';
-    };
-
-    const placeNextNumbers = (row, col) => {
-        if (row === N - 1 && col === N - 1) sudokuSolved = true;
-        else if (col === N - 1) backtrack(row + 1, 0);
-        else backtrack(row, col + 1);
-    };
-
-    const backtrack = (row, col) => {
-        if (board[row][col] === '.') {
-            for (let d = 1; d <= 9; d++) {
-                if (couldPlace(d, row, col)) {
-                    placeNumber(d, row, col);
-                    placeNextNumbers(row, col);
-                    if (!sudokuSolved) removeNumber(d, row, col);
-                }
+var solveSudoku = function (board) {
+    const row = Array.from({ length: 9 }, () => Array(9).fill(false));
+    const col = Array.from({ length: 9 }, () => Array(9).fill(false));
+    const block = Array.from({ length: 3 }, () =>
+        Array.from({ length: 3 }, () => Array(9).fill(false)),
+    );
+    const t = [];
+    let ok = false;
+    for (let i = 0; i < 9; ++i) {
+        for (let j = 0; j < 9; ++j) {
+            if (board[i][j] === '.') {
+                t.push([i, j]);
+            } else {
+                const v = board[i][j].charCodeAt(0) - '1'.charCodeAt(0);
+                row[i][v] = col[j][v] = block[(i / 3) | 0][(j / 3) | 0][v] = true;
             }
-        } else placeNextNumbers(row, col);
+        }
+    }
+    const dfs = k => {
+        if (k === t.length) {
+            ok = true;
+            return;
+        }
+        const i = t[k][0];
+        const j = t[k][1];
+        for (let v = 0; v < 9; ++v) {
+            const bi = (i / 3) | 0;
+            const bj = (j / 3) | 0;
+            if (!row[i][v] && !col[j][v] && !block[bi][bj][v]) {
+                row[i][v] = col[j][v] = block[bi][bj][v] = true;
+                board[i][j] = String.fromCharCode('1'.charCodeAt(0) + v);
+                dfs(k + 1);
+                row[i][v] = col[j][v] = block[bi][bj][v] = false;
+            }
+            if (ok) {
+                return;
+            }
+        }
     };
-
-    for (let i = 0; i < N; i++)
-        for (let j = 0; j < N; j++) if (board[i][j] !== '.') placeNumber(Number(board[i][j]), i, j);
-
-    backtrack(0, 0);
+    dfs(0);
 };

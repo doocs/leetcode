@@ -1,25 +1,22 @@
 public class Solution {
     public bool MatchReplacement(string s, string sub, char[][] mappings) {
-        int n = s.Length;
-        int m = sub.Length;
-        Dictionary<char, HashSet<char>> mapping =
-            new Dictionary<char, HashSet<char>>();
-        foreach (char[] p in mappings) {
-            if (!mapping.ContainsKey(p[0])) {
-                mapping[p[0]] = new HashSet<char>();
+        Dictionary<char, HashSet<char>> d = new Dictionary<char, HashSet<char>>();
+        foreach (char[] e in mappings) {
+            if (!d.ContainsKey(e[0])) {
+                d[e[0]] = new HashSet<char>();
             }
-            mapping[p[0]].Add(p[1]);
+            d[e[0]].Add(e[1]);
         }
-        for (int i = 0; i < n - m + 1; i++) {
-            for (int j = 0; j < m; j++) {
-                if (s[i + j] != sub[j] &&
-                    (!mapping.ContainsKey(sub[j]) ||
-                     !mapping[sub[j]].Contains(s[i + j]))) {
-                    break;
+        for (int i = 0; i < s.Length - sub.Length + 1; i++) {
+            bool ok = true;
+            for (int j = 0; j < sub.Length && ok; j++) {
+                char a = s[i + j], b = sub[j];
+                if (a != b && (!d.ContainsKey(b) || !d[b].Contains(a))) {
+                    ok = false;
                 }
-                if (j == m - 1) {
-                    return true;
-                }
+            }
+            if (ok) {
+                return true;
             }
         }
         return false;

@@ -250,140 +250,79 @@ func gcdValues(nums []int, queries []int64) (ans []int) {
 
 ```ts
 function gcdValues(nums: number[], queries: number[]): number[] {
-    const maxValue = Math.max(...nums);
-
-    const freq: number[] = Array(maxValue + 1).fill(0);
-
-    for (const num of nums) {
-        freq[num]++;
+    const mx = Math.max(...nums);
+    const cnt: number[] = Array(mx + 1).fill(0);
+    const cntG: number[] = Array(mx + 1).fill(0);
+    for (const x of nums) {
+        cnt[x]++;
     }
-
-    const count: number[] = Array(maxValue + 1).fill(0);
-
-    for (let gcdValue = maxValue; gcdValue >= 1; gcdValue--) {
-        let total = 0;
-
-        for (let multiple = gcdValue; multiple <= maxValue; multiple += gcdValue) {
-            total += freq[multiple];
+    for (let i = mx; i > 0; --i) {
+        let v = 0;
+        for (let j = i; j <= mx; j += i) {
+            v += cnt[j];
+            cntG[i] -= cntG[j];
         }
-
-        let pairs = (total * (total - 1)) / 2;
-
-        for (let multiple = 2 * gcdValue; multiple <= maxValue; multiple += gcdValue) {
-            pairs -= count[multiple];
-        }
-
-        count[gcdValue] = pairs;
+        cntG[i] += (v * (v - 1)) / 2;
     }
-
-    const prefix: number[] = [];
-    const values: number[] = [];
-
-    let sum = 0;
-
-    for (let gcdValue = 1; gcdValue <= maxValue; gcdValue++) {
-        if (count[gcdValue] > 0) {
-            sum += count[gcdValue];
-            prefix.push(sum);
-            values.push(gcdValue);
-        }
+    for (let i = 2; i <= mx; ++i) {
+        cntG[i] += cntG[i - 1];
     }
-
-    const result: number[] = [];
-
-    for (const query of queries) {
-        const target = query + 1;
-
-        let left = 0;
-        let right = prefix.length;
-
-        while (left < right) {
-            const mid = Math.floor((left + right) / 2);
-
-            if (prefix[mid] < target) {
-                left = mid + 1;
+    const ans: number[] = [];
+    for (const q of queries) {
+        const target = q + 1;
+        let l = 0;
+        let r = cntG.length;
+        while (l < r) {
+            const mid = (l + r) >> 1;
+            if (cntG[mid] >= target) {
+                r = mid;
             } else {
-                right = mid;
+                l = mid + 1;
             }
         }
-
-        result.push(values[left]);
+        ans.push(l);
     }
-
-    return result;
+    return ans;
 }
 ```
 
 #### JavaScript
 
 ```js
-/**
- * @param {number[]} nums
- * @param {number[]} queries
- * @return {number[]}
- */
 var gcdValues = function (nums, queries) {
-    const maxValue = Math.max(...nums);
-
-    const freq = Array(maxValue + 1).fill(0);
-
-    for (const num of nums) {
-        freq[num]++;
+    const mx = Math.max(...nums);
+    const cnt = Array(mx + 1).fill(0);
+    const cntG = Array(mx + 1).fill(0);
+    for (const x of nums) {
+        cnt[x]++;
     }
-
-    const count = Array(maxValue + 1).fill(0);
-
-    for (let gcdValue = maxValue; gcdValue >= 1; gcdValue--) {
-        let total = 0;
-
-        for (let multiple = gcdValue; multiple <= maxValue; multiple += gcdValue) {
-            total += freq[multiple];
+    for (let i = mx; i > 0; --i) {
+        let v = 0;
+        for (let j = i; j <= mx; j += i) {
+            v += cnt[j];
+            cntG[i] -= cntG[j];
         }
-
-        let pairs = (total * (total - 1)) / 2;
-
-        for (let multiple = 2 * gcdValue; multiple <= maxValue; multiple += gcdValue) {
-            pairs -= count[multiple];
-        }
-
-        count[gcdValue] = pairs;
+        cntG[i] += (v * (v - 1)) / 2;
     }
-
-    const prefix = [];
-    const values = [];
-
-    let sum = 0;
-
-    for (let gcdValue = 1; gcdValue <= maxValue; gcdValue++) {
-        if (count[gcdValue] > 0) {
-            sum += count[gcdValue];
-            prefix.push(sum);
-            values.push(gcdValue);
-        }
+    for (let i = 2; i <= mx; ++i) {
+        cntG[i] += cntG[i - 1];
     }
-
-    const result = [];
-
-    for (const query of queries) {
-        const target = query + 1;
-
-        let left = 0;
-        let right = prefix.length;
-
-        while (left < right) {
-            const mid = Math.floor((left + right) / 2);
-
-            if (prefix[mid] < target) {
-                left = mid + 1;
+    const ans = [];
+    for (const q of queries) {
+        const target = q + 1;
+        let l = 0;
+        let r = cntG.length;
+        while (l < r) {
+            const mid = (l + r) >> 1;
+            if (cntG[mid] >= target) {
+                r = mid;
             } else {
-                right = mid;
+                l = mid + 1;
             }
         }
-
-        result.push(values[left]);
+        ans.push(l);
     }
-
-    return result;
+    return ans;
 };
 ```
 
@@ -392,40 +331,36 @@ var gcdValues = function (nums, queries) {
 ```cs
 public class Solution {
     public int[] GcdValues(int[] nums, long[] queries) {
-        int m = nums.Max();
-        long[] cnt = new long[m + 1];
-        foreach (int num in nums) {
-            cnt[num]++;
+        int mx = nums.Max();
+        long[] cnt = new long[mx + 1];
+        long[] cntG = new long[mx + 1];
+        foreach (int x in nums) {
+            cnt[x]++;
         }
-        for (int i = 1; i <= m; i++) {
-            for (int j = i * 2; j <= m; j += i) {
-                cnt[i] += cnt[j];
+        for (int i = mx; i > 0; --i) {
+            long v = 0;
+            for (int j = i; j <= mx; j += i) {
+                v += cnt[j];
+                cntG[i] -= cntG[j];
             }
+            cntG[i] += v * (v - 1) / 2;
         }
-        for (int i = 1; i <= m; i++) {
-            cnt[i] = cnt[i] * (cnt[i] - 1) / 2;
-        }
-        for (int i = m; i >= 1; i--) {
-            for (int j = i * 2; j <= m; j += i) {
-                cnt[i] -= cnt[j];
-            }
-        }
-        for (int i = 1; i <= m; i++) {
-            cnt[i] += cnt[i - 1];
+        for (int i = 2; i <= mx; ++i) {
+            cntG[i] += cntG[i - 1];
         }
         int[] ans = new int[queries.Length];
-        for (int k = 0; k < queries.Length; k++) {
-            long q = queries[k] + 1;
-            int left = 1, right = m;
-            while (left < right) {
-                int mid = (left + right) / 2;
-                if (cnt[mid] >= q) {
-                    right = mid;
+        for (int t = 0; t < queries.Length; ++t) {
+            long target = queries[t] + 1;
+            int l = 0, r = cntG.Length;
+            while (l < r) {
+                int mid = (l + r) >> 1;
+                if (cntG[mid] >= target) {
+                    r = mid;
                 } else {
-                    left = mid + 1;
+                    l = mid + 1;
                 }
             }
-            ans[k] = left;
+            ans[t] = l;
         }
         return ans;
     }

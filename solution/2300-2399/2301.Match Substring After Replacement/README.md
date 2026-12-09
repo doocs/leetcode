@@ -196,26 +196,23 @@ func matchReplacement(s string, sub string, mappings [][]byte) bool {
 ```cs
 public class Solution {
     public bool MatchReplacement(string s, string sub, char[][] mappings) {
-        int n = s.Length;
-        int m = sub.Length;
-        Dictionary<char, HashSet<char>> mapping =
-            new Dictionary<char, HashSet<char>>();
-        foreach (char[] p in mappings) {
-            if (!mapping.ContainsKey(p[0])) {
-                mapping[p[0]] = new HashSet<char>();
+        Dictionary<char, HashSet<char>> d = new Dictionary<char, HashSet<char>>();
+        foreach (char[] e in mappings) {
+            if (!d.ContainsKey(e[0])) {
+                d[e[0]] = new HashSet<char>();
             }
-            mapping[p[0]].Add(p[1]);
+            d[e[0]].Add(e[1]);
         }
-        for (int i = 0; i < n - m + 1; i++) {
-            for (int j = 0; j < m; j++) {
-                if (s[i + j] != sub[j] &&
-                    (!mapping.ContainsKey(sub[j]) ||
-                     !mapping[sub[j]].Contains(s[i + j]))) {
-                    break;
+        for (int i = 0; i < s.Length - sub.Length + 1; i++) {
+            bool ok = true;
+            for (int j = 0; j < sub.Length && ok; j++) {
+                char a = s[i + j], b = sub[j];
+                if (a != b && (!d.ContainsKey(b) || !d[b].Contains(a))) {
+                    ok = false;
                 }
-                if (j == m - 1) {
-                    return true;
-                }
+            }
+            if (ok) {
+                return true;
             }
         }
         return false;
@@ -344,22 +341,24 @@ func matchReplacement(s string, sub string, mappings [][]byte) bool {
 
 ```ts
 function matchReplacement(s: string, sub: string, mappings: string[][]): boolean {
-    const canMap: Uint8Array[] = Array.from({ length: 128 }, () => new Uint8Array(128));
-    for (let c = 0; c < 128; ++c) {
-        canMap[c][c] = 1;
+    const d: boolean[][] = Array.from({ length: 128 }, () => Array(128).fill(false));
+    for (const e of mappings) {
+        d[e[0].charCodeAt(0)][e[1].charCodeAt(0)] = true;
     }
-    for (const [oldChar, newChar] of mappings) {
-        canMap[oldChar.charCodeAt(0)][newChar.charCodeAt(0)] = 1;
-    }
-
-    const n = s.length,
-        m = sub.length;
-    for (let i = 0; i <= n - m; ++i) {
-        let j = 0;
-        while (j < m && canMap[sub.charCodeAt(j)][s.charCodeAt(i + j)]) {
-            ++j;
+    const m = s.length;
+    const n = sub.length;
+    for (let i = 0; i < m - n + 1; ++i) {
+        let ok = true;
+        for (let j = 0; j < n && ok; ++j) {
+            const a = s.charCodeAt(i + j);
+            const b = sub.charCodeAt(j);
+            if (a !== b && !d[b][a]) {
+                ok = false;
+            }
         }
-        if (j === m) return true;
+        if (ok) {
+            return true;
+        }
     }
     return false;
 }
@@ -369,23 +368,23 @@ function matchReplacement(s: string, sub: string, mappings: string[][]): boolean
 
 ```js
 var matchReplacement = function (s, sub, mappings) {
-    const canMap = Array.from({ length: 128 }, () => new Uint8Array(128));
-    for (let c = 0; c < 128; ++c) {
-        canMap[c][c] = 1;
+    const d = Array.from({ length: 128 }, () => Array(128).fill(false));
+    for (const e of mappings) {
+        d[e[0].charCodeAt(0)][e[1].charCodeAt(0)] = true;
     }
-    for (const [oldChar, newChar] of mappings) {
-        canMap[oldChar.charCodeAt(0)][newChar.charCodeAt(0)] = 1;
-    }
-
-    const n = s.length,
-        m = sub.length;
-    for (let i = 0; i <= n - m; ++i) {
-        int_loop: {
-            let j = 0;
-            while (j < m && canMap[sub.charCodeAt(j)][s.charCodeAt(i + j)]) {
-                ++j;
+    const m = s.length;
+    const n = sub.length;
+    for (let i = 0; i < m - n + 1; ++i) {
+        let ok = true;
+        for (let j = 0; j < n && ok; ++j) {
+            const a = s.charCodeAt(i + j);
+            const b = sub.charCodeAt(j);
+            if (a !== b && !d[b][a]) {
+                ok = false;
             }
-            if (j === m) return true;
+        }
+        if (ok) {
+            return true;
         }
     }
     return false;

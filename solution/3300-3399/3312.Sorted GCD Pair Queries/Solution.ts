@@ -1,63 +1,35 @@
 function gcdValues(nums: number[], queries: number[]): number[] {
-    const maxValue = Math.max(...nums);
-
-    const freq: number[] = Array(maxValue + 1).fill(0);
-
-    for (const num of nums) {
-        freq[num]++;
+    const mx = Math.max(...nums);
+    const cnt: number[] = Array(mx + 1).fill(0);
+    const cntG: number[] = Array(mx + 1).fill(0);
+    for (const x of nums) {
+        cnt[x]++;
     }
-
-    const count: number[] = Array(maxValue + 1).fill(0);
-
-    for (let gcdValue = maxValue; gcdValue >= 1; gcdValue--) {
-        let total = 0;
-
-        for (let multiple = gcdValue; multiple <= maxValue; multiple += gcdValue) {
-            total += freq[multiple];
+    for (let i = mx; i > 0; --i) {
+        let v = 0;
+        for (let j = i; j <= mx; j += i) {
+            v += cnt[j];
+            cntG[i] -= cntG[j];
         }
-
-        let pairs = (total * (total - 1)) / 2;
-
-        for (let multiple = 2 * gcdValue; multiple <= maxValue; multiple += gcdValue) {
-            pairs -= count[multiple];
-        }
-
-        count[gcdValue] = pairs;
+        cntG[i] += (v * (v - 1)) / 2;
     }
-
-    const prefix: number[] = [];
-    const values: number[] = [];
-
-    let sum = 0;
-
-    for (let gcdValue = 1; gcdValue <= maxValue; gcdValue++) {
-        if (count[gcdValue] > 0) {
-            sum += count[gcdValue];
-            prefix.push(sum);
-            values.push(gcdValue);
-        }
+    for (let i = 2; i <= mx; ++i) {
+        cntG[i] += cntG[i - 1];
     }
-
-    const result: number[] = [];
-
-    for (const query of queries) {
-        const target = query + 1;
-
-        let left = 0;
-        let right = prefix.length;
-
-        while (left < right) {
-            const mid = Math.floor((left + right) / 2);
-
-            if (prefix[mid] < target) {
-                left = mid + 1;
+    const ans: number[] = [];
+    for (const q of queries) {
+        const target = q + 1;
+        let l = 0;
+        let r = cntG.length;
+        while (l < r) {
+            const mid = (l + r) >> 1;
+            if (cntG[mid] >= target) {
+                r = mid;
             } else {
-                right = mid;
+                l = mid + 1;
             }
         }
-
-        result.push(values[left]);
+        ans.push(l);
     }
-
-    return result;
+    return ans;
 }
