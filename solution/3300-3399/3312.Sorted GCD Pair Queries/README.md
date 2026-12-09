@@ -248,6 +248,127 @@ func gcdValues(nums []int, queries []int64) (ans []int) {
 }
 ```
 
+#### TypeScript
+
+```ts
+function gcdValues(nums: number[], queries: number[]): number[] {
+    const mx = Math.max(...nums);
+    const cnt: number[] = Array(mx + 1).fill(0);
+    const cntG: number[] = Array(mx + 1).fill(0);
+    for (const x of nums) {
+        cnt[x]++;
+    }
+    for (let i = mx; i > 0; --i) {
+        let v = 0;
+        for (let j = i; j <= mx; j += i) {
+            v += cnt[j];
+            cntG[i] -= cntG[j];
+        }
+        cntG[i] += (v * (v - 1)) / 2;
+    }
+    for (let i = 2; i <= mx; ++i) {
+        cntG[i] += cntG[i - 1];
+    }
+    const ans: number[] = [];
+    for (const q of queries) {
+        const target = q + 1;
+        let l = 0;
+        let r = cntG.length;
+        while (l < r) {
+            const mid = (l + r) >> 1;
+            if (cntG[mid] >= target) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        ans.push(l);
+    }
+    return ans;
+}
+```
+
+#### JavaScript
+
+```js
+var gcdValues = function (nums, queries) {
+    const mx = Math.max(...nums);
+    const cnt = Array(mx + 1).fill(0);
+    const cntG = Array(mx + 1).fill(0);
+    for (const x of nums) {
+        cnt[x]++;
+    }
+    for (let i = mx; i > 0; --i) {
+        let v = 0;
+        for (let j = i; j <= mx; j += i) {
+            v += cnt[j];
+            cntG[i] -= cntG[j];
+        }
+        cntG[i] += (v * (v - 1)) / 2;
+    }
+    for (let i = 2; i <= mx; ++i) {
+        cntG[i] += cntG[i - 1];
+    }
+    const ans = [];
+    for (const q of queries) {
+        const target = q + 1;
+        let l = 0;
+        let r = cntG.length;
+        while (l < r) {
+            const mid = (l + r) >> 1;
+            if (cntG[mid] >= target) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        ans.push(l);
+    }
+    return ans;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public int[] GcdValues(int[] nums, long[] queries) {
+        int mx = nums.Max();
+        long[] cnt = new long[mx + 1];
+        long[] cntG = new long[mx + 1];
+        foreach (int x in nums) {
+            cnt[x]++;
+        }
+        for (int i = mx; i > 0; --i) {
+            long v = 0;
+            for (int j = i; j <= mx; j += i) {
+                v += cnt[j];
+                cntG[i] -= cntG[j];
+            }
+            cntG[i] += v * (v - 1) / 2;
+        }
+        for (int i = 2; i <= mx; ++i) {
+            cntG[i] += cntG[i - 1];
+        }
+        int[] ans = new int[queries.Length];
+        for (int t = 0; t < queries.Length; ++t) {
+            long target = queries[t] + 1;
+            int l = 0, r = cntG.Length;
+            while (l < r) {
+                int mid = (l + r) >> 1;
+                if (cntG[mid] >= target) {
+                    r = mid;
+                } else {
+                    l = mid + 1;
+                }
+            }
+            ans[t] = l;
+        }
+        return ans;
+    }
+}
+```
+
 <!-- tabs:end -->
 
 <!-- solution:end -->

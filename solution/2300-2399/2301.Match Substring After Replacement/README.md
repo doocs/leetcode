@@ -191,6 +191,35 @@ func matchReplacement(s string, sub string, mappings [][]byte) bool {
 }
 ```
 
+#### C#
+
+```cs
+public class Solution {
+    public bool MatchReplacement(string s, string sub, char[][] mappings) {
+        Dictionary<char, HashSet<char>> d = new Dictionary<char, HashSet<char>>();
+        foreach (char[] e in mappings) {
+            if (!d.ContainsKey(e[0])) {
+                d[e[0]] = new HashSet<char>();
+            }
+            d[e[0]].Add(e[1]);
+        }
+        for (int i = 0; i < s.Length - sub.Length + 1; i++) {
+            bool ok = true;
+            for (int j = 0; j < sub.Length && ok; j++) {
+                char a = s[i + j], b = sub[j];
+                if (a != b && (!d.ContainsKey(b) || !d[b].Contains(a))) {
+                    ok = false;
+                }
+            }
+            if (ok) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+```
+
 <!-- tabs:end -->
 
 <!-- solution:end -->
@@ -306,6 +335,60 @@ func matchReplacement(s string, sub string, mappings [][]byte) bool {
 	}
 	return false
 }
+```
+
+#### TypeScript
+
+```ts
+function matchReplacement(s: string, sub: string, mappings: string[][]): boolean {
+    const d: boolean[][] = Array.from({ length: 128 }, () => Array(128).fill(false));
+    for (const e of mappings) {
+        d[e[0].charCodeAt(0)][e[1].charCodeAt(0)] = true;
+    }
+    const m = s.length;
+    const n = sub.length;
+    for (let i = 0; i < m - n + 1; ++i) {
+        let ok = true;
+        for (let j = 0; j < n && ok; ++j) {
+            const a = s.charCodeAt(i + j);
+            const b = sub.charCodeAt(j);
+            if (a !== b && !d[b][a]) {
+                ok = false;
+            }
+        }
+        if (ok) {
+            return true;
+        }
+    }
+    return false;
+}
+```
+
+#### JavaScript
+
+```js
+var matchReplacement = function (s, sub, mappings) {
+    const d = Array.from({ length: 128 }, () => Array(128).fill(false));
+    for (const e of mappings) {
+        d[e[0].charCodeAt(0)][e[1].charCodeAt(0)] = true;
+    }
+    const m = s.length;
+    const n = sub.length;
+    for (let i = 0; i < m - n + 1; ++i) {
+        let ok = true;
+        for (let j = 0; j < n && ok; ++j) {
+            const a = s.charCodeAt(i + j);
+            const b = sub.charCodeAt(j);
+            if (a !== b && !d[b][a]) {
+                ok = false;
+            }
+        }
+        if (ok) {
+            return true;
+        }
+    }
+    return false;
+};
 ```
 
 <!-- tabs:end -->
