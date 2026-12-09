@@ -1,5 +1,5 @@
 {
-  "cache_date": 1796714321,
+  "cache_date": 1796819364,
   "page_authors": {
     "solution/0000-0099/0001.Two Sum/README.md": {
       "authors": [
@@ -52804,6 +52804,12 @@
     "solution/0700-0799/0704.Binary Search/README.md": {
       "authors": [
         {
+          "login": "Jciciii",
+          "name": "Jciciii",
+          "url": "https://github.com/Jciciii",
+          "avatar": "https://avatars.githubusercontent.com/u/343859102?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -52822,7 +52828,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796818764
     },
     "solution/0700-0799/0705.Design HashSet/README.md": {
       "authors": [
@@ -120441,6 +120447,12 @@
     "solution/0700-0799/0704.Binary Search/README_EN.md": {
       "authors": [
         {
+          "login": "Jciciii",
+          "name": "Jciciii",
+          "url": "https://github.com/Jciciii",
+          "avatar": "https://avatars.githubusercontent.com/u/343859102?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -120459,7 +120471,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796818782
     },
     "solution/0700-0799/0705.Design HashSet/README_EN.md": {
       "authors": [
