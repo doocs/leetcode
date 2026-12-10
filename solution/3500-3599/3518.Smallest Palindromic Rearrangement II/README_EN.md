@@ -346,6 +346,109 @@ private:
 };
 ```
 
+#### C#
+
+```cs
+public class Solution {
+    private long CalcNextPermCnt(long baseVal, long mult, long div) {
+        long gcdVal = Gcd(baseVal, div);
+        return (baseVal / gcdVal) * (mult / (div / gcdVal));
+    }
+
+    private long Gcd(long a, long b) {
+        while (b != 0) {
+            long temp = b;
+            b = a % b;
+            a = temp;
+        }
+        return a;
+    }
+
+    public string SmallestPalindrome(string str, long targetRank) {
+        int len = str.Length;
+
+        if (len <= 3) {
+            return targetRank > 1 ? "" : str;
+        }
+
+        int halfLen = len / 2;
+        char[] sArr = str.ToCharArray();
+        int[] chrPairCnts = new int[26];
+
+        for (int i = 0; i < halfLen; i++) {
+            chrPairCnts[sArr[i] - 'a']++;
+        }
+
+        long trgtRnk = targetRank;
+        long curPermCnt = 1;
+        long sufLen = 0;
+        int splitChrPrefCnt = 0;
+        int splitIdx = 26;
+        bool isThresholdReached = false;
+
+        for (int chrIdx = 25; chrIdx >= 0; chrIdx--) {
+            for (int step = 1; step <= chrPairCnts[chrIdx]; step++) {
+                sufLen++;
+
+                curPermCnt = CalcNextPermCnt(curPermCnt, sufLen, step);
+
+                if (curPermCnt >= trgtRnk) {
+                    splitChrPrefCnt = chrPairCnts[chrIdx] - step;
+                    splitIdx = chrIdx;
+                    isThresholdReached = true;
+                    break;
+                }
+            }
+            if (isThresholdReached) break;
+        }
+
+        if (curPermCnt < trgtRnk) {
+            return "";
+        }
+
+        int outIdx = 0;
+
+        for (int chrIdx = 0; chrIdx <= splitIdx; chrIdx++) {
+            int chrCntToPlace = (chrIdx == splitIdx) ?
+                splitChrPrefCnt : chrPairCnts[chrIdx];
+
+            for (int i = 0; i < chrCntToPlace; i++) {
+                sArr[outIdx++] = (char)(chrIdx + 'a');
+            }
+            chrPairCnts[chrIdx] -= chrCntToPlace;
+        }
+
+        while (sufLen > 0) {
+            for (int chrIdx = splitIdx; chrIdx < 26; chrIdx++) {
+                if (chrPairCnts[chrIdx] == 0) continue;
+
+                // Evaluates valid permutations remaining if this char is chosen.
+                long permsWithChr = CalcNextPermCnt(
+                    curPermCnt, chrPairCnts[chrIdx], sufLen
+                );
+
+                if (permsWithChr < trgtRnk) {
+                    trgtRnk -= permsWithChr;
+                    continue;
+                }
+
+                curPermCnt = permsWithChr;
+                chrPairCnts[chrIdx]--;
+                sufLen--;
+                sArr[outIdx++] = (char)(chrIdx + 'a');
+                break;
+            }
+        }
+
+        for (int i = 0; i < halfLen; i++) {
+            sArr[len - 1 - i] = sArr[i];
+        }
+
+        return new string(sArr);
+    }
+}
+```
+
 #### Go
 
 ```go
@@ -517,6 +620,192 @@ impl Solution {
         }
         String::from_utf8(palindrome).unwrap()
     }
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {string} s
+ * @param {number} k
+ * @return {string}
+ */
+const INF = 1000001;
+const N = 24;
+const C = Array.from({ length: N }, () => new Array(N).fill(0));
+let pascalInitialized = false;
+
+function initPascal() {
+    if (pascalInitialized) return;
+    pascalInitialized = true;
+    C[0][0] = 1;
+    for (let i = 1; i < N; i++) {
+        C[i][0] = C[i][i] = 1;
+        for (let j = 1; j <= Math.floor(i / 2); j++) {
+            C[i][j] = C[i][i - j] = C[i - 1][j - 1] + C[i - 1][j];
+        }
+    }
+}
+
+function comb(n, k) {
+    if (n < N && k < N && n >= 0 && k >= 0 && k <= n) return C[n][k];
+    if (k < 0 || k > n) return 0;
+    if (2 * k > n) k = n - k;
+    let ans = 1;
+    for (let i = 1; i <= k; i++) {
+        ans = (ans * (n - i + 1)) / i;
+        if (ans >= INF) return INF;
+    }
+    return ans;
+}
+
+function perm(count, sz) {
+    let ans = 1;
+    for (let f of count) {
+        if (f === 0) continue;
+        ans *= comb(sz, f);
+        if (ans >= INF) return INF;
+        sz -= f;
+    }
+    return ans;
+}
+
+var smallestPalindrome = function (s, k) {
+    initPascal();
+    const n = s.length;
+    const ans = new Array(n).fill(' ');
+
+    const count = new Array(26).fill(0);
+    const n0 = Math.floor(n / 2);
+    for (let i = 0; i < n0; i++) {
+        count[s.charCodeAt(i) - 97]++;
+    }
+
+    if (n % 2 === 1) {
+        ans[Math.floor(n / 2)] = s[Math.floor(n / 2)];
+    }
+
+    const total = perm(count, n0);
+    if (k > total) return '';
+
+    let index = 0;
+    let sz = n0;
+
+    for (let i = 0; i < n0; i++) {
+        let placed = false;
+        for (let c = 0; c < 26; c++) {
+            if (count[c] === 0) continue;
+
+            count[c]--;
+            sz--;
+            const cnt = perm(count, sz);
+
+            if (cnt >= k) {
+                ans[index] = ans[n - 1 - index] = String.fromCharCode(97 + c);
+                index++;
+                placed = true;
+                break;
+            } else {
+                k -= cnt;
+                count[c]++;
+                sz++;
+            }
+        }
+        if (!placed) break;
+    }
+    return ans.join('');
+};
+```
+
+#### TypeScript
+
+```ts
+const INF = 1000001;
+const N = 24;
+const C: number[][] = Array.from({ length: N }, () => new Array(N).fill(0));
+let pascalInitialized = false;
+
+function initPascal(): void {
+    if (pascalInitialized) return;
+    pascalInitialized = true;
+    C[0][0] = 1;
+    for (let i = 1; i < N; i++) {
+        C[i][0] = C[i][i] = 1;
+        for (let j = 1; j <= Math.floor(i / 2); j++) {
+            C[i][j] = C[i][i - j] = C[i - 1][j - 1] + C[i - 1][j];
+        }
+    }
+}
+
+function comb(n: number, k: number): number {
+    if (n < N && k < N && n >= 0 && k >= 0 && k <= n) return C[n][k];
+    if (k < 0 || k > n) return 0;
+    if (2 * k > n) k = n - k;
+    let ans = 1;
+    for (let i = 1; i <= k; i++) {
+        ans = (ans * (n - i + 1)) / i;
+        if (ans >= INF) return INF;
+    }
+    return ans;
+}
+
+function perm(count: number[], sz: number): number {
+    let ans = 1;
+    for (let f of count) {
+        if (f === 0) continue;
+        ans *= comb(sz, f);
+        if (ans >= INF) return INF;
+        sz -= f;
+    }
+    return ans;
+}
+
+function smallestPalindrome(s: string, k: number): string {
+    initPascal();
+    const n = s.length;
+    const ans: string[] = new Array(n).fill(' ');
+
+    const count: number[] = new Array(26).fill(0);
+    const n0 = Math.floor(n / 2);
+    for (let i = 0; i < n0; i++) {
+        count[s.charCodeAt(i) - 97]++;
+    }
+
+    if (n % 2 === 1) {
+        ans[Math.floor(n / 2)] = s[Math.floor(n / 2)];
+    }
+
+    const total = perm(count, n0);
+    if (k > total) return '';
+
+    let index = 0;
+    let sz = n0;
+
+    for (let i = 0; i < n0; i++) {
+        let placed = false;
+        for (let c = 0; c < 26; c++) {
+            if (count[c] === 0) continue;
+
+            count[c]--;
+            sz--;
+            const cnt = perm(count, sz);
+
+            if (cnt >= k) {
+                ans[index] = ans[n - 1 - index] = String.fromCharCode(97 + c);
+                index++;
+                placed = true;
+                break;
+            } else {
+                k -= cnt;
+                count[c]++;
+                sz++;
+            }
+        }
+        if (!placed) break;
+    }
+
+    return ans.join('');
 }
 ```
 
