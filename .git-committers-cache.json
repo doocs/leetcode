@@ -1,5 +1,5 @@
 {
-  "cache_date": 1796821531,
+  "cache_date": 1796938790,
   "page_authors": {
     "solution/0000-0099/0001.Two Sum/README.md": {
       "authors": [
@@ -37638,13 +37638,19 @@
     "solution/2900-2999/2996.Smallest Missing Integer Greater Than Sequential Prefix Sum/README.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796938224
     },
     "solution/2900-2999/2997.Minimum Number of Operations to Make Array XOR Equal to K/README.md": {
       "authors": [
@@ -42652,6 +42658,12 @@
     "solution/3300-3399/3348.Smallest Divisible Digit Product II/README.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -42670,7 +42682,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/35846184?v=4"
         }
       ],
-      "retrieved": 1794483603
+      "retrieved": 1796938224
     },
     "solution/3300-3399/3349.Adjacent Increasing Subarrays Detection I/README.md": {
       "authors": [
@@ -45139,6 +45151,12 @@
     "solution/3500-3599/3518.Smallest Palindromic Rearrangement II/README.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -45151,7 +45169,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/112577337?v=4"
         }
       ],
-      "retrieved": 1794483603
+      "retrieved": 1796938224
     },
     "solution/3500-3599/3519.Count Numbers with Non-Decreasing Digits/README.md": {
       "authors": [
@@ -105479,13 +105497,19 @@
     "solution/2900-2999/2996.Smallest Missing Integer Greater Than Sequential Prefix Sum/README_EN.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796938228
     },
     "solution/2900-2999/2997.Minimum Number of Operations to Make Array XOR Equal to K/README_EN.md": {
       "authors": [
@@ -110445,6 +110469,12 @@
     "solution/3300-3399/3348.Smallest Divisible Digit Product II/README_EN.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -110463,7 +110493,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/35846184?v=4"
         }
       ],
-      "retrieved": 1789870438
+      "retrieved": 1796938228
     },
     "solution/3300-3399/3349.Adjacent Increasing Subarrays Detection I/README_EN.md": {
       "authors": [
@@ -112908,6 +112938,12 @@
     "solution/3500-3599/3518.Smallest Palindromic Rearrangement II/README_EN.md": {
       "authors": [
         {
+          "login": "mehdijony",
+          "name": "mehdijony",
+          "url": "https://github.com/mehdijony",
+          "avatar": "https://avatars.githubusercontent.com/u/219469962?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -112920,7 +112956,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/112577337?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1796938228
     },
     "solution/3500-3599/3519.Count Numbers with Non-Decreasing Digits/README_EN.md": {
       "authors": [
