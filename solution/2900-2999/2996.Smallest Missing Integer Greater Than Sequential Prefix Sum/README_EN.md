@@ -215,31 +215,49 @@ impl Solution {
 }
 ```
 
-#### TypeScript
+#### JavaScript
 
-```ts
-function maxSubarrayLength(nums: number[], k: number): number {
-    const cnt = new Map<number, number>();
-    let l = 0;
-    let overK = 0;
-    const n = nums.length;
-
-    for (let r = 0; r < n; ++r) {
-        const x = nums[r];
-        const c = (cnt.get(x) ?? 0) + 1;
-        cnt.set(x, c);
-
-        if (c === k + 1) overK++;
-
-        if (overK > 0) {
-            const y = nums[l++];
-            const cy = cnt.get(y)!;
-            if (cy === k + 1) overK--;
-            cnt.set(y, cy - 1);
-        }
+```js
+var missingInteger = function (nums) {
+    let s = nums[0];
+    for (let j = 1; j < nums.length && nums[j] === nums[j - 1] + 1; ++j) {
+        s += nums[j];
     }
 
-    return n - l;
+    const m = 51;
+    const st = new Array(m).fill(false);
+    for (const x of nums) {
+        st[x] = true;
+    }
+
+    while (s < m && st[s]) {
+        ++s;
+    }
+    return s;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public int MissingInteger(int[] nums) {
+        int s = nums[0];
+        for (int j = 1; j < nums.Length && nums[j] == nums[j - 1] + 1; ++j) {
+            s += nums[j];
+        }
+
+        const int m = 51;
+        bool[] st = new bool[m];
+        foreach (int x in nums) {
+            st[x] = true;
+        }
+
+        while (s < m && st[s]) {
+            ++s;
+        }
+        return s;
+    }
 }
 ```
 

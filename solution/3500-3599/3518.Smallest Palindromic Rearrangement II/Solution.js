@@ -1,90 +1,82 @@
-/**
- * @param {string} s
- * @param {number} k
- * @return {string}
- */
-const INF = 1000001;
-const N = 24;
-const C = Array.from({ length: N }, () => new Array(N).fill(0));
-let pascalInitialized = false;
-
-function initPascal() {
-    if (pascalInitialized) return;
-    pascalInitialized = true;
-    C[0][0] = 1;
-    for (let i = 1; i < N; i++) {
-        C[i][0] = C[i][i] = 1;
-        for (let j = 1; j <= Math.floor(i / 2); j++) {
-            C[i][j] = C[i][i - j] = C[i - 1][j - 1] + C[i - 1][j];
-        }
-    }
-}
-
-function comb(n, k) {
-    if (n < N && k < N && n >= 0 && k >= 0 && k <= n) return C[n][k];
-    if (k < 0 || k > n) return 0;
-    if (2 * k > n) k = n - k;
-    let ans = 1;
-    for (let i = 1; i <= k; i++) {
-        ans = (ans * (n - i + 1)) / i;
-        if (ans >= INF) return INF;
-    }
-    return ans;
-}
-
-function perm(count, sz) {
-    let ans = 1;
-    for (let f of count) {
-        if (f === 0) continue;
-        ans *= comb(sz, f);
-        if (ans >= INF) return INF;
-        sz -= f;
-    }
-    return ans;
-}
-
 var smallestPalindrome = function (s, k) {
-    initPascal();
-    const n = s.length;
-    const ans = new Array(n).fill(' ');
+    const limit = 1000001;
 
-    const count = new Array(26).fill(0);
-    const n0 = Math.floor(n / 2);
-    for (let i = 0; i < n0; i++) {
-        count[s.charCodeAt(i) - 97]++;
-    }
-
-    if (n % 2 === 1) {
-        ans[Math.floor(n / 2)] = s[Math.floor(n / 2)];
-    }
-
-    const total = perm(count, n0);
-    if (k > total) return '';
-
-    let index = 0;
-    let sz = n0;
-
-    for (let i = 0; i < n0; i++) {
-        let placed = false;
-        for (let c = 0; c < 26; c++) {
-            if (count[c] === 0) continue;
-
-            count[c]--;
-            sz--;
-            const cnt = perm(count, sz);
-
-            if (cnt >= k) {
-                ans[index] = ans[n - 1 - index] = String.fromCharCode(97 + c);
-                index++;
-                placed = true;
-                break;
-            } else {
-                k -= cnt;
-                count[c]++;
-                sz++;
-            }
+    const countPermutations = counts => {
+        let remaining = 0;
+        for (const c of counts) {
+            remaining += c;
         }
-        if (!placed) break;
+        let perms = 1;
+        for (const count of counts) {
+            if (count === 0) {
+                continue;
+            }
+            const selected = Math.min(count, remaining - count);
+            let combos = 1;
+            for (let step = 1; step <= selected; ++step) {
+                combos = Math.floor((combos * (remaining - step + 1)) / step);
+                if (combos >= limit) {
+                    combos = limit;
+                    break;
+                }
+            }
+            perms *= combos;
+            if (perms >= limit) {
+                return limit;
+            }
+            remaining -= count;
+        }
+        return perms;
+    };
+
+    const freq = new Array(26).fill(0);
+    const n = s.length;
+    for (let i = 0; i < n; ++i) {
+        ++freq[s.charCodeAt(i) - 'a'.charCodeAt(0)];
     }
-    return ans.join('');
+    let odd = 0;
+    let mid = 26;
+    for (let i = 0; i < 26; ++i) {
+        if (freq[i] & 1) {
+            ++odd;
+            mid = i;
+        }
+    }
+    if (odd > 1) {
+        return '';
+    }
+    const half = new Array(26);
+    let halfLen = 0;
+    for (let i = 0; i < 26; ++i) {
+        half[i] = Math.floor(freq[i] / 2);
+        halfLen += half[i];
+    }
+    if (k > countPermutations(half)) {
+        return '';
+    }
+    const pal = new Array(n);
+    let rank = k;
+    let pos = 0;
+    for (let t = 0; t < halfLen; ++t) {
+        for (let i = 0; i < 26; ++i) {
+            if (half[i] === 0) {
+                continue;
+            }
+            --half[i];
+            const suffix = countPermutations(half);
+            if (suffix >= rank) {
+                pal[pos++] = String.fromCharCode('a'.charCodeAt(0) + i);
+                break;
+            }
+            rank -= suffix;
+            ++half[i];
+        }
+    }
+    if (mid < 26) {
+        pal[halfLen] = String.fromCharCode('a'.charCodeAt(0) + mid);
+    }
+    for (let i = 0; i < halfLen; ++i) {
+        pal[n - 1 - i] = pal[i];
+    }
+    return pal.join('');
 };

@@ -621,6 +621,139 @@ func sumValues(count map[int]int) int {
 }
 ```
 
+#### TypeScript
+
+```ts
+function smallestNumber(num: string, t: number): string {
+    const digitPrimes: number[][] = [
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [1, 0, 0, 0],
+        [0, 1, 0, 0],
+        [2, 0, 0, 0],
+        [0, 0, 1, 0],
+        [1, 1, 0, 0],
+        [0, 0, 0, 1],
+        [3, 0, 0, 0],
+        [0, 2, 0, 0],
+    ];
+
+    const factorize = (target: number): [number[], boolean] => {
+        const counts = [0, 0, 0, 0];
+        const primes = [2, 3, 5, 7];
+        for (let i = 0; i < 4; ++i) {
+            while (target % primes[i] === 0) {
+                target = Math.floor(target / primes[i]);
+                ++counts[i];
+            }
+        }
+        return [counts, target === 1];
+    };
+
+    const subtract = (a: number[], b: number[]): number[] => a.map((x, i) => Math.max(0, x - b[i]));
+
+    const subtractInPlace = (a: number[], b: number[]) => {
+        for (let i = 0; i < a.length; ++i) {
+            a[i] = Math.max(0, a[i] - b[i]);
+        }
+    };
+
+    const add = (a: number[], b: number[]) => {
+        for (let i = 0; i < a.length; ++i) {
+            a[i] += b[i];
+        }
+    };
+
+    const toDigits = (primes: number[]): number[] => {
+        const count8 = Math.floor(primes[0] / 3);
+        const remaining2 = primes[0] % 3;
+        const count9 = Math.floor(primes[1] / 2);
+        let count3 = primes[1] % 2;
+        let count4 = Math.floor(remaining2 / 2);
+        let count2 = remaining2 % 2;
+        let count6 = 0;
+        if (count2 === 1 && count3 === 1) {
+            count2 = 0;
+            count3 = 0;
+            count6 = 1;
+        }
+        if (count3 === 1 && count4 === 1) {
+            count2 = 1;
+            count6 = 1;
+            count3 = 0;
+            count4 = 0;
+        }
+        return [0, 0, count2, count3, count4, primes[2], count6, primes[3], count8, count9];
+    };
+
+    const construct = (digits: number[]): string => {
+        let res = '';
+        for (let d = 2; d < 10; ++d) {
+            res += String(d).repeat(digits[d]);
+        }
+        return res;
+    };
+
+    const isSubset = (a: number[], b: number[]): boolean => {
+        for (let i = 0; i < a.length; ++i) {
+            if (b[i] < a[i]) {
+                return false;
+            }
+        }
+        return true;
+    };
+
+    const sum = (a: number[]): number => {
+        let s = 0;
+        for (const v of a) {
+            s += v;
+        }
+        return s;
+    };
+
+    const [required, ok] = factorize(t);
+    if (!ok) {
+        return '-1';
+    }
+    const need = toDigits(required);
+    if (sum(need) > num.length) {
+        return construct(need);
+    }
+
+    const prefix = [0, 0, 0, 0];
+    for (let i = 0; i < num.length; ++i) {
+        add(prefix, digitPrimes[num.charCodeAt(i) - '0'.charCodeAt(0)]);
+    }
+    let firstZero = num.indexOf('0');
+    if (firstZero === -1) {
+        firstZero = num.length;
+        if (isSubset(required, prefix)) {
+            return num;
+        }
+    }
+
+    const n = num.length;
+    for (let i = n - 1; i >= 0; --i) {
+        subtractInPlace(prefix, digitPrimes[num.charCodeAt(i) - '0'.charCodeAt(0)]);
+        const space = n - 1 - i;
+        if (i > firstZero) {
+            continue;
+        }
+        const digit = num.charCodeAt(i) - '0'.charCodeAt(0);
+        for (let bigger = digit + 1; bigger < 10; ++bigger) {
+            const suffix = toDigits(subtract(subtract(required, prefix), digitPrimes[bigger]));
+            if (sum(suffix) <= space) {
+                return (
+                    num.slice(0, i) + bigger + '1'.repeat(space - sum(suffix)) + construct(suffix)
+                );
+            }
+        }
+    }
+    const ext = toDigits(required);
+    return '1'.repeat(n + 1 - sum(ext)) + construct(ext);
+}
+```
+
 #### Rust
 
 ```rust
@@ -773,386 +906,280 @@ impl Solution {
 }
 ```
 
-#### C#
-
-```cs
-using System;
-using System.Text;
-
-public class Solution {
-    private static readonly int[] P2 = { 0, 0, 1, 0, 2, 0, 1, 0, 3, 0 };
-    private static readonly int[] P3 = { 0, 0, 0, 1, 0, 0, 1, 0, 0, 2 };
-    private static readonly int[] P5 = { 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 };
-    private static readonly int[] P7 = { 0, 0, 0, 0, 0, 0, 0, 1, 0, 0 };
-    public string SmallestNumber(string num, long t) {
-        int req2 = 0, req3 = 0, req5 = 0, req7 = 0;
-        while (t % 2 == 0) { req2++; t /= 2; }
-        while (t % 3 == 0) { req3++; t /= 3; }
-        while (t % 5 == 0) { req5++; t /= 5; }
-        while (t % 7 == 0) { req7++; t /= 7; }
-        if (t != 1) return "-1";
-        int[] digitCounts = new int[10];
-        int GetDigits(int p2, int p3, int p5, int p7) {
-            int c8 = p2 / 3;
-            int r2 = p2 % 3;
-            int c9 = p3 / 2;
-            int r3 = p3 % 2;
-            int c4 = r2 / 2;
-            int c2 = r2 % 2;
-            int c3 = r3;
-            int c6 = 0;
-            if (c2 == 1 && c3 == 1) {
-                c2 = 0;
-                c3 = 0;
-                c6 = 1;
-            }
-            if (c3 == 1 && c4 == 1) {
-                c2 = 1;
-                c6 = 1;
-                c3 = 0;
-                c4 = 0;
-            }
-            digitCounts[2] = c2;
-            digitCounts[3] = c3;
-            digitCounts[4] = c4;
-            digitCounts[5] = p5;
-            digitCounts[6] = c6;
-            digitCounts[7] = p7;
-            digitCounts[8] = c8;
-            digitCounts[9] = c9;
-            return c2 + c3 + c4 + p5 + c6 + p7 + c8 + c9;
-        }
-        void AppendSuffix(StringBuilder sb) {
-            for (int d = 2; d <= 9; d++) {
-                if (digitCounts[d] > 0) {
-                    sb.Append((char)('0' + d), digitCounts[d]);
-                }
-            }
-        }
-        int n = num.Length;
-        int pref2 = 0, pref3 = 0, pref5 = 0, pref7 = 0;
-        int firstZero = -1;
-        for (int i = 0; i < n; i++) {
-            int d = num[i] - '0';
-            if (d == 0 && firstZero == -1) {
-                firstZero = i;
-            }
-            pref2 += P2[d];
-            pref3 += P3[d];
-            pref5 += P5[d];
-            pref7 += P7[d];
-        }
-        if (firstZero == -1) {
-            firstZero = n;
-            if (pref2 >= req2 && pref3 >= req3 && pref5 >= req5 && pref7 >= req7) {
-                return num;
-            }
-        }
-        for (int i = n - 1; i >= 0; i--) {
-            int d = num[i] - '0';
-            pref2 -= P2[d];
-            pref3 -= P3[d];
-            pref5 -= P5[d];
-            pref7 -= P7[d];
-
-            if (i > firstZero) continue;
-
-            int space = n - 1 - i;
-            for (int bigger = d + 1; bigger <= 9; bigger++) {
-                int rem2 = Math.Max(0, req2 - pref2 - P2[bigger]);
-                int rem3 = Math.Max(0, req3 - pref3 - P3[bigger]);
-                int rem5 = Math.Max(0, req5 - pref5 - P5[bigger]);
-                int rem7 = Math.Max(0, req7 - pref7 - P7[bigger]);
-
-                int neededLen = GetDigits(rem2, rem3, rem5, rem7);
-                if (neededLen <= space) {
-                    StringBuilder sb = new StringBuilder(n);
-                    sb.Append(num, 0, i);
-                    sb.Append((char)('0' + bigger));
-                    sb.Append('1', space - neededLen);
-                    AppendSuffix(sb);
-                    return sb.ToString();
-                }
-            }
-        }
-        int extLen = GetDigits(req2, req3, req5, req7);
-        int totalLen = Math.Max(n + 1, extLen);
-        StringBuilder res = new StringBuilder(totalLen);
-        res.Append('1', totalLen - extLen);
-        AppendSuffix(res);
-        return res.ToString();
-    }
-}
-```
-
 #### JavaScript
 
 ```js
-/**
- * @param {string} num
- * @param {number} t
- * @return {string}
- */
 var smallestNumber = function (num, t) {
-    const P2 = [0, 0, 1, 0, 2, 0, 1, 0, 3, 0];
-    const P3 = [0, 0, 0, 1, 0, 0, 1, 0, 0, 2];
-    const P5 = [0, 0, 0, 0, 0, 1, 0, 0, 0, 0];
-    const P7 = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0];
+    const digitPrimes = [
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [1, 0, 0, 0],
+        [0, 1, 0, 0],
+        [2, 0, 0, 0],
+        [0, 0, 1, 0],
+        [1, 1, 0, 0],
+        [0, 0, 0, 1],
+        [3, 0, 0, 0],
+        [0, 2, 0, 0],
+    ];
 
-    let req2 = 0,
-        req3 = 0,
-        req5 = 0,
-        req7 = 0;
-    while (t % 2 === 0) {
-        req2++;
-        t /= 2;
-    }
-    while (t % 3 === 0) {
-        req3++;
-        t /= 3;
-    }
-    while (t % 5 === 0) {
-        req5++;
-        t /= 5;
-    }
-    while (t % 7 === 0) {
-        req7++;
-        t /= 7;
-    }
-    if (t !== 1) return '-1';
-
-    const digitCounts = new Int32Array(10);
-
-    const getDigits = (p2, p3, p5, p7) => {
-        let c8 = (p2 / 3) | 0;
-        let r2 = p2 % 3;
-        let c9 = (p3 / 2) | 0;
-        let r3 = p3 % 2;
-        let c4 = (r2 / 2) | 0;
-        let c2 = r2 % 2;
-        let c3 = r3;
-        let c6 = 0;
-        if (c2 === 1 && c3 === 1) {
-            c2 = 0;
-            c3 = 0;
-            c6 = 1;
+    const factorize = target => {
+        const counts = [0, 0, 0, 0];
+        const primes = [2, 3, 5, 7];
+        for (let i = 0; i < 4; ++i) {
+            while (target % primes[i] === 0) {
+                target = Math.floor(target / primes[i]);
+                ++counts[i];
+            }
         }
-        if (c3 === 1 && c4 === 1) {
-            c2 = 1;
-            c6 = 1;
-            c3 = 0;
-            c4 = 0;
-        }
-
-        digitCounts[2] = c2;
-        digitCounts[3] = c3;
-        digitCounts[4] = c4;
-        digitCounts[5] = p5;
-        digitCounts[6] = c6;
-        digitCounts[7] = p7;
-        digitCounts[8] = c8;
-        digitCounts[9] = c9;
-
-        return c2 + c3 + c4 + p5 + c6 + p7 + c8 + c9;
+        return [counts, target === 1];
     };
 
-    const buildSuffix = () => {
+    const subtract = (a, b) => a.map((x, i) => Math.max(0, x - b[i]));
+
+    const subtractInPlace = (a, b) => {
+        for (let i = 0; i < a.length; ++i) {
+            a[i] = Math.max(0, a[i] - b[i]);
+        }
+    };
+
+    const add = (a, b) => {
+        for (let i = 0; i < a.length; ++i) {
+            a[i] += b[i];
+        }
+    };
+
+    const toDigits = primes => {
+        const count8 = Math.floor(primes[0] / 3);
+        const remaining2 = primes[0] % 3;
+        const count9 = Math.floor(primes[1] / 2);
+        let count3 = primes[1] % 2;
+        let count4 = Math.floor(remaining2 / 2);
+        let count2 = remaining2 % 2;
+        let count6 = 0;
+        if (count2 === 1 && count3 === 1) {
+            count2 = 0;
+            count3 = 0;
+            count6 = 1;
+        }
+        if (count3 === 1 && count4 === 1) {
+            count2 = 1;
+            count6 = 1;
+            count3 = 0;
+            count4 = 0;
+        }
+        return [0, 0, count2, count3, count4, primes[2], count6, primes[3], count8, count9];
+    };
+
+    const construct = digits => {
         let res = '';
-        for (let d = 2; d <= 9; d++) {
-            if (digitCounts[d] > 0) {
-                res += String(d).repeat(digitCounts[d]);
-            }
+        for (let d = 2; d < 10; ++d) {
+            res += String(d).repeat(digits[d]);
         }
         return res;
     };
 
-    const n = num.length;
-    let pref2 = 0,
-        pref3 = 0,
-        pref5 = 0,
-        pref7 = 0;
-    let firstZero = -1;
-    for (let i = 0; i < n; i++) {
-        const d = num.charCodeAt(i) - 48;
-        if (d === 0 && firstZero === -1) {
-            firstZero = i;
+    const isSubset = (a, b) => {
+        for (let i = 0; i < a.length; ++i) {
+            if (b[i] < a[i]) {
+                return false;
+            }
         }
-        pref2 += P2[d];
-        pref3 += P3[d];
-        pref5 += P5[d];
-        pref7 += P7[d];
+        return true;
+    };
+
+    const sum = a => {
+        let s = 0;
+        for (const v of a) {
+            s += v;
+        }
+        return s;
+    };
+
+    const [required, ok] = factorize(t);
+    if (!ok) {
+        return '-1';
+    }
+    const need = toDigits(required);
+    if (sum(need) > num.length) {
+        return construct(need);
     }
 
+    const prefix = [0, 0, 0, 0];
+    for (let i = 0; i < num.length; ++i) {
+        add(prefix, digitPrimes[num.charCodeAt(i) - '0'.charCodeAt(0)]);
+    }
+    let firstZero = num.indexOf('0');
     if (firstZero === -1) {
-        firstZero = n;
-        if (pref2 >= req2 && pref3 >= req3 && pref5 >= req5 && pref7 >= req7) {
+        firstZero = num.length;
+        if (isSubset(required, prefix)) {
             return num;
         }
     }
-    for (let i = n - 1; i >= 0; i--) {
-        const d = num.charCodeAt(i) - 48;
-        pref2 -= P2[d];
-        pref3 -= P3[d];
-        pref5 -= P5[d];
-        pref7 -= P7[d];
 
-        if (i > firstZero) continue;
-
+    const n = num.length;
+    for (let i = n - 1; i >= 0; --i) {
+        subtractInPlace(prefix, digitPrimes[num.charCodeAt(i) - '0'.charCodeAt(0)]);
         const space = n - 1 - i;
-        for (let bigger = d + 1; bigger <= 9; bigger++) {
-            const rem2 = Math.max(0, req2 - pref2 - P2[bigger]);
-            const rem3 = Math.max(0, req3 - pref3 - P3[bigger]);
-            const rem5 = Math.max(0, req5 - pref5 - P5[bigger]);
-            const rem7 = Math.max(0, req7 - pref7 - P7[bigger]);
-
-            const neededLen = getDigits(rem2, rem3, rem5, rem7);
-            if (neededLen <= space) {
-                const ones = '1'.repeat(space - neededLen);
-                return num.slice(0, i) + bigger + ones + buildSuffix();
+        if (i > firstZero) {
+            continue;
+        }
+        const digit = num.charCodeAt(i) - '0'.charCodeAt(0);
+        for (let bigger = digit + 1; bigger < 10; ++bigger) {
+            const suffix = toDigits(subtract(subtract(required, prefix), digitPrimes[bigger]));
+            if (sum(suffix) <= space) {
+                return (
+                    num.slice(0, i) + bigger + '1'.repeat(space - sum(suffix)) + construct(suffix)
+                );
             }
         }
     }
-    const extLen = getDigits(req2, req3, req5, req7);
-    const totalLen = Math.max(n + 1, extLen);
-    const ones = '1'.repeat(totalLen - extLen);
-    return ones + buildSuffix();
+    const ext = toDigits(required);
+    return '1'.repeat(n + 1 - sum(ext)) + construct(ext);
 };
 ```
 
-#### TypeScript
+#### C#
 
-```ts
-function smallestNumber(num: string, t: number): string {
-    const P2 = [0, 0, 1, 0, 2, 0, 1, 0, 3, 0];
-    const P3 = [0, 0, 0, 1, 0, 0, 1, 0, 0, 2];
-    const P5 = [0, 0, 0, 0, 0, 1, 0, 0, 0, 0];
-    const P7 = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0];
-
-    let req2 = 0,
-        req3 = 0,
-        req5 = 0,
-        req7 = 0;
-    let temp = t;
-    while (temp % 2 === 0) {
-        req2++;
-        temp /= 2;
-    }
-    while (temp % 3 === 0) {
-        req3++;
-        temp /= 3;
-    }
-    while (temp % 5 === 0) {
-        req5++;
-        temp /= 5;
-    }
-    while (temp % 7 === 0) {
-        req7++;
-        temp /= 7;
-    }
-
-    if (temp !== 1) {
-        return '-1';
-    }
-
-    const digitCounts = new Int32Array(10);
-
-    const getDigits = (p2: number, p3: number, p5: number, p7: number): number => {
-        let c8 = (p2 / 3) | 0;
-        let r2 = p2 % 3;
-        let c9 = (p3 / 2) | 0;
-        let r3 = p3 % 2;
-        let c4 = (r2 / 2) | 0;
-        let c2 = r2 % 2;
-        let c3 = r3;
-        let c6 = 0;
-
-        if (c2 === 1 && c3 === 1) {
-            c2 = 0;
-            c3 = 0;
-            c6 = 1;
-        }
-        if (c3 === 1 && c4 === 1) {
-            c2 = 1;
-            c6 = 1;
-            c3 = 0;
-            c4 = 0;
-        }
-
-        digitCounts[2] = c2;
-        digitCounts[3] = c3;
-        digitCounts[4] = c4;
-        digitCounts[5] = p5;
-        digitCounts[6] = c6;
-        digitCounts[7] = p7;
-        digitCounts[8] = c8;
-        digitCounts[9] = c9;
-
-        return c2 + c3 + c4 + p5 + c6 + p7 + c8 + c9;
+```cs
+public class Solution {
+    private static readonly int[][] digitPrimes = new int[][] {
+        new int[] { 0, 0, 0, 0 },
+        new int[] { 0, 0, 0, 0 },
+        new int[] { 1, 0, 0, 0 },
+        new int[] { 0, 1, 0, 0 },
+        new int[] { 2, 0, 0, 0 },
+        new int[] { 0, 0, 1, 0 },
+        new int[] { 1, 1, 0, 0 },
+        new int[] { 0, 0, 0, 1 },
+        new int[] { 3, 0, 0, 0 },
+        new int[] { 0, 2, 0, 0 },
     };
 
-    const buildSuffix = (): string => {
-        let res = '';
-        for (let d = 2; d <= 9; d++) {
-            if (digitCounts[d] > 0) {
-                res += String(d).repeat(digitCounts[d]);
+    public string SmallestNumber(string num, long t) {
+        int[] required = new int[4];
+        if (!factorize(t, required)) {
+            return "-1";
+        }
+        int[] need = toDigits(required);
+        if (sum(need) > num.Length) {
+            return construct(need);
+        }
+
+        int[] prefix = new int[4];
+        for (int i = 0; i < num.Length; ++i) {
+            add(prefix, digitPrimes[num[i] - '0']);
+        }
+        int firstZero = num.IndexOf('0');
+        if (firstZero == -1) {
+            firstZero = num.Length;
+            if (isSubset(required, prefix)) {
+                return num;
             }
+        }
+
+        int n = num.Length;
+        for (int i = n - 1; i >= 0; --i) {
+            subtractInPlace(prefix, digitPrimes[num[i] - '0']);
+            int space = n - 1 - i;
+            if (i > firstZero) {
+                continue;
+            }
+            for (int bigger = num[i] - '0' + 1; bigger < 10; ++bigger) {
+                int[] suffix = toDigits(subtract(subtract(required, prefix), digitPrimes[bigger]));
+                if (sum(suffix) <= space) {
+                    var ans = new StringBuilder();
+                    ans.Append(num, 0, i);
+                    ans.Append((char) ('0' + bigger));
+                    ans.Append(new string('1', space - sum(suffix)));
+                    ans.Append(construct(suffix));
+                    return ans.ToString();
+                }
+            }
+        }
+        int[] ext = toDigits(required);
+        return new string('1', n + 1 - sum(ext)) + construct(ext);
+    }
+
+    private bool factorize(long t, int[] counts) {
+        int[] primes = { 2, 3, 5, 7 };
+        for (int i = 0; i < 4; ++i) {
+            while (t % primes[i] == 0) {
+                t /= primes[i];
+                ++counts[i];
+            }
+        }
+        return t == 1;
+    }
+
+    private int[] toDigits(int[] primes) {
+        int count8 = primes[0] / 3;
+        int remaining2 = primes[0] % 3;
+        int count9 = primes[1] / 2;
+        int count3 = primes[1] % 2;
+        int count4 = remaining2 / 2;
+        int count2 = remaining2 % 2;
+        int count6 = 0;
+        if (count2 == 1 && count3 == 1) {
+            count2 = 0;
+            count3 = 0;
+            count6 = 1;
+        }
+        if (count3 == 1 && count4 == 1) {
+            count2 = 1;
+            count6 = 1;
+            count3 = 0;
+            count4 = 0;
+        }
+        return new int[] {
+            0, 0, count2, count3, count4, primes[2], count6, primes[3], count8, count9,
+        };
+    }
+
+    private string construct(int[] digits) {
+        var sb = new StringBuilder();
+        for (int d = 2; d < 10; ++d) {
+            sb.Append(new string((char) ('0' + d), digits[d]));
+        }
+        return sb.ToString();
+    }
+
+    private bool isSubset(int[] a, int[] b) {
+        for (int i = 0; i < a.Length; ++i) {
+            if (b[i] < a[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private int[] subtract(int[] a, int[] b) {
+        int[] res = new int[a.Length];
+        for (int i = 0; i < a.Length; ++i) {
+            res[i] = Math.Max(0, a[i] - b[i]);
         }
         return res;
-    };
-
-    const n = num.length;
-    let pref2 = 0,
-        pref3 = 0,
-        pref5 = 0,
-        pref7 = 0;
-    let firstZero = -1;
-
-    for (let i = 0; i < n; i++) {
-        const d = num.charCodeAt(i) - 48;
-        if (d === 0 && firstZero === -1) {
-            firstZero = i;
-        }
-        pref2 += P2[d];
-        pref3 += P3[d];
-        pref5 += P5[d];
-        pref7 += P7[d];
     }
 
-    if (firstZero === -1) {
-        firstZero = n;
-        if (pref2 >= req2 && pref3 >= req3 && pref5 >= req5 && pref7 >= req7) {
-            return num;
+    private void subtractInPlace(int[] a, int[] b) {
+        for (int i = 0; i < a.Length; ++i) {
+            a[i] = Math.Max(0, a[i] - b[i]);
         }
     }
 
-    for (let i = n - 1; i >= 0; i--) {
-        const d = num.charCodeAt(i) - 48;
-        pref2 -= P2[d];
-        pref3 -= P3[d];
-        pref5 -= P5[d];
-        pref7 -= P7[d];
-
-        if (i > firstZero) continue;
-
-        const space = n - 1 - i;
-        for (let bigger = d + 1; bigger <= 9; bigger++) {
-            const rem2 = Math.max(0, req2 - pref2 - P2[bigger]);
-            const rem3 = Math.max(0, req3 - pref3 - P3[bigger]);
-            const rem5 = Math.max(0, req5 - pref5 - P5[bigger]);
-            const rem7 = Math.max(0, req7 - pref7 - P7[bigger]);
-
-            const neededLen = getDigits(rem2, rem3, rem5, rem7);
-            if (neededLen <= space) {
-                const ones = '1'.repeat(space - neededLen);
-                return num.slice(0, i) + bigger + ones + buildSuffix();
-            }
+    private void add(int[] a, int[] b) {
+        for (int i = 0; i < a.Length; ++i) {
+            a[i] += b[i];
         }
     }
 
-    const extLen = getDigits(req2, req3, req5, req7);
-    const totalLen = Math.max(n + 1, extLen);
-    const ones = '1'.repeat(totalLen - extLen);
-    return ones + buildSuffix();
+    private int sum(int[] a) {
+        int s = 0;
+        foreach (int v in a) {
+            s += v;
+        }
+        return s;
+    }
 }
 ```
 

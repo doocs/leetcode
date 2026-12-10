@@ -444,6 +444,93 @@ func smallestPalindrome(s string, k int) string {
 }
 ```
 
+#### TypeScript
+
+```ts
+function smallestPalindrome(s: string, k: number): string {
+    const limit = 1000001;
+
+    const countPermutations = (counts: number[]): number => {
+        let remaining = 0;
+        for (const c of counts) {
+            remaining += c;
+        }
+        let perms = 1;
+        for (const count of counts) {
+            if (count === 0) {
+                continue;
+            }
+            const selected = Math.min(count, remaining - count);
+            let combos = 1;
+            for (let step = 1; step <= selected; ++step) {
+                combos = Math.floor((combos * (remaining - step + 1)) / step);
+                if (combos >= limit) {
+                    combos = limit;
+                    break;
+                }
+            }
+            perms *= combos;
+            if (perms >= limit) {
+                return limit;
+            }
+            remaining -= count;
+        }
+        return perms;
+    };
+
+    const freq = new Array(26).fill(0);
+    const n = s.length;
+    for (let i = 0; i < n; ++i) {
+        ++freq[s.charCodeAt(i) - 'a'.charCodeAt(0)];
+    }
+    let odd = 0;
+    let mid = 26;
+    for (let i = 0; i < 26; ++i) {
+        if (freq[i] & 1) {
+            ++odd;
+            mid = i;
+        }
+    }
+    if (odd > 1) {
+        return '';
+    }
+    const half = new Array<number>(26);
+    let halfLen = 0;
+    for (let i = 0; i < 26; ++i) {
+        half[i] = Math.floor(freq[i] / 2);
+        halfLen += half[i];
+    }
+    if (k > countPermutations(half)) {
+        return '';
+    }
+    const pal = new Array<string>(n);
+    let rank = k;
+    let pos = 0;
+    for (let t = 0; t < halfLen; ++t) {
+        for (let i = 0; i < 26; ++i) {
+            if (half[i] === 0) {
+                continue;
+            }
+            --half[i];
+            const suffix = countPermutations(half);
+            if (suffix >= rank) {
+                pal[pos++] = String.fromCharCode('a'.charCodeAt(0) + i);
+                break;
+            }
+            rank -= suffix;
+            ++half[i];
+        }
+    }
+    if (mid < 26) {
+        pal[halfLen] = String.fromCharCode('a'.charCodeAt(0) + mid);
+    }
+    for (let i = 0; i < halfLen; ++i) {
+        pal[n - 1 - i] = pal[i];
+    }
+    return pal.join('');
+}
+```
+
 #### Rust
 
 ```rust
@@ -527,6 +614,182 @@ impl Solution {
             palindrome[length - 1 - index] = palindrome[index];
         }
         String::from_utf8(palindrome).unwrap()
+    }
+}
+```
+
+#### JavaScript
+
+```js
+var smallestPalindrome = function (s, k) {
+    const limit = 1000001;
+
+    const countPermutations = counts => {
+        let remaining = 0;
+        for (const c of counts) {
+            remaining += c;
+        }
+        let perms = 1;
+        for (const count of counts) {
+            if (count === 0) {
+                continue;
+            }
+            const selected = Math.min(count, remaining - count);
+            let combos = 1;
+            for (let step = 1; step <= selected; ++step) {
+                combos = Math.floor((combos * (remaining - step + 1)) / step);
+                if (combos >= limit) {
+                    combos = limit;
+                    break;
+                }
+            }
+            perms *= combos;
+            if (perms >= limit) {
+                return limit;
+            }
+            remaining -= count;
+        }
+        return perms;
+    };
+
+    const freq = new Array(26).fill(0);
+    const n = s.length;
+    for (let i = 0; i < n; ++i) {
+        ++freq[s.charCodeAt(i) - 'a'.charCodeAt(0)];
+    }
+    let odd = 0;
+    let mid = 26;
+    for (let i = 0; i < 26; ++i) {
+        if (freq[i] & 1) {
+            ++odd;
+            mid = i;
+        }
+    }
+    if (odd > 1) {
+        return '';
+    }
+    const half = new Array(26);
+    let halfLen = 0;
+    for (let i = 0; i < 26; ++i) {
+        half[i] = Math.floor(freq[i] / 2);
+        halfLen += half[i];
+    }
+    if (k > countPermutations(half)) {
+        return '';
+    }
+    const pal = new Array(n);
+    let rank = k;
+    let pos = 0;
+    for (let t = 0; t < halfLen; ++t) {
+        for (let i = 0; i < 26; ++i) {
+            if (half[i] === 0) {
+                continue;
+            }
+            --half[i];
+            const suffix = countPermutations(half);
+            if (suffix >= rank) {
+                pal[pos++] = String.fromCharCode('a'.charCodeAt(0) + i);
+                break;
+            }
+            rank -= suffix;
+            ++half[i];
+        }
+    }
+    if (mid < 26) {
+        pal[halfLen] = String.fromCharCode('a'.charCodeAt(0) + mid);
+    }
+    for (let i = 0; i < halfLen; ++i) {
+        pal[n - 1 - i] = pal[i];
+    }
+    return pal.join('');
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    private const int Limit = 1000001;
+
+    public string SmallestPalindrome(string s, int k) {
+        int[] freq = new int[26];
+        int n = s.Length;
+        for (int i = 0; i < n; ++i) {
+            ++freq[s[i] - 'a'];
+        }
+        int odd = 0;
+        int mid = 26;
+        for (int i = 0; i < 26; ++i) {
+            if ((freq[i] & 1) == 1) {
+                ++odd;
+                mid = i;
+            }
+        }
+        if (odd > 1) {
+            return "";
+        }
+        int[] half = new int[26];
+        int halfLen = 0;
+        for (int i = 0; i < 26; ++i) {
+            half[i] = freq[i] / 2;
+            halfLen += half[i];
+        }
+        if (k > countPermutations(half)) {
+            return "";
+        }
+        char[] pal = new char[n];
+        int rank = k;
+        int pos = 0;
+        for (int t = 0; t < halfLen; ++t) {
+            for (int i = 0; i < 26; ++i) {
+                if (half[i] == 0) {
+                    continue;
+                }
+                --half[i];
+                int suffix = countPermutations(half);
+                if (suffix >= rank) {
+                    pal[pos++] = (char) ('a' + i);
+                    break;
+                }
+                rank -= suffix;
+                ++half[i];
+            }
+        }
+        if (mid < 26) {
+            pal[halfLen] = (char) ('a' + mid);
+        }
+        for (int i = 0; i < halfLen; ++i) {
+            pal[n - 1 - i] = pal[i];
+        }
+        return new string(pal);
+    }
+
+    private int countPermutations(int[] counts) {
+        int remaining = 0;
+        foreach (int c in counts) {
+            remaining += c;
+        }
+        long perms = 1;
+        foreach (int count in counts) {
+            if (count == 0) {
+                continue;
+            }
+            int selected = Math.Min(count, remaining - count);
+            long combos = 1;
+            for (int step = 1; step <= selected; ++step) {
+                combos = combos * (remaining - step + 1) / step;
+                if (combos >= Limit) {
+                    combos = Limit;
+                    break;
+                }
+            }
+            perms *= combos;
+            if (perms >= Limit) {
+                return Limit;
+            }
+            remaining -= count;
+        }
+        return (int) perms;
     }
 }
 ```
