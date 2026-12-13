@@ -186,7 +186,7 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Square-Free Kernel and DFS
 
 <!-- thinking:start -->
 
@@ -196,18 +196,134 @@ tags:
 
 <!-- thinking:end -->
 
+The product of two positive integers is a perfect square if and only if the two numbers have the same square-free kernel. Factor $x$ and keep only the primes with odd exponents; their product is the kernel of $x$. A perfect square has kernel $1$.
+
+Sieve the least prime factor of every integer in $[1, M]$, where $M = 10^5$. Then factor $\textit{nums}[i]$ by that table, multiply in each prime whose exponent is odd, and write the kernel back to $\textit{nums}[i]$.
+
+Each edge is undirected, so the adjacency list stores both directions. Depth-first search from root $0$ keeps a hash map $\textit{freq}$ of how many times each kernel appears on the path from the root. On entering node $i$, $\textit{freq}[\textit{nums}[i]]$ ancestors already on the path form a perfect square with $\textit{nums}[i]$, so add that count to the answer and then increment the kernel's count. Decrement it after the subtree is finished. The depth can be $n$, which overflows a recursive call stack, so an explicit stack simulates entry and backtracking.
+
+The time complexity is $O(M \log \log M + n \log M)$ and the space complexity is $O(M + n)$, where $n$ is the number of nodes and $M$ is the upper bound of $\textit{nums}[i]$.
+
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def sumOfAncestors(self, n: int, edges: list[list[int]], nums: list[int]) -> int:
+        m = 100000
+        spf = list(range(m + 1))
+        i = 2
+        while i * i <= m:
+            if spf[i] == i:
+                for j in range(i * i, m + 1, i):
+                    if spf[j] == j:
+                        spf[j] = i
+            i += 1
 
+        def shrink(x: int) -> int:
+            res = 1
+            while x > 1:
+                p = spf[x]
+                cnt = 0
+                while x % p == 0:
+                    x //= p
+                    cnt += 1
+                if cnt % 2:
+                    res *= p
+            return res
+
+        for i in range(n):
+            nums[i] = shrink(nums[i])
+        g = [[] for _ in range(n)]
+        for a, b in edges:
+            g[a].append(b)
+            g[b].append(a)
+        freq = Counter()
+        ans = 0
+        stk = [(0, -1, 0)]
+        while stk:
+            i, fa, state = stk.pop()
+            if state == 0:
+                ans += freq[nums[i]]
+                freq[nums[i]] += 1
+                stk.append((i, fa, 1))
+                for j in g[i]:
+                    if j != fa:
+                        stk.append((j, i, 0))
+            else:
+                freq[nums[i]] -= 1
+        return ans
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public long sumOfAncestors(int n, int[][] edges, int[] nums) {
+        final int m = 100000;
+        int[] spf = new int[m + 1];
+        for (int i = 1; i <= m; ++i) {
+            spf[i] = i;
+        }
+        for (int i = 2; i * i <= m; ++i) {
+            if (spf[i] != i) {
+                continue;
+            }
+            for (int j = i * i; j <= m; j += i) {
+                if (spf[j] == j) {
+                    spf[j] = i;
+                }
+            }
+        }
+        for (int i = 0; i < n; ++i) {
+            nums[i] = shrink(spf, nums[i]);
+        }
+        List<Integer>[] g = new ArrayList[n];
+        Arrays.setAll(g, k -> new ArrayList<>());
+        for (int[] e : edges) {
+            g[e[0]].add(e[1]);
+            g[e[1]].add(e[0]);
+        }
+        Map<Integer, Integer> freq = new HashMap<>();
+        long ans = 0;
+        Deque<int[]> stk = new ArrayDeque<>();
+        stk.push(new int[] {0, -1, 0});
+        while (!stk.isEmpty()) {
+            int[] cur = stk.pop();
+            int i = cur[0], fa = cur[1], state = cur[2];
+            if (state == 0) {
+                ans += freq.getOrDefault(nums[i], 0);
+                freq.merge(nums[i], 1, Integer::sum);
+                stk.push(new int[] {i, fa, 1});
+                for (int j : g[i]) {
+                    if (j != fa) {
+                        stk.push(new int[] {j, i, 0});
+                    }
+                }
+            } else {
+                freq.merge(nums[i], -1, Integer::sum);
+            }
+        }
+        return ans;
+    }
 
+    private int shrink(int[] spf, int x) {
+        int res = 1;
+        while (x > 1) {
+            int p = spf[x];
+            int cnt = 0;
+            while (x % p == 0) {
+                x /= p;
+                ++cnt;
+            }
+            if (cnt % 2 == 1) {
+                res *= p;
+            }
+        }
+        return res;
+    }
+}
 ```
 
 #### C++
@@ -241,7 +357,24 @@ public:
         }
         freq.clear();
         ans = 0;
-        dfs(0, -1, nums);
+        vector<array<int, 3>> stk{{0, -1, 0}};
+        while (!stk.empty()) {
+            auto cur = stk.back();
+            stk.pop_back();
+            int i = cur[0], fa = cur[1], state = cur[2];
+            if (state == 0) {
+                ans += freq[nums[i]];
+                ++freq[nums[i]];
+                stk.push_back({i, fa, 1});
+                for (int j : g[i]) {
+                    if (j != fa) {
+                        stk.push_back({j, i, 0});
+                    }
+                }
+            } else {
+                --freq[nums[i]];
+            }
+        }
         return ans;
     }
 
@@ -266,24 +399,137 @@ private:
         }
         return res;
     }
-
-    void dfs(int i, int fa, vector<int>& nums) {
-        ans += freq[nums[i]];
-        ++freq[nums[i]];
-        for (int j : g[i]) {
-            if (j != fa) {
-                dfs(j, i, nums);
-            }
-        }
-        --freq[nums[i]];
-    }
 };
 ```
 
 #### Go
 
 ```go
+func sumOfAncestors(n int, edges [][]int, nums []int) int64 {
+	m := 100000
+	spf := make([]int, m+1)
+	for i := 1; i <= m; i++ {
+		spf[i] = i
+	}
+	for i := 2; i*i <= m; i++ {
+		if spf[i] != i {
+			continue
+		}
+		for j := i * i; j <= m; j += i {
+			if spf[j] == j {
+				spf[j] = i
+			}
+		}
+	}
+	shrink := func(x int) int {
+		res := 1
+		for x > 1 {
+			p := spf[x]
+			cnt := 0
+			for x%p == 0 {
+				x /= p
+				cnt++
+			}
+			if cnt%2 == 1 {
+				res *= p
+			}
+		}
+		return res
+	}
+	for i := 0; i < n; i++ {
+		nums[i] = shrink(nums[i])
+	}
+	g := make([][]int, n)
+	for _, e := range edges {
+		g[e[0]] = append(g[e[0]], e[1])
+		g[e[1]] = append(g[e[1]], e[0])
+	}
+	freq := map[int]int{}
+	var ans int64
+	stk := [][3]int{{0, -1, 0}}
+	for len(stk) > 0 {
+		cur := stk[len(stk)-1]
+		stk = stk[:len(stk)-1]
+		i, fa, state := cur[0], cur[1], cur[2]
+		if state == 0 {
+			ans += int64(freq[nums[i]])
+			freq[nums[i]]++
+			stk = append(stk, [3]int{i, fa, 1})
+			for _, j := range g[i] {
+				if j != fa {
+					stk = append(stk, [3]int{j, i, 0})
+				}
+			}
+		} else {
+			freq[nums[i]]--
+		}
+	}
+	return ans
+}
+```
 
+#### TypeScript
+
+```ts
+function sumOfAncestors(n: number, edges: number[][], nums: number[]): number {
+    const m = 100000;
+    const spf = Array.from({ length: m + 1 }, (_, i) => i);
+    for (let i = 2; i * i <= m; ++i) {
+        if (spf[i] !== i) {
+            continue;
+        }
+        for (let j = i * i; j <= m; j += i) {
+            if (spf[j] === j) {
+                spf[j] = i;
+            }
+        }
+    }
+    const shrink = (x: number): number => {
+        let res = 1;
+        while (x > 1) {
+            const p = spf[x];
+            let cnt = 0;
+            while (x % p === 0) {
+                x = Math.floor(x / p);
+                ++cnt;
+            }
+            if (cnt % 2 === 1) {
+                res *= p;
+            }
+        }
+        return res;
+    };
+    for (let i = 0; i < n; ++i) {
+        nums[i] = shrink(nums[i]);
+    }
+    const g: number[][] = Array.from({ length: n }, () => []);
+    for (const [a, b] of edges) {
+        g[a].push(b);
+        g[b].push(a);
+    }
+    const freq = new Map<number, number>();
+    let ans = 0;
+    const stk: number[][] = [[0, -1, 0]];
+    while (stk.length) {
+        const cur = stk.pop()!;
+        const i = cur[0],
+            fa = cur[1],
+            state = cur[2];
+        if (state === 0) {
+            ans += freq.get(nums[i]) ?? 0;
+            freq.set(nums[i], (freq.get(nums[i]) ?? 0) + 1);
+            stk.push([i, fa, 1]);
+            for (const j of g[i]) {
+                if (j !== fa) {
+                    stk.push([j, i, 0]);
+                }
+            }
+        } else {
+            freq.set(nums[i], (freq.get(nums[i]) ?? 0) - 1);
+        }
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->

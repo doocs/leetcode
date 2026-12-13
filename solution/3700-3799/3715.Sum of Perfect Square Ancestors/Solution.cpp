@@ -26,7 +26,24 @@ public:
         }
         freq.clear();
         ans = 0;
-        dfs(0, -1, nums);
+        vector<array<int, 3>> stk{{0, -1, 0}};
+        while (!stk.empty()) {
+            auto cur = stk.back();
+            stk.pop_back();
+            int i = cur[0], fa = cur[1], state = cur[2];
+            if (state == 0) {
+                ans += freq[nums[i]];
+                ++freq[nums[i]];
+                stk.push_back({i, fa, 1});
+                for (int j : g[i]) {
+                    if (j != fa) {
+                        stk.push_back({j, i, 0});
+                    }
+                }
+            } else {
+                --freq[nums[i]];
+            }
+        }
         return ans;
     }
 
@@ -50,16 +67,5 @@ private:
             }
         }
         return res;
-    }
-
-    void dfs(int i, int fa, vector<int>& nums) {
-        ans += freq[nums[i]];
-        ++freq[nums[i]];
-        for (int j : g[i]) {
-            if (j != fa) {
-                dfs(j, i, nums);
-            }
-        }
-        --freq[nums[i]];
     }
 };
