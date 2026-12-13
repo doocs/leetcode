@@ -1,5 +1,5 @@
 {
-  "cache_date": 1797135294,
+  "cache_date": 1797136019,
   "page_authors": {
     "solution/0000-0099/0001.Two Sum/README.md": {
       "authors": [
@@ -132786,13 +132786,19 @@
     "solution/3700-3799/3715.Sum of Perfect Square Ancestors/README.md": {
       "authors": [
         {
+          "login": "Sagar-Kumar-1107",
+          "name": "Sagar-Kumar-1107",
+          "url": "https://github.com/Sagar-Kumar-1107",
+          "avatar": "https://avatars.githubusercontent.com/u/175586662?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1794483603
+      "retrieved": 1797135479
     },
     "solution/3700-3799/3712.Sum of Elements With Frequency Divisible by K/README_EN.md": {
       "authors": [
@@ -132830,13 +132836,19 @@
     "solution/3700-3799/3715.Sum of Perfect Square Ancestors/README_EN.md": {
       "authors": [
         {
+          "login": "Sagar-Kumar-1107",
+          "name": "Sagar-Kumar-1107",
+          "url": "https://github.com/Sagar-Kumar-1107",
+          "avatar": "https://avatars.githubusercontent.com/u/175586662?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1793576641
+      "retrieved": 1797135472
     },
     "solution/3700-3799/3716.Find Churn Risk Customers/README.md": {
       "authors": [
