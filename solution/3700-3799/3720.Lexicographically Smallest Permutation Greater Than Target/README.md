@@ -139,19 +139,170 @@ class Solution:
 #### Java
 
 ```java
-
+class Solution {
+    public String lexGreaterPermutation(String s, String target) {
+        int[] cnt = new int[26];
+        int n = target.length();
+        for (int i = 0; i < s.length(); ++i) {
+            ++cnt[s.charAt(i) - 'a'];
+        }
+        StringBuilder ans = new StringBuilder();
+        for (int i = 0; i < n; ++i) {
+            char c = target.charAt(i);
+            if (cnt[c - 'a'] == 0) {
+                break;
+            }
+            --cnt[c - 'a'];
+            ans.append(c);
+        }
+        for (int i = ans.length(); i >= 0; --i) {
+            if (i < n) {
+                for (int c = target.charAt(i) - 'a' + 1; c < 26; ++c) {
+                    if (cnt[c] == 0) {
+                        continue;
+                    }
+                    --cnt[c];
+                    StringBuilder rest = new StringBuilder();
+                    for (int x = 0; x < 26; ++x) {
+                        while (cnt[x]-- > 0) {
+                            rest.append((char) ('a' + x));
+                        }
+                    }
+                    return ans.substring(0, i) + (char) ('a' + c) + rest;
+                }
+            }
+            if (i > 0) {
+                ++cnt[ans.charAt(i - 1) - 'a'];
+            }
+        }
+        return "";
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    string lexGreaterPermutation(string s, string target) {
+        int cnt[26]{};
+        int n = target.size();
+        for (char c : s) {
+            ++cnt[c - 'a'];
+        }
+        string ans;
+        for (char c : target) {
+            if (cnt[c - 'a'] == 0) {
+                break;
+            }
+            --cnt[c - 'a'];
+            ans.push_back(c);
+        }
+        for (int i = (int) ans.size(); i >= 0; --i) {
+            if (i < n) {
+                for (int c = target[i] - 'a' + 1; c < 26; ++c) {
+                    if (cnt[c] == 0) {
+                        continue;
+                    }
+                    --cnt[c];
+                    string rest;
+                    for (int x = 0; x < 26; ++x) {
+                        rest.append(cnt[x], char('a' + x));
+                    }
+                    return ans.substr(0, i) + char('a' + c) + rest;
+                }
+            }
+            if (i > 0) {
+                ++cnt[ans[i - 1] - 'a'];
+            }
+        }
+        return "";
+    }
+};
 ```
 
 #### Go
 
 ```go
+func lexGreaterPermutation(s string, target string) string {
+	cnt := [26]int{}
+	n := len(target)
+	for i := 0; i < len(s); i++ {
+		cnt[s[i]-'a']++
+	}
+	ans := make([]byte, 0, n)
+	for i := 0; i < n; i++ {
+		c := target[i]
+		if cnt[c-'a'] == 0 {
+			break
+		}
+		cnt[c-'a']--
+		ans = append(ans, c)
+	}
+	for i := len(ans); i >= 0; i-- {
+		if i < n {
+			for c := int(target[i]-'a') + 1; c < 26; c++ {
+				if cnt[c] == 0 {
+					continue
+				}
+				cnt[c]--
+				rest := make([]byte, 0, n-i-1)
+				for x := 0; x < 26; x++ {
+					for cnt[x] > 0 {
+						rest = append(rest, byte('a'+x))
+						cnt[x]--
+					}
+				}
+				return string(ans[:i]) + string(byte('a'+c)) + string(rest)
+			}
+		}
+		if i > 0 {
+			cnt[ans[i-1]-'a']++
+		}
+	}
+	return ""
+}
+```
 
+#### TypeScript
+
+```ts
+function lexGreaterPermutation(s: string, target: string): string {
+    const cnt = new Array<number>(26).fill(0);
+    const n = target.length;
+    for (const ch of s) {
+        ++cnt[ch.charCodeAt(0) - 97];
+    }
+    const ans: string[] = [];
+    for (const ch of target) {
+        const code = ch.charCodeAt(0) - 97;
+        if (cnt[code] === 0) {
+            break;
+        }
+        --cnt[code];
+        ans.push(ch);
+    }
+    for (let i = ans.length; i >= 0; --i) {
+        if (i < n) {
+            for (let c = target.charCodeAt(i) - 97 + 1; c < 26; ++c) {
+                if (cnt[c] === 0) {
+                    continue;
+                }
+                --cnt[c];
+                let rest = '';
+                for (let x = 0; x < 26; ++x) {
+                    rest += String.fromCharCode(97 + x).repeat(cnt[x]);
+                }
+                return ans.slice(0, i).join('') + String.fromCharCode(97 + c) + rest;
+            }
+        }
+        if (i > 0) {
+            ++cnt[ans[i - 1].charCodeAt(0) - 97];
+        }
+    }
+    return '';
+}
 ```
 
 #### Rust
@@ -199,6 +350,94 @@ impl Solution {
             prefix_length -= 1;
             letter_counts[(target_bytes[prefix_length] - b'a') as usize] += 1;
         }
+    }
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {string} s
+ * @param {string} target
+ * @return {string}
+ */
+var lexGreaterPermutation = function (s, target) {
+    const cnt = new Array(26).fill(0);
+    const n = target.length;
+    for (const ch of s) {
+        ++cnt[ch.charCodeAt(0) - 97];
+    }
+    const ans = [];
+    for (const ch of target) {
+        const code = ch.charCodeAt(0) - 97;
+        if (cnt[code] === 0) {
+            break;
+        }
+        --cnt[code];
+        ans.push(ch);
+    }
+    for (let i = ans.length; i >= 0; --i) {
+        if (i < n) {
+            for (let c = target.charCodeAt(i) - 97 + 1; c < 26; ++c) {
+                if (cnt[c] === 0) {
+                    continue;
+                }
+                --cnt[c];
+                let rest = '';
+                for (let x = 0; x < 26; ++x) {
+                    rest += String.fromCharCode(97 + x).repeat(cnt[x]);
+                }
+                return ans.slice(0, i).join('') + String.fromCharCode(97 + c) + rest;
+            }
+        }
+        if (i > 0) {
+            ++cnt[ans[i - 1].charCodeAt(0) - 97];
+        }
+    }
+    return '';
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public string LexGreaterPermutation(string s, string target) {
+        int[] cnt = new int[26];
+        int n = target.Length;
+        foreach (char ch in s) {
+            ++cnt[ch - 'a'];
+        }
+        var ans = new StringBuilder();
+        foreach (char ch in target) {
+            if (cnt[ch - 'a'] == 0) {
+                break;
+            }
+            --cnt[ch - 'a'];
+            ans.Append(ch);
+        }
+        for (int i = ans.Length; i >= 0; --i) {
+            if (i < n) {
+                for (int c = target[i] - 'a' + 1; c < 26; ++c) {
+                    if (cnt[c] == 0) {
+                        continue;
+                    }
+                    --cnt[c];
+                    var rest = new StringBuilder();
+                    for (int x = 0; x < 26; ++x) {
+                        while (cnt[x]-- > 0) {
+                            rest.Append((char) ('a' + x));
+                        }
+                    }
+                    return ans.ToString(0, i) + (char) ('a' + c) + rest.ToString();
+                }
+            }
+            if (i > 0) {
+                ++cnt[ans[i - 1] - 'a'];
+            }
+        }
+        return "";
     }
 }
 ```
