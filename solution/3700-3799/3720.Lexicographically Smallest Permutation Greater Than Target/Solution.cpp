@@ -1,53 +1,37 @@
 class Solution {
 public:
     string lexGreaterPermutation(string s, string target) {
-        int n = s.size();
-        int cnt[26] = {0};
-
-        for (char ch : s) {
-            cnt[ch - 'a']++;
+        int cnt[26]{};
+        int n = target.size();
+        for (char c : s) {
+            ++cnt[c - 'a'];
         }
-
-        int p = 0;
-        while (p < n && cnt[target[p] - 'a'] > 0) {
-            cnt[target[p] - 'a']--;
-            p++;
+        string ans;
+        for (char c : target) {
+            if (cnt[c - 'a'] == 0) {
+                break;
+            }
+            --cnt[c - 'a'];
+            ans.push_back(c);
         }
-
-        for (int i = p; i >= 0; --i) {
+        for (int i = (int) ans.size(); i >= 0; --i) {
             if (i < n) {
-                int t = target[i] - 'a';
-                int pick = -1;
-                for (int c = t + 1; c < 26; ++c) {
-                    if (cnt[c] > 0) {
-                        pick = c;
-                        break;
+                for (int c = target[i] - 'a' + 1; c < 26; ++c) {
+                    if (cnt[c] == 0) {
+                        continue;
                     }
-                }
-
-                if (pick != -1) {
-                    string ans(n, ' ');
-                    for (int j = 0; j < i; ++j) {
-                        ans[j] = target[j];
+                    --cnt[c];
+                    string rest;
+                    for (int x = 0; x < 26; ++x) {
+                        rest.append(cnt[x], char('a' + x));
                     }
-                    ans[i] = 'a' + pick;
-                    cnt[pick]--;
-
-                    int idx = i + 1;
-                    for (int c = 0; c < 26; ++c) {
-                        while (cnt[c]-- > 0) {
-                            ans[idx++] = 'a' + c;
-                        }
-                    }
-                    return ans;
+                    return ans.substr(0, i) + char('a' + c) + rest;
                 }
             }
-
             if (i > 0) {
-                cnt[target[i - 1] - 'a']++;
+                ++cnt[ans[i - 1] - 'a'];
             }
         }
-
         return "";
     }
 };

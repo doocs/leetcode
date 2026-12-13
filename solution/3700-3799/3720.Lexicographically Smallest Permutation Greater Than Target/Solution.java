@@ -1,52 +1,39 @@
 class Solution {
     public String lexGreaterPermutation(String s, String target) {
-        int n = s.length();
         int[] cnt = new int[26];
-
-        for (int i = 0; i < n; i++) {
-            cnt[s.charAt(i) - 'a']++;
+        int n = target.length();
+        for (int i = 0; i < s.length(); ++i) {
+            ++cnt[s.charAt(i) - 'a'];
         }
-
-        int p = 0;
-        while (p < n && cnt[target.charAt(p) - 'a'] > 0) {
-            cnt[target.charAt(p) - 'a']--;
-            p++;
+        StringBuilder ans = new StringBuilder();
+        for (int i = 0; i < n; ++i) {
+            char c = target.charAt(i);
+            if (cnt[c - 'a'] == 0) {
+                break;
+            }
+            --cnt[c - 'a'];
+            ans.append(c);
         }
-
-        for (int i = p; i >= 0; i--) {
+        for (int i = ans.length(); i >= 0; --i) {
             if (i < n) {
-                int t = target.charAt(i) - 'a';
-                int pick = -1;
-                for (int c = t + 1; c < 26; c++) {
-                    if (cnt[c] > 0) {
-                        pick = c;
-                        break;
+                for (int c = target.charAt(i) - 'a' + 1; c < 26; ++c) {
+                    if (cnt[c] == 0) {
+                        continue;
                     }
-                }
-
-                if (pick != -1) {
-                    char[] ans = new char[n];
-                    for (int j = 0; j < i; j++) {
-                        ans[j] = target.charAt(j);
-                    }
-                    ans[i] = (char) ('a' + pick);
-                    cnt[pick]--;
-
-                    int idx = i + 1;
-                    for (int c = 0; c < 26; c++) {
-                        while (cnt[c]-- > 0) {
-                            ans[idx++] = (char) ('a' + c);
+                    --cnt[c];
+                    StringBuilder rest = new StringBuilder();
+                    for (int x = 0; x < 26; ++x) {
+                        while (cnt[x]-- > 0) {
+                            rest.append((char) ('a' + x));
                         }
                     }
-                    return new String(ans);
+                    return ans.substring(0, i) + (char) ('a' + c) + rest;
                 }
             }
-
             if (i > 0) {
-                cnt[target.charAt(i - 1) - 'a']++;
+                ++cnt[ans.charAt(i - 1) - 'a'];
             }
         }
-
         return "";
     }
 }

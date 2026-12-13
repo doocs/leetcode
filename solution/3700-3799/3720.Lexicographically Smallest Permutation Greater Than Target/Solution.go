@@ -1,50 +1,38 @@
 func lexGreaterPermutation(s string, target string) string {
-	n := len(s)
 	cnt := [26]int{}
-
-	for i := 0; i < n; i++ {
+	n := len(target)
+	for i := 0; i < len(s); i++ {
 		cnt[s[i]-'a']++
 	}
-
-	p := 0
-	for p < n && cnt[target[p]-'a'] > 0 {
-		cnt[target[p]-'a']--
-		p++
+	ans := make([]byte, 0, n)
+	for i := 0; i < n; i++ {
+		c := target[i]
+		if cnt[c-'a'] == 0 {
+			break
+		}
+		cnt[c-'a']--
+		ans = append(ans, c)
 	}
-
-	for i := p; i >= 0; i-- {
+	for i := len(ans); i >= 0; i-- {
 		if i < n {
-			t := int(target[i] - 'a')
-			pick := -1
-			for c := t + 1; c < 26; c++ {
-				if cnt[c] > 0 {
-					pick = c
-					break
+			for c := int(target[i]-'a') + 1; c < 26; c++ {
+				if cnt[c] == 0 {
+					continue
 				}
-			}
-
-			if pick != -1 {
-				ans := make([]byte, n)
-				copy(ans, target[:i])
-				ans[i] = byte('a' + pick)
-				cnt[pick]--
-
-				idx := i + 1
-				for c := 0; c < 26; c++ {
-					for cnt[c] > 0 {
-						ans[idx] = byte('a' + c)
-						idx++
-						cnt[c]--
+				cnt[c]--
+				rest := make([]byte, 0, n-i-1)
+				for x := 0; x < 26; x++ {
+					for cnt[x] > 0 {
+						rest = append(rest, byte('a'+x))
+						cnt[x]--
 					}
 				}
-				return string(ans)
+				return string(ans[:i]) + string(byte('a'+c)) + string(rest)
 			}
 		}
-
 		if i > 0 {
-			cnt[target[i-1]-'a']++
+			cnt[ans[i-1]-'a']++
 		}
 	}
-
 	return ""
 }

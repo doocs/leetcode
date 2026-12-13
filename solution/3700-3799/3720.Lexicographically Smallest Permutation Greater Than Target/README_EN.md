@@ -137,44 +137,38 @@ class Solution:
 ```java
 class Solution {
     public String lexGreaterPermutation(String s, String target) {
-        int n = s.length();
         int[] cnt = new int[26];
-        for (int i = 0; i < n; i++) {
-            cnt[s.charAt(i) - 'a']++;
+        int n = target.length();
+        for (int i = 0; i < s.length(); ++i) {
+            ++cnt[s.charAt(i) - 'a'];
         }
-        int p = 0;
-        while (p < n && cnt[target.charAt(p) - 'a'] > 0) {
-            cnt[target.charAt(p) - 'a']--;
-            p++;
+        StringBuilder ans = new StringBuilder();
+        for (int i = 0; i < n; ++i) {
+            char c = target.charAt(i);
+            if (cnt[c - 'a'] == 0) {
+                break;
+            }
+            --cnt[c - 'a'];
+            ans.append(c);
         }
-        for (int i = p; i >= 0; i--) {
+        for (int i = ans.length(); i >= 0; --i) {
             if (i < n) {
-                int t = target.charAt(i) - 'a';
-                int pick = -1;
-                for (int c = t + 1; c < 26; c++) {
-                    if (cnt[c] > 0) {
-                        pick = c;
-                        break;
+                for (int c = target.charAt(i) - 'a' + 1; c < 26; ++c) {
+                    if (cnt[c] == 0) {
+                        continue;
                     }
-                }
-                if (pick != -1) {
-                    char[] ans = new char[n];
-                    for (int j = 0; j < i; j++) {
-                        ans[j] = target.charAt(j);
-                    }
-                    ans[i] = (char) ('a' + pick);
-                    cnt[pick]--;
-                    int idx = i + 1;
-                    for (int c = 0; c < 26; c++) {
-                        while (cnt[c]-- > 0) {
-                            ans[idx++] = (char) ('a' + c);
+                    --cnt[c];
+                    StringBuilder rest = new StringBuilder();
+                    for (int x = 0; x < 26; ++x) {
+                        while (cnt[x]-- > 0) {
+                            rest.append((char) ('a' + x));
                         }
                     }
-                    return new String(ans);
+                    return ans.substring(0, i) + (char) ('a' + c) + rest;
                 }
             }
             if (i > 0) {
-                cnt[target.charAt(i - 1) - 'a']++;
+                ++cnt[ans.charAt(i - 1) - 'a'];
             }
         }
         return "";
@@ -188,45 +182,35 @@ class Solution {
 class Solution {
 public:
     string lexGreaterPermutation(string s, string target) {
-        int n = s.size();
-        int cnt[26] = {0};
-        for (char ch : s) {
-            cnt[ch - 'a']++;
+        int cnt[26]{};
+        int n = target.size();
+        for (char c : s) {
+            ++cnt[c - 'a'];
         }
-        int p = 0;
-        while (p < n && cnt[target[p] - 'a'] > 0) {
-            cnt[target[p] - 'a']--;
-            p++;
+        string ans;
+        for (char c : target) {
+            if (cnt[c - 'a'] == 0) {
+                break;
+            }
+            --cnt[c - 'a'];
+            ans.push_back(c);
         }
-        for (int i = p; i >= 0; --i) {
+        for (int i = (int) ans.size(); i >= 0; --i) {
             if (i < n) {
-                int t = target[i] - 'a';
-                int pick = -1;
-                for (int c = t + 1; c < 26; ++c) {
-                    if (cnt[c] > 0) {
-                        pick = c;
-                        break;
+                for (int c = target[i] - 'a' + 1; c < 26; ++c) {
+                    if (cnt[c] == 0) {
+                        continue;
                     }
-                }
-                if (pick != -1) {
-                    string ans(n, ' ');
-                    for (int j = 0; j < i; ++j) {
-                        ans[j] = target[j];
+                    --cnt[c];
+                    string rest;
+                    for (int x = 0; x < 26; ++x) {
+                        rest.append(cnt[x], char('a' + x));
                     }
-                    ans[i] = 'a' + pick;
-                    cnt[pick]--;
-
-                    int idx = i + 1;
-                    for (int c = 0; c < 26; ++c) {
-                        while (cnt[c]-- > 0) {
-                            ans[idx++] = 'a' + c;
-                        }
-                    }
-                    return ans;
+                    return ans.substr(0, i) + char('a' + c) + rest;
                 }
             }
             if (i > 0) {
-                cnt[target[i - 1] - 'a']++;
+                ++cnt[ans[i - 1] - 'a'];
             }
         }
         return "";
@@ -234,103 +218,86 @@ public:
 };
 ```
 
-#### C#
-
-```cs
-public class Solution {
-    public string LexGreaterPermutation(string s, string target) {
-        int n = s.Length;
-        int[] cnt = new int[26];
-        for (int i = 0; i < n; i++) {
-            cnt[s[i] - 'a']++;
-        }
-        int p = 0;
-        while (p < n && cnt[target[p] - 'a'] > 0) {
-            cnt[target[p] - 'a']--;
-            p++;
-        }
-        for (int i = p; i >= 0; i--) {
-            if (i < n) {
-                int t = target[i] - 'a';
-                int pick = -1;
-                for (int c = t + 1; c < 26; c++) {
-                    if (cnt[c] > 0) {
-                        pick = c;
-                        break;
-                    }
-                }
-                if (pick != -1) {
-                    char[] ans = new char[n];
-                    for (int j = 0; j < i; j++) {
-                        ans[j] = target[j];
-                    }
-                    ans[i] = (char)('a' + pick);
-                    cnt[pick]--;
-                    int idx = i + 1;
-                    for (int c = 0; c < 26; c++) {
-                        while (cnt[c]-- > 0) {
-                            ans[idx++] = (char)('a' + c);
-                        }
-                    }
-                    return new string(ans);
-                }
-            }
-            if (i > 0) {
-                cnt[target[i - 1] - 'a']++;
-            }
-        }
-        return "";
-    }
-}
-```
-
 #### Go
 
 ```go
 func lexGreaterPermutation(s string, target string) string {
-    n := len(s)
-    cnt := [26]int{}
-    for i := 0; i < n; i++ {
-        cnt[s[i]-'a']++
-    }
-    p := 0
-    for p < n && cnt[target[p]-'a'] > 0 {
-        cnt[target[p]-'a']--
-        p++
-    }
-    for i := p; i >= 0; i-- {
-        if i < n {
-            t := int(target[i] - 'a')
-            pick := -1
-            for c := t + 1; c < 26; c++ {
-                if cnt[c] > 0 {
-                    pick = c
-                    break
-                }
-            }
+	cnt := [26]int{}
+	n := len(target)
+	for i := 0; i < len(s); i++ {
+		cnt[s[i]-'a']++
+	}
+	ans := make([]byte, 0, n)
+	for i := 0; i < n; i++ {
+		c := target[i]
+		if cnt[c-'a'] == 0 {
+			break
+		}
+		cnt[c-'a']--
+		ans = append(ans, c)
+	}
+	for i := len(ans); i >= 0; i-- {
+		if i < n {
+			for c := int(target[i]-'a') + 1; c < 26; c++ {
+				if cnt[c] == 0 {
+					continue
+				}
+				cnt[c]--
+				rest := make([]byte, 0, n-i-1)
+				for x := 0; x < 26; x++ {
+					for cnt[x] > 0 {
+						rest = append(rest, byte('a'+x))
+						cnt[x]--
+					}
+				}
+				return string(ans[:i]) + string(byte('a'+c)) + string(rest)
+			}
+		}
+		if i > 0 {
+			cnt[ans[i-1]-'a']++
+		}
+	}
+	return ""
+}
+```
 
-            if pick != -1 {
-                ans := make([]byte, n)
-                copy(ans, target[:i])
-                ans[i] = byte('a' + pick)
-                cnt[pick]--
+#### TypeScript
 
-                idx := i + 1
-                for c := 0; c < 26; c++ {
-                    for cnt[c] > 0 {
-                        ans[idx] = byte('a' + c)
-                        idx++
-                        cnt[c]--
-                    }
+```ts
+function lexGreaterPermutation(s: string, target: string): string {
+    const cnt = new Array<number>(26).fill(0);
+    const n = target.length;
+    for (const ch of s) {
+        ++cnt[ch.charCodeAt(0) - 97];
+    }
+    const ans: string[] = [];
+    for (const ch of target) {
+        const code = ch.charCodeAt(0) - 97;
+        if (cnt[code] === 0) {
+            break;
+        }
+        --cnt[code];
+        ans.push(ch);
+    }
+    for (let i = ans.length; i >= 0; --i) {
+        if (i < n) {
+            for (let c = target.charCodeAt(i) - 97 + 1; c < 26; ++c) {
+                if (cnt[c] === 0) {
+                    continue;
                 }
-                return string(ans)
+                --cnt[c];
+                let rest = '';
+                for (let x = 0; x < 26; ++x) {
+                    rest += String.fromCharCode(97 + x).repeat(cnt[x]);
+                }
+                return ans.slice(0, i).join('') + String.fromCharCode(97 + c) + rest;
             }
         }
-        if i > 0 {
-            cnt[target[i-1]-'a']++
+        if (i > 0) {
+            ++cnt[ans[i - 1].charCodeAt(0) - 97];
         }
     }
-    return ""
+    return '';
 }
 ```
 
@@ -392,110 +359,82 @@ impl Solution {
  * @return {string}
  */
 var lexGreaterPermutation = function (s, target) {
-    const n = s.length;
-    const cnt = new Int32Array(26);
-
-    for (let i = 0; i < n; i++) {
-        cnt[s.charCodeAt(i) - 97]++;
+    const cnt = new Array(26).fill(0);
+    const n = target.length;
+    for (const ch of s) {
+        ++cnt[ch.charCodeAt(0) - 97];
     }
-
-    let p = 0;
-    while (p < n) {
-        const c = target.charCodeAt(p) - 97;
-        if (cnt[c] === 0) break;
-        cnt[c]--;
-        p++;
+    const ans = [];
+    for (const ch of target) {
+        const code = ch.charCodeAt(0) - 97;
+        if (cnt[code] === 0) {
+            break;
+        }
+        --cnt[code];
+        ans.push(ch);
     }
-    for (let i = p; i >= 0; i--) {
+    for (let i = ans.length; i >= 0; --i) {
         if (i < n) {
-            const t = target.charCodeAt(i) - 97;
-            let pick = -1;
-            for (let c = t + 1; c < 26; c++) {
-                if (cnt[c] > 0) {
-                    pick = c;
-                    break;
+            for (let c = target.charCodeAt(i) - 97 + 1; c < 26; ++c) {
+                if (cnt[c] === 0) {
+                    continue;
                 }
-            }
-            if (pick !== -1) {
-                const ans = new Uint8Array(n);
-                for (let j = 0; j < i; j++) {
-                    ans[j] = target.charCodeAt(j);
+                --cnt[c];
+                let rest = '';
+                for (let x = 0; x < 26; ++x) {
+                    rest += String.fromCharCode(97 + x).repeat(cnt[x]);
                 }
-                ans[i] = 97 + pick;
-                cnt[pick]--;
-
-                let idx = i + 1;
-                for (let c = 0; c < 26; c++) {
-                    const count = cnt[c];
-                    const code = 97 + c;
-                    for (let k = 0; k < count; k++) {
-                        ans[idx++] = code;
-                    }
-                }
-                return String.fromCharCode(...ans);
+                return ans.slice(0, i).join('') + String.fromCharCode(97 + c) + rest;
             }
         }
         if (i > 0) {
-            cnt[target.charCodeAt(i - 1) - 97]++;
+            ++cnt[ans[i - 1].charCodeAt(0) - 97];
         }
     }
-
     return '';
 };
 ```
 
-#### TypeScript
+#### C#
 
-```ts
-function lexGreaterPermutation(s: string, target: string): string {
-    const n = s.length;
-    const cnt = new Int32Array(26);
-
-    for (let i = 0; i < n; i++) {
-        cnt[s.charCodeAt(i) - 97]++;
-    }
-    let p = 0;
-    while (p < n) {
-        const c = target.charCodeAt(p) - 97;
-        if (cnt[c] === 0) break;
-        cnt[c]--;
-        p++;
-    }
-    for (let i = p; i >= 0; i--) {
-        if (i < n) {
-            const t = target.charCodeAt(i) - 97;
-            let pick = -1;
-
-            for (let c = t + 1; c < 26; c++) {
-                if (cnt[c] > 0) {
-                    pick = c;
-                    break;
-                }
+```cs
+public class Solution {
+    public string LexGreaterPermutation(string s, string target) {
+        int[] cnt = new int[26];
+        int n = target.Length;
+        foreach (char ch in s) {
+            ++cnt[ch - 'a'];
+        }
+        var ans = new StringBuilder();
+        foreach (char ch in target) {
+            if (cnt[ch - 'a'] == 0) {
+                break;
             }
-            if (pick !== -1) {
-                const ans = new Uint8Array(n);
-                for (let j = 0; j < i; j++) {
-                    ans[j] = target.charCodeAt(j);
-                }
-                ans[i] = 97 + pick;
-                cnt[pick]--;
-
-                let idx = i + 1;
-                for (let c = 0; c < 26; c++) {
-                    const count = cnt[c];
-                    const code = 97 + c;
-                    for (let k = 0; k < count; k++) {
-                        ans[idx++] = code;
+            --cnt[ch - 'a'];
+            ans.Append(ch);
+        }
+        for (int i = ans.Length; i >= 0; --i) {
+            if (i < n) {
+                for (int c = target[i] - 'a' + 1; c < 26; ++c) {
+                    if (cnt[c] == 0) {
+                        continue;
                     }
+                    --cnt[c];
+                    var rest = new StringBuilder();
+                    for (int x = 0; x < 26; ++x) {
+                        while (cnt[x]-- > 0) {
+                            rest.Append((char) ('a' + x));
+                        }
+                    }
+                    return ans.ToString(0, i) + (char) ('a' + c) + rest.ToString();
                 }
-                return String.fromCharCode(...ans);
+            }
+            if (i > 0) {
+                ++cnt[ans[i - 1] - 'a'];
             }
         }
-        if (i > 0) {
-            cnt[target.charCodeAt(i - 1) - 97]++;
-        }
+        return "";
     }
-    return '';
 }
 ```
 
