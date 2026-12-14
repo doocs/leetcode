@@ -38,6 +38,13 @@ If you want to estimate your score changes after the contest ends, you can visit
 
 ## Past Contests
 
+#### Weekly Contest 532
+
+- [4139. Longest Subsequence With Prime Differences I](/solution/4100-4199/4139.Longest%20Subsequence%20With%20Prime%20Differences%20I/README_EN.md)
+- [4140. Count Pairs With Equal Digit Sum and Index Gap](/solution/4100-4199/4140.Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap/README_EN.md)
+- [4141. Longest Subsequence With Prime Differences II](/solution/4100-4199/4141.Longest%20Subsequence%20With%20Prime%20Differences%20II/README_EN.md)
+- [4142. Smallest Balanced Split Queries](/solution/4100-4199/4142.Smallest%20Balanced%20Split%20Queries/README_EN.md)
+
 #### Weekly Contest 531
 
 - [4134. K-Step Array Simulation](/solution/4100-4199/4134.K-Step%20Array%20Simulation/README_EN.md)

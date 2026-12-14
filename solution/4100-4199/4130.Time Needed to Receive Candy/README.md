@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: 中等
+rating: 1409
+source: 第 197 场双周赛 Q1
 ---
 
 <!-- problem:start -->

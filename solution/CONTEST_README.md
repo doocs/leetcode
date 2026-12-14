@@ -35,6 +35,13 @@ comments: true
 
 ## 往期竞赛
 
+#### 第 532 场周赛(2026-12-13 10:30, 90 分钟) 参赛人数 977
+
+- [4139. 质数差的最长子序列 I](/solution/4100-4199/4139.Longest%20Subsequence%20With%20Prime%20Differences%20I/README.md)
+- [4140. 统计数位和相等且满足下标间距的数对](/solution/4100-4199/4140.Count%20Pairs%20With%20Equal%20Digit%20Sum%20and%20Index%20Gap/README.md)
+- [4141. 质数差的最长子序列 II](/solution/4100-4199/4141.Longest%20Subsequence%20With%20Prime%20Differences%20II/README.md)
+- [4142. 最小平衡分割点](/solution/4100-4199/4142.Smallest%20Balanced%20Split%20Queries/README.md)
+
 #### 第 531 场周赛(2026-12-06 10:30, 90 分钟) 参赛人数 1015
 
 - [4134. K 步数组仿真](/solution/4100-4199/4134.K-Step%20Array%20Simulation/README.md)

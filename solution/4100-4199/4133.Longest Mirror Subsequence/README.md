@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: 困难
+rating: 2118
+source: 第 197 场双周赛 Q4
 ---
 
 <!-- problem:start -->
