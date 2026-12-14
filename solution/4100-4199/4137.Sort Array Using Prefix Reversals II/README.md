@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: 困难
+rating: 2103
+source: 第 531 场周赛 Q4
 ---
 
 <!-- problem:start -->
