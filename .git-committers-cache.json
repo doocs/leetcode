@@ -1,5 +1,5 @@
 {
-  "cache_date": 1797136818,
+  "cache_date": 1797250252,
   "page_authors": {
     "solution/0000-0099/0001.Two Sum/README.md": {
       "authors": [
@@ -140437,7 +140437,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796538604
+      "retrieved": 1797249809
     },
     "solution/CONTEST_README.md": {
       "authors": [
@@ -140448,7 +140448,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796538590
+      "retrieved": 1797249800
     },
     "solution/4000-4099/4049.Count Values With Equally Spaced Occurrences II/README_EN.md": {
       "authors": [
@@ -142274,7 +142274,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796549591
+      "retrieved": 1797249809
     },
     "solution/4100-4199/4130.Time Needed to Receive Candy/README_EN.md": {
       "authors": [
@@ -142285,7 +142285,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796519626
+      "retrieved": 1797249809
     },
     "solution/4100-4199/4133.Longest Mirror Subsequence/README_EN.md": {
       "authors": [
@@ -142296,7 +142296,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796645910
+      "retrieved": 1797249809
     },
     "solution/4100-4199/4132.Valid Prefix Sum Rearrangement/README_EN.md": {
       "authors": [
@@ -142307,7 +142307,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796551492
+      "retrieved": 1797249809
     },
     "solution/4100-4199/4130.Time Needed to Receive Candy/README.md": {
       "authors": [
@@ -142318,7 +142318,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796519613
+      "retrieved": 1797249800
     },
     "solution/4100-4199/4129.Count K-Products in Range/README.md": {
       "authors": [
@@ -142340,7 +142340,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796549582
+      "retrieved": 1797249800
     },
     "solution/4100-4199/4132.Valid Prefix Sum Rearrangement/README.md": {
       "authors": [
@@ -142351,7 +142351,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796551486
+      "retrieved": 1797249800
     },
     "solution/4100-4199/4133.Longest Mirror Subsequence/README.md": {
       "authors": [
@@ -142362,7 +142362,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796645903
+      "retrieved": 1797249800
     },
     "solution/4100-4199/4137.Sort Array Using Prefix Reversals II/README_EN.md": {
       "authors": [
@@ -142373,7 +142373,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796643072
+      "retrieved": 1797249809
     },
     "solution/4100-4199/4136.Minimum Operations to Make Array Palindromic/README_EN.md": {
       "authors": [
@@ -142384,7 +142384,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796561448
+      "retrieved": 1797249809
     },
     "solution/4100-4199/4135.Minimum Steps to Target Cell/README_EN.md": {
       "authors": [
@@ -142395,7 +142395,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796559955
+      "retrieved": 1797249809
     },
     "solution/4100-4199/4134.K-Step Array Simulation/README_EN.md": {
       "authors": [
@@ -142406,7 +142406,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796555228
+      "retrieved": 1797249809
     },
     "solution/4100-4199/4135.Minimum Steps to Target Cell/README.md": {
       "authors": [
@@ -142417,7 +142417,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796559969
+      "retrieved": 1797249800
     },
     "solution/4100-4199/4136.Minimum Operations to Make Array Palindromic/README.md": {
       "authors": [
@@ -142428,7 +142428,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796561443
+      "retrieved": 1797249800
     },
     "solution/4100-4199/4137.Sort Array Using Prefix Reversals II/README.md": {
       "authors": [
@@ -142439,7 +142439,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796643062
+      "retrieved": 1797249800
     },
     "solution/4100-4199/4134.K-Step Array Simulation/README.md": {
       "authors": [
@@ -142450,7 +142450,117 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1796555238
+      "retrieved": 1797249800
+    },
+    "solution/4100-4199/4140.Count Pairs With Equal Digit Sum and Index Gap/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1797249809
+    },
+    "solution/4100-4199/4138.Minimum Operations to Achieve at Least K Peaks II/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1797249809
+    },
+    "solution/4100-4199/4142.Smallest Balanced Split Queries/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1797249809
+    },
+    "solution/4100-4199/4139.Longest Subsequence With Prime Differences I/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1797249809
+    },
+    "solution/4100-4199/4141.Longest Subsequence With Prime Differences II/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1797249809
+    },
+    "solution/4100-4199/4138.Minimum Operations to Achieve at Least K Peaks II/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1797249800
+    },
+    "solution/4100-4199/4139.Longest Subsequence With Prime Differences I/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1797249800
+    },
+    "solution/4100-4199/4141.Longest Subsequence With Prime Differences II/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1797249800
+    },
+    "solution/4100-4199/4142.Smallest Balanced Split Queries/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1797249800
+    },
+    "solution/4100-4199/4140.Count Pairs With Equal Digit Sum and Index Gap/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1797249800
     }
   }
 }
