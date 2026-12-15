@@ -72,32 +72,211 @@ difficulty: Medium
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Dynamic Programming + Sieve of Eratosthenes
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> $n$ reaches $1000$, so trying every predecessor of each ending is $O(n^2)$ and fits. Testing primality by trial division on every difference would add another factor that depends on the difference.
+>
+> Only the absolute difference of adjacent elements needs to be prime, and that difference is at most $10^7$. The sieve of Eratosthenes marks the primes in this range, after which each test is $O(1)$.
+>
+> $f[i]$ is the longest good subsequence ending at index $i$. For each $j<i$, a prime difference updates it with $f[j]+1$. A single element has length $1$, and the answer is the maximum of every $f[i]$.
+>
+> The sieve runs once. The table is filled from left to right, so every predecessor is already known.
+
+<!-- thinking:end -->
+
+Use the sieve of Eratosthenes to mark the primes in $[0,10^7]$. The absolute difference of any two values up to $10^7$ is at most $10^7-1$, which lies in that range.
+
+$f[i]$ is the longest good subsequence ending at index $i$, initially $1$. Scan $i$ from left to right, and for each $i$ scan $j<i$. If $|\textit{nums}[i]-\textit{nums}[j]|$ is prime, update $f[i]$ with $f[j]+1$ and keep the global maximum.
+
+The time complexity is $O(n^2+M\log\log M)$, and the space complexity is $O(n+M)$, where $n$ is the length of the array and $M=10^7$.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+mx = 10**7 + 1
+is_prime = [False] * 2 + [True] * (mx - 2)
+for i in range(2, isqrt(mx) + 1):
+    if is_prime[i]:
+        for j in range(i * i, mx, i):
+            is_prime[j] = False
 
+
+class Solution:
+    def longestGoodSubsequence(self, nums: list[int]) -> int:
+        n = len(nums)
+        f = [1] * n
+        ans = 1
+        for i, x in enumerate(nums):
+            for j, y in enumerate(nums[:i]):
+                if is_prime[abs(x - y)]:
+                    f[i] = max(f[i], f[j] + 1)
+                    ans = max(ans, f[i])
+        return ans
 ```
 
 #### Java
 
 ```java
+class Solution {
+    private static final int MX = 10_000_001;
+    private static final boolean[] IS_PRIME = new boolean[MX];
 
+    static {
+        Arrays.fill(IS_PRIME, true);
+        IS_PRIME[0] = IS_PRIME[1] = false;
+        for (int i = 2; (long) i * i < MX; i++) {
+            if (IS_PRIME[i]) {
+                for (int j = i * i; j < MX; j += i) {
+                    IS_PRIME[j] = false;
+                }
+            }
+        }
+    }
+
+    public int longestGoodSubsequence(int[] nums) {
+        int n = nums.length;
+        int[] f = new int[n];
+        Arrays.fill(f, 1);
+        int ans = 1;
+        for (int i = 0; i < n; i++) {
+            int x = nums[i];
+            for (int j = 0; j < i; j++) {
+                if (IS_PRIME[Math.abs(x - nums[j])]) {
+                    f[i] = Math.max(f[i], f[j] + 1);
+                    ans = Math.max(ans, f[i]);
+                }
+            }
+        }
+        return ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+#include <cmath>
+#include <algorithm>
+using namespace std;
 
+constexpr int MX = 10'000'001;
+bool is_prime[MX];
+
+auto init = [] {
+    for (int i = 0; i < MX; i++) is_prime[i] = true;
+    is_prime[0] = is_prime[1] = false;
+    for (int i = 2; (long long)i * i < MX; i++) {
+        if (is_prime[i]) {
+            for (int j = i * i; j < MX; j += i) {
+                is_prime[j] = false;
+            }
+        }
+    }
+    return 0;
+}();
+
+class Solution {
+public:
+    int longestGoodSubsequence(vector<int>& nums) {
+        int n = nums.size();
+        int f[100005];
+        for (int i = 0; i < n; i++) f[i] = 1;
+        int ans = 1;
+        for (int i = 0; i < n; i++) {
+            int x = nums[i];
+            for (int j = 0; j < i; j++) {
+                if (is_prime[abs(x - nums[j])]) {
+                    f[i] = max(f[i], f[j] + 1);
+                    ans = max(ans, f[i]);
+                }
+            }
+        }
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+const mx = 10_000_001
 
+var isPrime [mx]bool
+
+func init() {
+	for i := 2; i < mx; i++ {
+		isPrime[i] = true
+	}
+	for i := 2; i*i < mx; i++ {
+		if isPrime[i] {
+			for j := i * i; j < mx; j += i {
+				isPrime[j] = false
+			}
+		}
+	}
+}
+
+func longestGoodSubsequence(nums []int) int {
+	n := len(nums)
+	f := make([]int, n)
+	for i := range f {
+		f[i] = 1
+	}
+	ans := 1
+	for i, x := range nums {
+		for j := range i {
+			d := x - nums[j]
+			if d < 0 {
+				d = -d
+			}
+			if isPrime[d] {
+				f[i] = max(f[i], f[j]+1)
+				ans = max(ans, f[i])
+			}
+		}
+	}
+	return ans
+}
+```
+
+#### TypeScript
+
+```ts
+const MX = 10_000_001;
+
+const isPrime: boolean[] = (() => {
+    const p = new Array<boolean>(MX).fill(true);
+    p[0] = p[1] = false;
+    for (let i = 2; i * i < MX; i++) {
+        if (p[i]) {
+            for (let j = i * i; j < MX; j += i) {
+                p[j] = false;
+            }
+        }
+    }
+    return p;
+})();
+
+function longestGoodSubsequence(nums: number[]): number {
+    const n = nums.length;
+    const f: number[] = new Array<number>(n).fill(1);
+    let ans = 1;
+    for (const [i, x] of nums.entries()) {
+        for (let j = 0; j < i; j++) {
+            if (isPrime[Math.abs(x - nums[j])]) {
+                f[i] = Math.max(f[i], f[j] + 1);
+                ans = Math.max(ans, f[i]);
+            }
+        }
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->

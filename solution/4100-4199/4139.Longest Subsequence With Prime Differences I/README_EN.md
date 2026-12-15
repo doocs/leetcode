@@ -72,32 +72,75 @@ difficulty: Easy
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Mathematics
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> $n$ is only $100$, so dynamic programming on the indices would fit. A good subsequence constrains the gaps between chosen indices, and the values in $\textit{nums}$ are never compared.
+>
+> The smallest prime is $2$, so two adjacent indices cannot both be chosen. Picking every other index makes every gap $2$ and produces length $\lfloor(n+1)/2\rfloor$.
+>
+> $k$ indices need $k-1$ gaps of at least $2$, and those gaps sum to at most $n-1$, so $k\le(n+1)/2$. The two bounds meet, and that length is the answer.
+
+<!-- thinking:end -->
+
+A good subsequence only requires each gap between consecutive chosen indices to be prime. The values in $\textit{nums}$ do not matter.
+
+The smallest prime is $2$. Starting at index $0$ and taking every other index makes every gap $2$, which is a good subsequence of length $\lfloor(n+1)/2\rfloor$.
+
+On the other hand, $k$ indices have $k-1$ gaps, each at least $2$, and those gaps sum to at most $n-1$. Thus $2(k-1)\le n-1$, so $k\le(n+1)/2$.
+
+The bounds meet, and the maximum length is $\lfloor(n+1)/2\rfloor$. The code returns that value directly.
+
+The time complexity is $O(1)$, and the space complexity is $O(1)$, where $n$ is the length of the array.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def longestGoodSubsequence(self, nums: list[int]) -> int:
+        return (len(nums) + 1) // 2
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int longestGoodSubsequence(int[] nums) {
+        return (nums.length + 1) / 2;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    int longestGoodSubsequence(vector<int>& nums) {
+        return (nums.size() + 1) / 2;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func longestGoodSubsequence(nums []int) int {
+    return (len(nums) + 1) / 2
+}
+```
 
+#### TypeScript
+
+```ts
+function longestGoodSubsequence(nums: number[]): number {
+    return (nums.length + 1) >> 1;
+}
 ```
 
 <!-- tabs:end -->
