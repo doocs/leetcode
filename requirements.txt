@@ -1,4 +1,4 @@
-black==26.10.1
+black==26.12.0
 clang-format==23.1.5
 PyYAML==6.0.4
 requests==2.34.2
