@@ -77,17 +77,29 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：枚举矩形边界
 
 <!-- thinking:start -->
 
 > **思考**
 >
-> 农田是矩形连通块。连通搜索可以圈出整块，矩形结构则允许直接根据边界读出四角。
+> $m$ 和 $n$ 都不超过 $300$，从每个 $1$ 出发做深度优先搜索可以把连通块圈出来。农场组互不相邻，而且保证是实心矩形，搜索过程中的访问标记并没有多给出边界之外的信息。
 >
-> 只在「上方与左方都不是农田」的格子当作左上角，再向下、向右延伸到矩形右下角。每个矩形报告一次。
+> 矩形内部的格子会被外层扫描反复碰到。左上角一旦确定，右边界就是该行这一段连续的 $1$，下边界就是左端点所在列向下的连续 $1$。
+>
+> 同一行里一段连续农田，只有左端点上方不是农田时才是新的一组。段内其余格子都属于这同一个矩形。
+>
+> 因此扫到一段后先定出右端列号，需要记录时再沿左列向下，然后把列下标直接跳到这段后面。后面的行用「上方是否为农田」滤掉延续行。
 
 <!-- thinking:end -->
+
+按行扫描矩阵。在第 $i$ 行从左到右遇到 $0$ 时继续前进。遇到一段连续的 $1$ 时，把右端列号 $y$ 移到这段最后一个 $1$。
+
+当 $i=0$ 或 $\textit{land}[i-1][j]=0$ 时， $(i, j)$ 是某个农场组的左上角。再沿第 $j$ 列向下，把行号 $x$ 移到最后一个 $1$，将 $[i, j, x, y]$ 记入答案。上方已经是农田时，这段只是先前矩形的下一行，不再记录。
+
+无论是否记录，列下标都跳到 $y$ 的下一列。每个格子只在所在行的这一次扫描中被查看，每个农场组再沿左边界向下看一列。
+
+时间复杂度 $O(mn)$，空间复杂度 $O(1)$。其中 $m$ 和 $n$ 分别是矩阵的行数和列数。
 
 <!-- tabs:start -->
 
@@ -99,19 +111,20 @@ class Solution:
         m, n = len(land), len(land[0])
         ans = []
         for i in range(m):
-            for j in range(n):
-                if (
-                    land[i][j] == 0
-                    or (j > 0 and land[i][j - 1] == 1)
-                    or (i > 0 and land[i - 1][j] == 1)
-                ):
+            j = 0
+            while j < n:
+                if land[i][j] == 0:
+                    j += 1
                     continue
-                x, y = i, j
-                while x + 1 < m and land[x + 1][j] == 1:
-                    x += 1
-                while y + 1 < n and land[x][y + 1] == 1:
+                y = j
+                while y + 1 < n and land[i][y + 1] == 1:
                     y += 1
-                ans.append([i, j, x, y])
+                if i == 0 or land[i - 1][j] == 0:
+                    x = i
+                    while x + 1 < m and land[x + 1][j] == 1:
+                        x += 1
+                    ans.append([i, j, x, y])
+                j = y + 1
         return ans
 ```
 
@@ -120,22 +133,26 @@ class Solution:
 ```java
 class Solution {
     public int[][] findFarmland(int[][] land) {
-        List<int[]> ans = new ArrayList<>();
         int m = land.length;
         int n = land[0].length;
+        List<int[]> ans = new ArrayList<>();
         for (int i = 0; i < m; ++i) {
             for (int j = 0; j < n; ++j) {
-                if (land[i][j] == 0 || (j > 0 && land[i][j - 1] == 1)
-                    || (i > 0 && land[i - 1][j] == 1)) {
+                if (land[i][j] == 0) {
                     continue;
                 }
-                int x = i;
                 int y = j;
-                for (; x + 1 < m && land[x + 1][j] == 1; ++x)
-                    ;
-                for (; y + 1 < n && land[x][y + 1] == 1; ++y)
-                    ;
-                ans.add(new int[] {i, j, x, y});
+                while (y + 1 < n && land[i][y + 1] == 1) {
+                    ++y;
+                }
+                if (i == 0 || land[i - 1][j] == 0) {
+                    int x = i;
+                    while (x + 1 < m && land[x + 1][j] == 1) {
+                        ++x;
+                    }
+                    ans.add(new int[] {i, j, x, y});
+                }
+                j = y;
             }
         }
         return ans.toArray(new int[ans.size()][4]);
@@ -149,19 +166,20 @@ class Solution {
 class Solution {
 public:
     vector<vector<int>> findFarmland(vector<vector<int>>& land) {
-        vector<vector<int>> ans;
         int m = land.size();
         int n = land[0].size();
+        vector<vector<int>> ans;
         for (int i = 0; i < m; ++i) {
             for (int j = 0; j < n; ++j) {
-                if (land[i][j] == 0 || (j > 0 && land[i][j - 1] == 1) || (i > 0 && land[i - 1][j] == 1)) continue;
-                int x = i;
+                if (land[i][j] == 0) continue;
                 int y = j;
-                for (; x + 1 < m && land[x + 1][j] == 1; ++x)
-                    ;
-                for (; y + 1 < n && land[x][y + 1] == 1; ++y)
-                    ;
-                ans.push_back({i, j, x, y});
+                while (y + 1 < n && land[i][y + 1] == 1) ++y;
+                if (i == 0 || land[i - 1][j] == 0) {
+                    int x = i;
+                    while (x + 1 < m && land[x + 1][j] == 1) ++x;
+                    ans.push_back({i, j, x, y});
+                }
+                j = y;
             }
         }
         return ans;
@@ -177,18 +195,54 @@ func findFarmland(land [][]int) [][]int {
 	var ans [][]int
 	for i := 0; i < m; i++ {
 		for j := 0; j < n; j++ {
-			if land[i][j] == 0 || (j > 0 && land[i][j-1] == 1) || (i > 0 && land[i-1][j] == 1) {
+			if land[i][j] == 0 {
 				continue
 			}
-			x, y := i, j
-			for ; x+1 < m && land[x+1][j] == 1; x++ {
+			y := j
+			for y+1 < n && land[i][y+1] == 1 {
+				y++
 			}
-			for ; y+1 < n && land[x][y+1] == 1; y++ {
+			if i == 0 || land[i-1][j] == 0 {
+				x := i
+				for x+1 < m && land[x+1][j] == 1 {
+					x++
+				}
+				ans = append(ans, []int{i, j, x, y})
 			}
-			ans = append(ans, []int{i, j, x, y})
+			j = y
 		}
 	}
 	return ans
+}
+```
+
+#### TypeScript
+
+```ts
+function findFarmland(land: number[][]): number[][] {
+    const m = land.length;
+    const n = land[0].length;
+    const ans: number[][] = [];
+    for (let i = 0; i < m; ++i) {
+        for (let j = 0; j < n; ++j) {
+            if (land[i][j] === 0) {
+                continue;
+            }
+            let y = j;
+            while (y + 1 < n && land[i][y + 1] === 1) {
+                ++y;
+            }
+            if (i === 0 || land[i - 1][j] === 0) {
+                let x = i;
+                while (x + 1 < m && land[x + 1][j] === 1) {
+                    ++x;
+                }
+                ans.push([i, j, x, y]);
+            }
+            j = y;
+        }
+    }
+    return ans;
 }
 ```
 
