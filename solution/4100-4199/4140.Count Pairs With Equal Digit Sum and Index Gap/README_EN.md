@@ -95,32 +95,145 @@ difficulty: Medium
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Hash Table + Binary Search
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> $n$ reaches $10^5$, so checking every pair does not fit. A valid pair only needs equal digit sums and a right index at least $d$ past the left index.
+>
+> The digit sum of a value up to $10^9$ is at most $81$. After grouping by digit sum, a left-to-right scan keeps each group's indices in increasing order.
+>
+> When the right endpoint $i$ is scanned, every index already in its group is smaller than $i$. Those that are at most $i-d$ have a gap of at least $d$, which means they are strictly less than $i-d+1$.
+>
+> Binary search finds the first position that is not smaller than $i-d+1$. The number of indices to its left is the number of new pairs ending at $i$. Append $i$ only after the count.
+
+<!-- thinking:end -->
+
+Scan from left to right. Compute the digit sum $y$ of $\textit{nums}[i]$, and take the list of indices with digit sum $y$ from the hash table. The list increases in insertion order.
+
+Binary search for the first position that is at least $i-d+1$. Every index to the left of that position is at most $i-d$, so its gap from $i$ is at least $d$. Add that count to the answer. The current index $i$ itself is not smaller than $i-d+1$, so it is not counted. Then append $i$ to the end of the list.
+
+The time complexity is $O(n\log n)$, and the space complexity is $O(n)$, where $n$ is the length of the array.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def countPairs(self, nums: list[int], d: int) -> int:
+        ans = 0
+        g = defaultdict(list)
+        for i, x in enumerate(nums):
+            y = 0
+            while x:
+                y += x % 10
+                x //= 10
+            g[y].append(i)
+            j = bisect_left(g[y], i - d + 1)
+            ans += j
+        return ans
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public long countPairs(int[] nums, int d) {
+        long ans = 0;
+        Map<Integer, List<Integer>> g = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            int x = nums[i];
+            int y = 0;
+            while (x > 0) {
+                y += x % 10;
+                x /= 10;
+            }
+            List<Integer> list = g.computeIfAbsent(y, k -> new ArrayList<>());
+            list.add(i);
+            int j = Collections.binarySearch(list, i - d + 1);
+            if (j < 0) {
+                j = -j - 1;
+            }
+            ans += j;
+        }
+        return ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    long long countPairs(vector<int>& nums, int d) {
+        long long ans = 0;
+        unordered_map<int, vector<int>> g;
+        for (int i = 0; i < (int)nums.size(); i++) {
+            int x = nums[i];
+            int y = 0;
+            while (x > 0) {
+                y += x % 10;
+                x /= 10;
+            }
+            auto& list = g[y];
+            list.push_back(i);
+            int j = lower_bound(list.begin(), list.end(), i - d + 1) - list.begin();
+            ans += j;
+        }
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func countPairs(nums []int, d int) int64 {
+	var ans int64 = 0
+	g := make(map[int][]int)
+	for i, x := range nums {
+		y := 0
+		for x > 0 {
+			y += x % 10
+			x /= 10
+		}
+		g[y] = append(g[y], i)
+		list := g[y]
+		j := sort.SearchInts(list, i-d+1)
+		ans += int64(j)
+	}
+	return ans
+}
+```
 
+#### TypeScript
+
+```ts
+function countPairs(nums: number[], d: number): number {
+    let ans = 0;
+    const g = new Map<number, number[]>();
+    for (let i = 0; i < nums.length; i++) {
+        let x = nums[i];
+        let y = 0;
+        while (x > 0) {
+            y += x % 10;
+            x = Math.floor(x / 10);
+        }
+        let list = g.get(y);
+        if (!list) {
+            list = [];
+            g.set(y, list);
+        }
+        list.push(i);
+        const j = _.sortedIndex(list, i - d + 1);
+        ans += j;
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->

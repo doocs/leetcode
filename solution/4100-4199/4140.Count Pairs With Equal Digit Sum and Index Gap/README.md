@@ -97,32 +97,145 @@ difficulty: 中等
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：哈希表 + 二分查找
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $n$ 达到 $10^5$，两两检查会超时。有效数对只要求数位和相同，并且右端点比左端点至少大 $d$。
+>
+> 不超过 $10^9$ 的数位和至多是 $81$。按数位和分组后，从左到右扫描，每组下标按出现顺序递增。
+>
+> 扫描到右端点 $i$ 时，组里已经出现的下标都小于 $i$。其中不超过 $i-d$ 的那些，间距至少为 $d$，也就是严格小于 $i-d+1$。
+>
+> 有序列表上二分第一个不小于 $i-d+1$ 的位置，它左边的个数就是以 $i$ 为右端点的新数对。统计完再把 $i$ 追加进去。
+
+<!-- thinking:end -->
+
+从左到右扫描。对 $\textit{nums}[i]$ 求数位和 $y$，在哈希表中取出数位和为 $y$ 的下标列表。列表按插入顺序递增。
+
+二分查找第一个大于等于 $i-d+1$ 的位置。该位置左边的下标都满足不超过 $i-d$，与 $i$ 的间距至少为 $d$，把这个个数累加进答案。当前下标 $i$ 本身不小于 $i-d+1$，不会被计进去。然后再把 $i$ 追加到列表末尾。
+
+时间复杂度 $O(n\log n)$，空间复杂度 $O(n)$。其中 $n$ 是数组长度。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def countPairs(self, nums: list[int], d: int) -> int:
+        ans = 0
+        g = defaultdict(list)
+        for i, x in enumerate(nums):
+            y = 0
+            while x:
+                y += x % 10
+                x //= 10
+            g[y].append(i)
+            j = bisect_left(g[y], i - d + 1)
+            ans += j
+        return ans
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public long countPairs(int[] nums, int d) {
+        long ans = 0;
+        Map<Integer, List<Integer>> g = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            int x = nums[i];
+            int y = 0;
+            while (x > 0) {
+                y += x % 10;
+                x /= 10;
+            }
+            List<Integer> list = g.computeIfAbsent(y, k -> new ArrayList<>());
+            list.add(i);
+            int j = Collections.binarySearch(list, i - d + 1);
+            if (j < 0) {
+                j = -j - 1;
+            }
+            ans += j;
+        }
+        return ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    long long countPairs(vector<int>& nums, int d) {
+        long long ans = 0;
+        unordered_map<int, vector<int>> g;
+        for (int i = 0; i < (int)nums.size(); i++) {
+            int x = nums[i];
+            int y = 0;
+            while (x > 0) {
+                y += x % 10;
+                x /= 10;
+            }
+            auto& list = g[y];
+            list.push_back(i);
+            int j = lower_bound(list.begin(), list.end(), i - d + 1) - list.begin();
+            ans += j;
+        }
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func countPairs(nums []int, d int) int64 {
+	var ans int64 = 0
+	g := make(map[int][]int)
+	for i, x := range nums {
+		y := 0
+		for x > 0 {
+			y += x % 10
+			x /= 10
+		}
+		g[y] = append(g[y], i)
+		list := g[y]
+		j := sort.SearchInts(list, i-d+1)
+		ans += int64(j)
+	}
+	return ans
+}
+```
 
+#### TypeScript
+
+```ts
+function countPairs(nums: number[], d: number): number {
+    let ans = 0;
+    const g = new Map<number, number[]>();
+    for (let i = 0; i < nums.length; i++) {
+        let x = nums[i];
+        let y = 0;
+        while (x > 0) {
+            y += x % 10;
+            x = Math.floor(x / 10);
+        }
+        let list = g.get(y);
+        if (!list) {
+            list = [];
+            g.set(y, list);
+        }
+        list.push(i);
+        const j = _.sortedIndex(list, i - d + 1);
+        ans += j;
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->

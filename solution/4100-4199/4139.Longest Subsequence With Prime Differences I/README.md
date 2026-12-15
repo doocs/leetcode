@@ -81,32 +81,75 @@ difficulty: 简单
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：数学
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $n$ 只有 $100$，可以在下标上做动态规划。好子序列限制的是相邻选中下标之差为质数， $\textit{nums}$ 的取值不参与比较。
+>
+> 最小的质数是 $2$，差为 $1$ 的相邻下标不能同时入选。从 $0$ 起每隔一个下标选取，相邻差都是 $2$，长度为 $\lfloor(n+1)/2\rfloor$。
+>
+> $k$ 个下标之间有 $k-1$ 段间隔，每段至少为 $2$，总和不超过 $n-1$，因此 $k\le(n+1)/2$。上下界重合，答案就是这个长度。
+
+<!-- thinking:end -->
+
+好子序列只要求相邻选中下标之差为质数，与 $\textit{nums}$ 的取值无关。
+
+最小的质数是 $2$。从下标 $0$ 起每隔一个选取，相邻差都是 $2$，得到长度为 $\lfloor(n+1)/2\rfloor$ 的好子序列。
+
+另一方面， $k$ 个下标之间有 $k-1$ 段间隔，每段至少为 $2$，这些间隔之和不超过 $n-1$，故 $2(k-1)\le n-1$，即 $k\le(n+1)/2$。
+
+上下界重合，最长长度就是 $\lfloor(n+1)/2\rfloor$。代码直接返回这个值。
+
+时间复杂度 $O(1)$，空间复杂度 $O(1)$。其中 $n$ 是数组长度。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def longestGoodSubsequence(self, nums: list[int]) -> int:
+        return (len(nums) + 1) // 2
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int longestGoodSubsequence(int[] nums) {
+        return (nums.length + 1) / 2;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    int longestGoodSubsequence(vector<int>& nums) {
+        return (nums.size() + 1) / 2;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func longestGoodSubsequence(nums []int) int {
+	return (len(nums) + 1) / 2
+}
+```
 
+#### TypeScript
+
+```ts
+function longestGoodSubsequence(nums: number[]): number {
+    return (nums.length + 1) >> 1;
+}
 ```
 
 <!-- tabs:end -->
