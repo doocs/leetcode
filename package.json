@@ -9,7 +9,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@prettier/plugin-php": "^0.26.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
     "prettier-plugin-sql-cst": "^0.26.2"
   },
