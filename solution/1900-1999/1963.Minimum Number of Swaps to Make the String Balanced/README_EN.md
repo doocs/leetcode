@@ -188,6 +188,45 @@ function minSwaps(s: string): number {
 }
 ```
 
+#### JavaScript
+
+```js
+/**
+ * @param {string} s
+ * @return {number}
+ */
+var minSwaps = function (s) {
+    let x = 0;
+    for (const c of s) {
+        if (c === '[') {
+            ++x;
+        } else if (x) {
+            --x;
+        }
+    }
+    return (x + 1) >> 1;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public int MinSwaps(string s) {
+        int x = 0;
+        for (int i = 0; i < s.Length; ++i) {
+            char c = s[i];
+            if (c == '[') {
+                ++x;
+            } else if (x > 0) {
+                --x;
+            }
+        }
+        return (x + 1) / 2;
+    }
+}
+```
+
 <!-- tabs:end -->
 
 <!-- solution:end -->
