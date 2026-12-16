@@ -135,32 +135,342 @@ difficulty: 困难
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：分类讨论
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> 棋盘固定为 $8\times 8$，兵又只能沿当前列向前走。把车、象、后放进搜索没有必要，空棋盘上它们的步数已经由行列和对角线决定。
+>
+> 不升变时，目标必须与起点同列，而且行号更大。起点在第 $2$ 行时第一步可以走 $1$ 行或 $2$ 行，其余起点每步只能走 $1$ 行。
+>
+> 升变只发生在 $(8,sc)$。走到这一格的步数只看起点行号：第 $8$ 行为 $0$，第 $2$ 行为 $5$，其余为 $8-sr$。
+>
+> 升变后车、象、后用上面的闭式，马从 $(8,sc)$ 做广度优先搜索。不升变和升变两条路取较小值。
+
+<!-- thinking:end -->
+
+起点与目标相同时答案为 $0$。
+
+不升变只在 $sc=tc$ 且 $tr>sr$ 时可行。 $sr=2$ 且目标在第 $3$ 行时走 $1$ 步，同为第 $2$ 行起点的其余目标走 $tr-3$ 步，第一步走两行。其他起点走 $tr-sr$ 步。
+
+升变时兵沿第 $sc$ 列走到第 $8$ 行。 $sr=8$ 时步数为 $0$， $sr=2$ 时为 $5$，其余为 $8-sr$。目标若就是 $(8,sc)$，升变后不再移动。否则在四种棋子里取最少步数：
+
+- 车在同行或同列时为 $1$，否则为 $2$。
+- 象只走同色格。 $8+sc$ 与 $tr+tc$ 奇偶不同时走不到；同色且在同一对角线上为 $1$，否则为 $2$。
+- 后能一步走到车或象的位置时为 $1$，否则为 $2$。
+- 马从 $(8,sc)$ 出发，按八个方向做广度优先搜索。
+
+两条路线取最小值。
+
+时间复杂度 $O(1)$，空间复杂度 $O(1)$。棋盘大小固定为 $8$。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def minMoves(self, start: list[int], target: list[int]) -> int:
+        def knight(r1: int, c1: int, r2: int, c2: int) -> int:
+            dx = (1, 1, 2, 2, -1, -1, -2, -2)
+            dy = (2, -2, 1, -1, 2, -2, 1, -1)
+            dist = [[-1] * 9 for _ in range(9)]
+            dist[r1][c1] = 0
+            q = deque([(r1, c1)])
+            while q:
+                r, c = q.popleft()
+                for k in range(8):
+                    nr, nc = r + dx[k], c + dy[k]
+                    if 1 <= nr <= 8 and 1 <= nc <= 8 and dist[nr][nc] < 0:
+                        dist[nr][nc] = dist[r][c] + 1
+                        if nr == r2 and nc == c2:
+                            return dist[nr][nc]
+                        q.append((nr, nc))
+            return inf
 
+        sr, sc = start
+        tr, tc = target
+        if sr == tr and sc == tc:
+            return 0
+        ans = inf
+        if sc == tc and tr > sr:
+            if sr == 2:
+                ans = 1 if tr == 3 else tr - 3
+            else:
+                ans = tr - sr
+        pawn = 0 if sr == 8 else (5 if sr == 2 else 8 - sr)
+        if tr == 8 and tc == sc:
+            return min(ans, pawn)
+        rook = 1 if tr == 8 or tc == sc else 2
+        if (8 + sc) % 2 != (tr + tc) % 2:
+            bishop = inf
+        else:
+            bishop = 1 if abs(8 - tr) == abs(sc - tc) else 2
+        queen = 1 if tr == 8 or tc == sc or abs(8 - tr) == abs(sc - tc) else 2
+        piece = min(rook, bishop, queen, knight(8, sc, tr, tc))
+        return min(ans, pawn + piece)
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public int minMoves(int[] start, int[] target) {
+        int sr = start[0], sc = start[1];
+        int tr = target[0], tc = target[1];
+        if (sr == tr && sc == tc) {
+            return 0;
+        }
+        int ans = Integer.MAX_VALUE;
+        if (sc == tc && tr > sr) {
+            if (sr == 2) {
+                ans = tr == 3 ? 1 : tr - 3;
+            } else {
+                ans = tr - sr;
+            }
+        }
+        int pawn = sr == 8 ? 0 : (sr == 2 ? 5 : 8 - sr);
+        if (tr == 8 && tc == sc) {
+            return Math.min(ans, pawn);
+        }
+        int rook = tr == 8 || tc == sc ? 1 : 2;
+        int bishop = Integer.MAX_VALUE;
+        if (((8 + sc) & 1) == ((tr + tc) & 1)) {
+            bishop = Math.abs(8 - tr) == Math.abs(sc - tc) ? 1 : 2;
+        }
+        int queen = tr == 8 || tc == sc || Math.abs(8 - tr) == Math.abs(sc - tc) ? 1 : 2;
+        int piece = Math.min(Math.min(rook, bishop), Math.min(queen, knight(8, sc, tr, tc)));
+        return Math.min(ans, pawn + piece);
+    }
 
+    private int knight(int r1, int c1, int r2, int c2) {
+        int[] dx = {1, 1, 2, 2, -1, -1, -2, -2};
+        int[] dy = {2, -2, 1, -1, 2, -2, 1, -1};
+        int[][] dist = new int[9][9];
+        for (int i = 1; i <= 8; ++i) {
+            for (int j = 1; j <= 8; ++j) {
+                dist[i][j] = -1;
+            }
+        }
+        dist[r1][c1] = 0;
+        Deque<int[]> q = new ArrayDeque<>();
+        q.offer(new int[] {r1, c1});
+        while (!q.isEmpty()) {
+            int[] p = q.poll();
+            int r = p[0], c = p[1];
+            for (int k = 0; k < 8; ++k) {
+                int nr = r + dx[k], nc = c + dy[k];
+                if (nr >= 1 && nr <= 8 && nc >= 1 && nc <= 8 && dist[nr][nc] < 0) {
+                    dist[nr][nc] = dist[r][c] + 1;
+                    if (nr == r2 && nc == c2) {
+                        return dist[nr][nc];
+                    }
+                    q.offer(new int[] {nr, nc});
+                }
+            }
+        }
+        return Integer.MAX_VALUE;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    int minMoves(vector<int>& start, vector<int>& target) {
+        int sr = start[0], sc = start[1];
+        int tr = target[0], tc = target[1];
+        if (sr == tr && sc == tc) return 0;
+        int ans = INT_MAX;
+        if (sc == tc && tr > sr) {
+            if (sr == 2)
+                ans = tr == 3 ? 1 : tr - 3;
+            else
+                ans = tr - sr;
+        }
+        int pawn = sr == 8 ? 0 : (sr == 2 ? 5 : 8 - sr);
+        if (tr == 8 && tc == sc) return min(ans, pawn);
+        int rook = tr == 8 || tc == sc ? 1 : 2;
+        int bishop = INT_MAX;
+        if (((8 + sc) & 1) == ((tr + tc) & 1)) bishop = abs(8 - tr) == abs(sc - tc) ? 1 : 2;
+        int queen = tr == 8 || tc == sc || abs(8 - tr) == abs(sc - tc) ? 1 : 2;
+        int piece = min(min(rook, bishop), min(queen, knight(8, sc, tr, tc)));
+        return min(ans, pawn + piece);
+    }
 
+private:
+    int knight(int r1, int c1, int r2, int c2) {
+        int dx[8] = {1, 1, 2, 2, -1, -1, -2, -2};
+        int dy[8] = {2, -2, 1, -1, 2, -2, 1, -1};
+        int dist[9][9];
+        for (int i = 1; i <= 8; ++i) {
+            for (int j = 1; j <= 8; ++j) dist[i][j] = -1;
+        }
+        dist[r1][c1] = 0;
+        queue<pair<int, int>> q;
+        q.emplace(r1, c1);
+        while (!q.empty()) {
+            auto [r, c] = q.front();
+            q.pop();
+            for (int k = 0; k < 8; ++k) {
+                int nr = r + dx[k], nc = c + dy[k];
+                if (nr >= 1 && nr <= 8 && nc >= 1 && nc <= 8 && dist[nr][nc] < 0) {
+                    dist[nr][nc] = dist[r][c] + 1;
+                    if (nr == r2 && nc == c2) return dist[nr][nc];
+                    q.emplace(nr, nc);
+                }
+            }
+        }
+        return INT_MAX;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func minMoves(start []int, target []int) int {
+	sr, sc := start[0], start[1]
+	tr, tc := target[0], target[1]
+	if sr == tr && sc == tc {
+		return 0
+	}
+	ans := int(1e9)
+	if sc == tc && tr > sr {
+		if sr == 2 {
+			if tr == 3 {
+				ans = 1
+			} else {
+				ans = tr - 3
+			}
+		} else {
+			ans = tr - sr
+		}
+	}
+	pawn := 8 - sr
+	if sr == 8 {
+		pawn = 0
+	} else if sr == 2 {
+		pawn = 5
+	}
+	if tr == 8 && tc == sc {
+		return min(ans, pawn)
+	}
+	rook := 2
+	if tr == 8 || tc == sc {
+		rook = 1
+	}
+	bishop := int(1e9)
+	if (8 + sc) % 2 == (tr + tc) % 2 {
+		if abs(8-tr) == abs(sc-tc) {
+			bishop = 1
+		} else {
+			bishop = 2
+		}
+	}
+	queen := 2
+	if tr == 8 || tc == sc || abs(8-tr) == abs(sc-tc) {
+		queen = 1
+	}
+	piece := min(min(rook, bishop), min(queen, knight(8, sc, tr, tc)))
+	return min(ans, pawn+piece)
+}
 
+func knight(r1, c1, r2, c2 int) int {
+	dx := []int{1, 1, 2, 2, -1, -1, -2, -2}
+	dy := []int{2, -2, 1, -1, 2, -2, 1, -1}
+	dist := [9][9]int{}
+	for i := 1; i <= 8; i++ {
+		for j := 1; j <= 8; j++ {
+			dist[i][j] = -1
+		}
+	}
+	dist[r1][c1] = 0
+	q := [][2]int{{r1, c1}}
+	for len(q) > 0 {
+		r, c := q[0][0], q[0][1]
+		q = q[1:]
+		for k := 0; k < 8; k++ {
+			nr, nc := r + dx[k], c + dy[k]
+			if nr >= 1 && nr <= 8 && nc >= 1 && nc <= 8 && dist[nr][nc] < 0 {
+				dist[nr][nc] = dist[r][c] + 1
+				if nr == r2 && nc == c2 {
+					return dist[nr][nc]
+				}
+				q = append(q, [2]int{nr, nc})
+			}
+		}
+	}
+	return int(1e9)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+#### TypeScript
+
+```ts
+function minMoves(start: number[], target: number[]): number {
+    const knight = (r1: number, c1: number, r2: number, c2: number): number => {
+        const dx = [1, 1, 2, 2, -1, -1, -2, -2];
+        const dy = [2, -2, 1, -1, 2, -2, 1, -1];
+        const dist: number[][] = Array.from({ length: 9 }, () => Array(9).fill(-1));
+        dist[r1][c1] = 0;
+        const q: number[][] = [[r1, c1]];
+        while (q.length) {
+            const [r, c] = q.shift()!;
+            for (let k = 0; k < 8; ++k) {
+                const nr = r + dx[k];
+                const nc = c + dy[k];
+                if (nr >= 1 && nr <= 8 && nc >= 1 && nc <= 8 && dist[nr][nc] < 0) {
+                    dist[nr][nc] = dist[r][c] + 1;
+                    if (nr === r2 && nc === c2) {
+                        return dist[nr][nc];
+                    }
+                    q.push([nr, nc]);
+                }
+            }
+        }
+        return Infinity;
+    };
+
+    const sr = start[0];
+    const sc = start[1];
+    const tr = target[0];
+    const tc = target[1];
+    if (sr === tr && sc === tc) {
+        return 0;
+    }
+    let ans = Infinity;
+    if (sc === tc && tr > sr) {
+        if (sr === 2) {
+            ans = tr === 3 ? 1 : tr - 3;
+        } else {
+            ans = tr - sr;
+        }
+    }
+    const pawn = sr === 8 ? 0 : sr === 2 ? 5 : 8 - sr;
+    if (tr === 8 && tc === sc) {
+        return Math.min(ans, pawn);
+    }
+    const rook = tr === 8 || tc === sc ? 1 : 2;
+    let bishop = Infinity;
+    if ((8 + sc) % 2 === (tr + tc) % 2) {
+        bishop = Math.abs(8 - tr) === Math.abs(sc - tc) ? 1 : 2;
+    }
+    const queen = tr === 8 || tc === sc || Math.abs(8 - tr) === Math.abs(sc - tc) ? 1 : 2;
+    const piece = Math.min(rook, bishop, queen, knight(8, sc, tr, tc));
+    return Math.min(ans, pawn + piece);
+}
 ```
 
 <!-- tabs:end -->
