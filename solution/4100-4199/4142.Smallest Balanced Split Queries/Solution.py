@@ -5,7 +5,7 @@ class Solution:
         last = [-1] * 26
 
         for i, ch in enumerate(s):
-            c = ord(ch) - 97
+            c = ord(ch) - ord('a')
             if first[c] == -1:
                 first[c] = i
             last[c] = i
@@ -14,15 +14,14 @@ class Solution:
         ans = []
 
         for q in queries:
-            c = ord(q[0]) - 97
-            d = ord(q[1]) - 97
+            c = ord(q[0]) - ord('a')
+            d = ord(q[1]) - ord('a')
             key = (c, d)
 
             if key in memo:
                 ans.append(memo[key])
                 continue
 
-            # Filter characters in [c, d] that actually appear in s
             active = [(first[x], last[x]) for x in range(c, d + 1) if first[x] != -1]
 
             if not active:
@@ -30,7 +29,6 @@ class Solution:
                 ans.append(0)
                 continue
 
-            # Check diff at i = 0
             d0 = sum((1 if f <= 0 else 0) - (1 if l > 0 else 0) for f, l in active)
             if d0 > 0:
                 memo[key] = -1
@@ -41,7 +39,6 @@ class Solution:
                 ans.append(0)
                 continue
 
-            # Check diff at i = n - 2
             end = n - 2
             d_end = sum(
                 (1 if f <= end else 0) - (1 if l > end else 0) for f, l in active
@@ -51,7 +48,6 @@ class Solution:
                 ans.append(-1)
                 continue
 
-            # Binary search for smallest split index i where diff(i) >= 0
             lo, hi = 1, end
             while lo < hi:
                 mid = (lo + hi) >> 1

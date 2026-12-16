@@ -267,7 +267,31 @@ difficulty: Hard
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Binary Search
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> Both $n$ and the number of queries reach $10^5$. Enumerating every split and recounting distinct letters on both sides is too slow.
+>
+> A query only cares about one interval of the alphabet. A letter occurs in $s[0..i]$ exactly when its first index is at most $i$, and it occurs in $s[i+1..n-1]$ exactly when its last index is greater than $i$.
+>
+> Let $\textit{diff}(i)$ be the left count minus the right count. As $i$ grows, the left side only gains letters and the right side only loses them, so $\textit{diff}$ never decreases. The smallest balanced split is the smallest index with $\textit{diff}(i)=0$.
+>
+> One scan records the first and last index of every letter. Each query keeps the letters that actually appear in its range, then binary-searches the first position with $\textit{diff}(i)\ge 0$. That position is the answer when the difference is exactly $0$. If it jumps over $0$, the answer is $-1$. There are at most $26^2$ distinct queries, so the results are cached.
+
+<!-- thinking:end -->
+
+Scan $s$ from left to right and record the first and last index of every letter. A letter that never appears stays $-1$.
+
+For a query $[c,d]$, keep only the letters in that range that occur in $s$. At index $i$, $\textit{diff}(i)$ is the number of those letters on the left minus the number on the right. It never decreases. If $\textit{diff}(0)>0$, later indices stay positive, so return $-1$. If $\textit{diff}(0)=0$, the smallest split is $0$. If $\textit{diff}(n-2)<0$, return $-1$.
+
+Otherwise binary-search $[1,n-2]$ for the smallest $i$ with $\textit{diff}(i)\ge 0$. If that value is exactly $0$, it is the answer. If it is greater than $0$, the difference jumped from negative to positive, so return $-1$.
+
+Each pair $(c,d)$ is computed once.
+
+The time complexity is $O(n+C^{2}\log n+q)$, and the space complexity is $O(C^{2})$, where $n$ is the length of $s$, $q$ is the number of queries, and $C=26$.
 
 <!-- tabs:start -->
 
@@ -281,7 +305,7 @@ class Solution:
         last = [-1] * 26
 
         for i, ch in enumerate(s):
-            c = ord(ch) - 97
+            c = ord(ch) - ord('a')
             if first[c] == -1:
                 first[c] = i
             last[c] = i
@@ -290,15 +314,14 @@ class Solution:
         ans = []
 
         for q in queries:
-            c = ord(q[0]) - 97
-            d = ord(q[1]) - 97
+            c = ord(q[0]) - ord('a')
+            d = ord(q[1]) - ord('a')
             key = (c, d)
 
             if key in memo:
                 ans.append(memo[key])
                 continue
 
-            # Filter characters in [c, d] that actually appear in s
             active = [(first[x], last[x]) for x in range(c, d + 1) if first[x] != -1]
 
             if not active:
@@ -306,7 +329,6 @@ class Solution:
                 ans.append(0)
                 continue
 
-            # Check diff at i = 0
             d0 = sum((1 if f <= 0 else 0) - (1 if l > 0 else 0) for f, l in active)
             if d0 > 0:
                 memo[key] = -1
@@ -317,31 +339,34 @@ class Solution:
                 ans.append(0)
                 continue
 
-            # Check diff at i = n - 2
             end = n - 2
-            d_end = sum((1 if f <= end else 0) - (1 if l > end else 0) for f, l in active)
+            d_end = sum(
+                (1 if f <= end else 0) - (1 if l > end else 0) for f, l in active
+            )
             if d_end < 0:
                 memo[key] = -1
                 ans.append(-1)
                 continue
 
-            # Binary search for smallest split index i where diff(i) >= 0
             lo, hi = 1, end
             while lo < hi:
                 mid = (lo + hi) >> 1
-                diff = sum((1 if f <= mid else 0) - (1 if l > mid else 0) for f, l in active)
+                diff = sum(
+                    (1 if f <= mid else 0) - (1 if l > mid else 0) for f, l in active
+                )
                 if diff >= 0:
                     hi = mid
                 else:
                     lo = mid + 1
 
-            final_diff = sum((1 if f <= lo else 0) - (1 if l > lo else 0) for f, l in active)
+            final_diff = sum(
+                (1 if f <= lo else 0) - (1 if l > lo else 0) for f, l in active
+            )
             res = lo if final_diff == 0 else -1
             memo[key] = res
             ans.append(res)
 
         return ans
-
 ```
 
 #### Java
@@ -688,7 +713,7 @@ function balancedSplits(s: string, queries: string[]): number[] {
     const last = new Int32Array(26).fill(-1);
 
     for (let i = 0; i < n; ++i) {
-        const c = s.charCodeAt(i) - 97;
+        const c = s.charCodeAt(i) - 'a'.charCodeAt(0);
         if (first[c] === -1) first[c] = i;
         last[c] = i;
     }
@@ -701,8 +726,8 @@ function balancedSplits(s: string, queries: string[]): number[] {
     const ans: number[] = new Array(qLen);
 
     for (let k = 0; k < qLen; ++k) {
-        const c = queries[k].charCodeAt(0) - 97;
-        const d = queries[k].charCodeAt(1) - 97;
+        const c = queries[k].charCodeAt(0) - 'a'.charCodeAt(0);
+        const d = queries[k].charCodeAt(1) - 'a'.charCodeAt(0);
         const key = c * 26 + d;
 
         if (memo[key] !== -2) {
@@ -796,7 +821,7 @@ var balancedSplits = function (s, queries) {
     const last = new Int32Array(26).fill(-1);
 
     for (let i = 0; i < n; ++i) {
-        const c = s.charCodeAt(i) - 97;
+        const c = s.charCodeAt(i) - 'a'.charCodeAt(0);
         if (first[c] === -1) first[c] = i;
         last[c] = i;
     }
@@ -809,8 +834,8 @@ var balancedSplits = function (s, queries) {
     const ans = new Array(qLen);
 
     for (let k = 0; k < qLen; ++k) {
-        const c = queries[k].charCodeAt(0) - 97;
-        const d = queries[k].charCodeAt(1) - 97;
+        const c = queries[k].charCodeAt(0) - 'a'.charCodeAt(0);
+        const d = queries[k].charCodeAt(1) - 'a'.charCodeAt(0);
         const key = c * 26 + d;
 
         if (memo[key] !== -2) {

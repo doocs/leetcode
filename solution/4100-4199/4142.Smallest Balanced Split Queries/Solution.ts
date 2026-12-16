@@ -4,7 +4,7 @@ function balancedSplits(s: string, queries: string[]): number[] {
     const last = new Int32Array(26).fill(-1);
 
     for (let i = 0; i < n; ++i) {
-        const c = s.charCodeAt(i) - 97;
+        const c = s.charCodeAt(i) - 'a'.charCodeAt(0);
         if (first[c] === -1) first[c] = i;
         last[c] = i;
     }
@@ -17,8 +17,8 @@ function balancedSplits(s: string, queries: string[]): number[] {
     const ans: number[] = new Array(qLen);
 
     for (let k = 0; k < qLen; ++k) {
-        const c = queries[k].charCodeAt(0) - 97;
-        const d = queries[k].charCodeAt(1) - 97;
+        const c = queries[k].charCodeAt(0) - 'a'.charCodeAt(0);
+        const d = queries[k].charCodeAt(1) - 'a'.charCodeAt(0);
         const key = c * 26 + d;
 
         if (memo[key] !== -2) {
