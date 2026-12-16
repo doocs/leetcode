@@ -10,7 +10,9 @@ var balancedSplits = function (s, queries) {
 
     for (let i = 0; i < n; ++i) {
         const c = s.charCodeAt(i) - 'a'.charCodeAt(0);
-        if (first[c] === -1) first[c] = i;
+        if (first[c] === -1) {
+            first[c] = i;
+        }
         last[c] = i;
     }
 
@@ -36,7 +38,7 @@ var balancedSplits = function (s, queries) {
             if (first[x] !== -1) {
                 curFirst[m] = first[x];
                 curLast[m] = last[x];
-                m++;
+                ++m;
             }
         }
 
@@ -48,8 +50,12 @@ var balancedSplits = function (s, queries) {
 
         let d0 = 0;
         for (let j = 0; j < m; ++j) {
-            if (curFirst[j] <= 0) d0++;
-            if (curLast[j] > 0) d0--;
+            if (curFirst[j] <= 0) {
+                ++d0;
+            }
+            if (curLast[j] > 0) {
+                --d0;
+            }
         }
 
         if (d0 > 0) {
@@ -66,8 +72,12 @@ var balancedSplits = function (s, queries) {
         let dEnd = 0;
         const end = n - 2;
         for (let j = 0; j < m; ++j) {
-            if (curFirst[j] <= end) dEnd++;
-            if (curLast[j] > end) dEnd--;
+            if (curFirst[j] <= end) {
+                ++dEnd;
+            }
+            if (curLast[j] > end) {
+                --dEnd;
+            }
         }
 
         if (dEnd < 0) {
@@ -76,23 +86,34 @@ var balancedSplits = function (s, queries) {
             continue;
         }
 
-        let lo = 1,
-            hi = end;
+        let lo = 1;
+        let hi = end;
         while (lo < hi) {
             const mid = (lo + hi) >> 1;
             let diff = 0;
             for (let j = 0; j < m; ++j) {
-                if (curFirst[j] <= mid) diff++;
-                if (curLast[j] > mid) diff--;
+                if (curFirst[j] <= mid) {
+                    ++diff;
+                }
+                if (curLast[j] > mid) {
+                    --diff;
+                }
             }
-            if (diff >= 0) hi = mid;
-            else lo = mid + 1;
+            if (diff >= 0) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
         }
 
         let finalDiff = 0;
         for (let j = 0; j < m; ++j) {
-            if (curFirst[j] <= lo) finalDiff++;
-            if (curLast[j] > lo) finalDiff--;
+            if (curFirst[j] <= lo) {
+                ++finalDiff;
+            }
+            if (curLast[j] > lo) {
+                --finalDiff;
+            }
         }
 
         memo[key] = finalDiff === 0 ? lo : -1;

@@ -8,7 +8,9 @@ class Solution {
 
         for (int i = 0; i < n; ++i) {
             int c = s.charAt(i) - 'a';
-            if (first[c] == -1) first[c] = i;
+            if (first[c] == -1) {
+                first[c] = i;
+            }
             last[c] = i;
         }
 
@@ -36,7 +38,7 @@ class Solution {
                 if (first[x] != -1) {
                     curFirst[m] = first[x];
                     curLast[m] = last[x];
-                    m++;
+                    ++m;
                 }
             }
 
@@ -48,8 +50,12 @@ class Solution {
 
             int d0 = 0;
             for (int j = 0; j < m; ++j) {
-                if (curFirst[j] <= 0) d0++;
-                if (curLast[j] > 0) d0--;
+                if (curFirst[j] <= 0) {
+                    ++d0;
+                }
+                if (curLast[j] > 0) {
+                    --d0;
+                }
             }
 
             if (d0 > 0) {
@@ -66,8 +72,12 @@ class Solution {
             int dEnd = 0;
             int end = n - 2;
             for (int j = 0; j < m; ++j) {
-                if (curFirst[j] <= end) dEnd++;
-                if (curLast[j] > end) dEnd--;
+                if (curFirst[j] <= end) {
+                    ++dEnd;
+                }
+                if (curLast[j] > end) {
+                    --dEnd;
+                }
             }
 
             if (dEnd < 0) {
@@ -81,22 +91,31 @@ class Solution {
                 int mid = (lo + hi) >>> 1;
                 int diff = 0;
                 for (int j = 0; j < m; ++j) {
-                    if (curFirst[j] <= mid) diff++;
-                    if (curLast[j] > mid) diff--;
+                    if (curFirst[j] <= mid) {
+                        ++diff;
+                    }
+                    if (curLast[j] > mid) {
+                        --diff;
+                    }
                 }
-                if (diff >= 0)
+                if (diff >= 0) {
                     hi = mid;
-                else
+                } else {
                     lo = mid + 1;
+                }
             }
 
             int finalDiff = 0;
             for (int j = 0; j < m; ++j) {
-                if (curFirst[j] <= lo) finalDiff++;
-                if (curLast[j] > lo) finalDiff--;
+                if (curFirst[j] <= lo) {
+                    ++finalDiff;
+                }
+                if (curLast[j] > lo) {
+                    --finalDiff;
+                }
             }
 
-            memo[c][d] = (finalDiff == 0) ? lo : -1;
+            memo[c][d] = finalDiff == 0 ? lo : -1;
             ans[k] = memo[c][d];
         }
 
