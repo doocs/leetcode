@@ -158,6 +158,25 @@ public:
 };
 ```
 
+#### C#
+
+```cs
+public class Solution {
+    public int MinSwaps(string s) {
+        int unmatched = 0;
+        var span = s.AsSpan();
+        for (int i = 0, n = span.Length; i < n; ++i) {
+            if (span[i] == '[') {
+                ++unmatched;
+            } else if (unmatched > 0) {
+                --unmatched;
+            }
+        }
+        return (unmatched + 1) >> 1;
+    }
+}
+```
+
 #### Go
 
 ```go
@@ -172,6 +191,27 @@ func minSwaps(s string) int {
 	}
 	return (x + 1) / 2
 }
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {string} s
+ * @return {number}
+ */
+var minSwaps = function (s) {
+    let unmatched = 0;
+    for (let i = 0, n = s.length; i < n; ++i) {
+        // '[' = 91
+        if (s.charCodeAt(i) === 91) {
+            ++unmatched;
+        } else if (unmatched > 0) {
+            --unmatched;
+        }
+    }
+    return (unmatched + 1) >> 1;
+};
 ```
 
 #### TypeScript
