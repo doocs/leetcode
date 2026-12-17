@@ -109,25 +109,148 @@ tags:
 #### Python3
 
 ```python
+class Solution:
+    def countValidSubstrings(self, s: str) -> int:
+        count = 0
+        last_invalid = -1
 
+        for j, ch in enumerate(s):
+            if ch == 'c' and j >= 2 and s[j - 1] == 'b' and s[j - 2] == 'a':
+                last_invalid = j - 2
+            count += j - last_invalid
+
+        return count
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public long countValidSubstrings(String s) {
+        long count = 0;
+        int lastInvalid = -1;
+        int n = s.length();
 
+        for (int j = 0; j < n; j++) {
+            if (s.charAt(j) == 'c' && j >= 2 && s.charAt(j - 1) == 'b' && s.charAt(j - 2) == 'a') {
+                lastInvalid = j - 2;
+            }
+            count += (j - lastInvalid);
+        }
+
+        return count;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+static const auto fast_io = []() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    return 0;
+}();
 
+class Solution {
+public:
+    long long countValidSubstrings(const string& s) {
+        long long count = 0;
+        int last_invalid = -1;
+        int n = s.size();
+
+        for (int j = 0; j < n; ++j) {
+            if (s[j] == 'c' && j >= 2 && s[j - 1] == 'b' && s[j - 2] == 'a') {
+                last_invalid = j - 2;
+            }
+            count += (j - last_invalid);
+        }
+
+        return count;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func countValidSubstrings(s string) int64 {
+    var count int64 = 0
+    lastInvalid := -1
+    n := len(s)
 
+    for j := 0; j < n; j++ {
+        if s[j] == 'c' && j >= 2 && s[j-1] == 'b' && s[j-2] == 'a' {
+            lastInvalid = j - 2
+        }
+        count += int64(j - lastInvalid)
+    }
+
+    return count
+}
+```
+
+#### TypeScript
+
+```ts
+function countValidSubstrings(s: string): number {
+    let count = 0;
+    let lastInvalid = -1;
+    const n = s.length;
+
+    for (let j = 0; j < n; j++) {
+        if (s[j] === 'c' && j >= 2 && s[j - 1] === 'b' && s[j - 2] === 'a') {
+            lastInvalid = j - 2;
+        }
+        count += j - lastInvalid;
+    }
+
+    return count;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {string} s
+ * @return {number}
+ */
+var countValidSubstrings = function (s) {
+    let count = 0;
+    let lastInvalid = -1;
+    const n = s.length;
+
+    for (let j = 0; j < n; j++) {
+        if (s[j] === 'c' && j >= 2 && s[j - 1] === 'b' && s[j - 2] === 'a') {
+            lastInvalid = j - 2;
+        }
+        count += j - lastInvalid;
+    }
+
+    return count;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public long CountValidSubstrings(string s) {
+        long count = 0;
+        int lastInvalid = -1;
+        int n = s.Length;
+
+        for (int j = 0; j < n; j++) {
+            if (s[j] == 'c' && j >= 2 && s[j - 1] == 'b' && s[j - 2] == 'a') {
+                lastInvalid = j - 2;
+            }
+            count += (j - lastInvalid);
+        }
+
+        return count;
+    }
+}
 ```
 
 <!-- tabs:end -->
