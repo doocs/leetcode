@@ -1,9 +1,3 @@
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     int minActivationCost(vector<vector<int>>& edges, vector<int>& values) {
@@ -39,9 +33,5 @@ public:
         }
 
         return (ans == INF) ? -1 : ans;
-    }
-
-    int minCost(vector<vector<int>>& edges, vector<int>& values) {
-        return minActivationCost(edges, values);
     }
 };

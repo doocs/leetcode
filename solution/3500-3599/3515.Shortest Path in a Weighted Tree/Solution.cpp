@@ -1,9 +1,3 @@
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     vector<int> treeQueries(int n, vector<vector<int>>& edges, vector<vector<int>>& queries) {

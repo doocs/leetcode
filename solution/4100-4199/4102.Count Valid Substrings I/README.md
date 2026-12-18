@@ -102,7 +102,23 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：一次扫描
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> 子串非法，当且仅当它盖住了某个 `abc`。枚举两端是 $O(n^2)$，而 $n \le 10^5$。
+>
+> 一旦 `abc` 在下标 $j$ 结束，起点不超过它首字符的子串都非法。后面的字符只会把这道界限往右推。
+>
+> 令 $\textit{last}$ 为结束位置不超过 $j$ 的最右一个 `abc` 的起点，没有则为 $-1$。以 $j$ 结尾的合法子串，就是起点落在 $(\textit{last},j]$ 里的那些，一共 $j-\textit{last}$ 个。
+
+<!-- thinking:end -->
+
+从左到右扫描 $s$。若 $s[j-2..j]$ 是 `abc`，把 $\textit{lastInvalid}$ 更新为 $j-2$。答案加上 $j-\textit{lastInvalid}$。初值 $-1$ 表示还没有出现过 `abc`，在此之前每个子串都合法。
+
+时间复杂度 $O(n)$，空间复杂度 $O(1)$。其中 $n$ 是字符串长度。
 
 <!-- tabs:start -->
 
@@ -146,12 +162,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     long long countValidSubstrings(const string& s) {
@@ -175,18 +185,18 @@ public:
 
 ```go
 func countValidSubstrings(s string) int64 {
-    var count int64 = 0
-    lastInvalid := -1
-    n := len(s)
+	var count int64 = 0
+	lastInvalid := -1
+	n := len(s)
 
-    for j := 0; j < n; j++ {
-        if s[j] == 'c' && j >= 2 && s[j-1] == 'b' && s[j-2] == 'a' {
-            lastInvalid = j - 2
-        }
-        count += int64(j - lastInvalid)
-    }
+	for j := 0; j < n; j++ {
+		if s[j] == 'c' && j >= 2 && s[j-1] == 'b' && s[j-2] == 'a' {
+			lastInvalid = j - 2
+		}
+		count += int64(j - lastInvalid)
+	}
 
-    return count
+	return count
 }
 ```
 

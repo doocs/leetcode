@@ -94,7 +94,7 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：动态规划
 
 <!-- thinking:start -->
 
@@ -109,6 +109,13 @@ tags:
 > 模 $10^9+7$。值上界 $5000$，需控制状态，按候选排序后前缀和加速转移。
 
 <!-- thinking:end -->
+
+若某个数位和大于 $31$，答案是 $0$。把 $[0,5000]$ 里的整数按数位和分组，同一组内数值递增。
+
+$dp$ 记录当前前缀、且结尾落在上一组某个数上的方案数。第一组的每个数都有 $1$ 种方案。转移到下一组时，两组都已排序，用一个指针把所有不大于当前候选的前驱方案加进前缀和，并对 $10^9+7$ 取模。最后一组的方案数之和就是答案。
+
+时间复杂度 $O(n \times M+U)$，空间复杂度 $O(U)$。其中 $n$ 是 $\textit{digitSum}$ 的长度， $M$ 是同一数位和对应的整数个数， $U=5001$。
+
 <!-- tabs:start -->
 
 #### Python3
@@ -244,12 +251,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     int countArrays(vector<int>& digitSum) {
@@ -312,72 +313,72 @@ public:
 
 ```go
 func countArrays(digitSum []int) int {
-    const MOD = 1_000_000_007
+	const MOD = 1_000_000_007
 
-    for _, d := range digitSum {
-        if d > 31 {
-            return 0
-        }
-    }
+	for _, d := range digitSum {
+		if d > 31 {
+			return 0
+		}
+	}
 
-    numsWithSum := make([][]int, 32)
-    for i := 0; i <= 5000; i++ {
-        s, temp := 0, i
-        for temp > 0 {
-            s += temp % 10
-            temp /= 10
-        }
-        numsWithSum[s] = append(numsWithSum[s], i)
-    }
+	numsWithSum := make([][]int, 32)
+	for i := 0; i <= 5000; i++ {
+		s, temp := 0, i
+		for temp > 0 {
+			s += temp % 10
+			temp /= 10
+		}
+		numsWithSum[s] = append(numsWithSum[s], i)
+	}
 
-    first := numsWithSum[digitSum[0]]
-    if len(first) == 0 {
-        return 0
-    }
+	first := numsWithSum[digitSum[0]]
+	if len(first) == 0 {
+		return 0
+	}
 
-    dp := make([]int, len(first))
-    for i := range dp {
-        dp[i] = 1
-    }
+	dp := make([]int, len(first))
+	for i := range dp {
+		dp[i] = 1
+	}
 
-    for i := 1; i < len(digitSum); i++ {
-        prevNums := numsWithSum[digitSum[i-1]]
-        currNums := numsWithSum[digitSum[i]]
+	for i := 1; i < len(digitSum); i++ {
+		prevNums := numsWithSum[digitSum[i-1]]
+		currNums := numsWithSum[digitSum[i]]
 
-        if len(currNums) == 0 {
-            return 0
-        }
+		if len(currNums) == 0 {
+			return 0
+		}
 
-        nextDp := make([]int, len(currNums))
-        runningSum := 0
-        j := 0
+		nextDp := make([]int, len(currNums))
+		runningSum := 0
+		j := 0
 
-        for k := 0; k < len(currNums); k++ {
-            for j < len(prevNums) && prevNums[j] <= currNums[k] {
-                runningSum += dp[j]
-                if runningSum >= MOD {
-                    runningSum -= MOD
-                }
-                j++
-            }
-            nextDp[k] = runningSum
-        }
+		for k := 0; k < len(currNums); k++ {
+			for j < len(prevNums) && prevNums[j] <= currNums[k] {
+				runningSum += dp[j]
+				if runningSum >= MOD {
+					runningSum -= MOD
+				}
+				j++
+			}
+			nextDp[k] = runningSum
+		}
 
-        if j == 0 {
-            return 0
-        }
-        dp = nextDp
-    }
+		if j == 0 {
+			return 0
+		}
+		dp = nextDp
+	}
 
-    total := 0
-    for _, val := range dp {
-        total += val
-        if total >= MOD {
-            total -= MOD
-        }
-    }
+	total := 0
+	for _, val := range dp {
+		total += val
+		if total >= MOD {
+			total -= MOD
+		}
+	}
 
-    return total
+	return total
 }
 ```
 

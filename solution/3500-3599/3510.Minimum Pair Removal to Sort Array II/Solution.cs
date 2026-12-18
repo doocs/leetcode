@@ -50,7 +50,7 @@ public class Solution
         for (int Index = 1; Index < InputNumbers.Length; Index++)
         {
             NodeList.Add(new Node(InputNumbers[Index], Index));
-            
+
             NodeList[Index - 1].Next = NodeList[Index];
             NodeList[Index].Previous = NodeList[Index - 1];
 

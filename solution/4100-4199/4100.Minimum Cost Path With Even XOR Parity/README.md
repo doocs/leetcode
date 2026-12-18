@@ -6,9 +6,8 @@ source: 第 526 场周赛 Q4
 tags:
     - 位运算
     - 树
-    - 深度优先搜索
     - 数组
-    - 动态规划
+    - 贪心
 ---
 
 <!-- problem:start -->
@@ -161,7 +160,25 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：贪心
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> 枚举路径是指数级的。边权至少为 $1$，一条平衡路径如果还含有更短的平衡子路径，就不可能是最优。
+>
+> 一条路径上各点异或以后， $1$ 的个数的奇偶等于这些点各自 $1$ 的个数的奇偶再异或。路径平衡，就是奇数点的个数为偶数。
+>
+> 因此最短的平衡路径只有两种：两端奇偶相同的一条边，或者在一个偶点会合、两端都是奇点的两条边。一遍扫描记下每个偶点上最便宜的边，再和后到的边配对。
+
+<!-- thinking:end -->
+
+$\textit{values}[u]$ 的奇偶取它的二进制中 $1$ 的个数的最低位。两端奇偶相同的边本身就是平衡路径，用它的代价更新答案。
+
+两端奇偶不同时，把边记在偶点上。这个偶点若已经有一条边，两条边的代价之和就是一条长度为 $2$ 的平衡路径。每个偶点只保留更便宜的那条，供以后配对。已经不可能改进答案的边直接跳过。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 是点数。
 
 <!-- tabs:start -->
 
@@ -196,8 +213,6 @@ class Solution:
                     best[center] = cost
 
         return -1 if ans == INF else ans
-
-    minCost = minActivationCost
 ```
 
 #### Java
@@ -239,22 +254,12 @@ class Solution {
 
         return (ans == INF) ? -1 : ans;
     }
-
-    public int minCost(int[][] edges, int[] values) {
-        return minActivationCost(edges, values);
-    }
 }
 ```
 
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     int minActivationCost(vector<vector<int>>& edges, vector<int>& values) {
@@ -291,10 +296,6 @@ public:
 
         return (ans == INF) ? -1 : ans;
     }
-
-    int minCost(vector<vector<int>>& edges, vector<int>& values) {
-        return minActivationCost(edges, values);
-    }
 };
 ```
 
@@ -302,56 +303,52 @@ public:
 
 ```go
 func minActivationCost(edges [][]int, values []int) int {
-    n := len(values)
-    parity := make([]byte, n)
-    for i, v := range values {
-        parity[i] = byte(bits.OnesCount(uint(v)) & 1)
-    }
+	n := len(values)
+	parity := make([]byte, n)
+	for i, v := range values {
+		parity[i] = byte(bits.OnesCount(uint(v)) & 1)
+	}
 
-    const INF = 2000000001
-    best := make([]int, n)
-    for i := range best {
-        best[i] = INF
-    }
+	const INF = 2000000001
+	best := make([]int, n)
+	for i := range best {
+		best[i] = INF
+	}
 
-    ans := INF
+	ans := INF
 
-    for _, e := range edges {
-        u, v, cost := e[0], e[1], e[2]
-        if cost >= ans {
-            continue
-        }
+	for _, e := range edges {
+		u, v, cost := e[0], e[1], e[2]
+		if cost >= ans {
+			continue
+		}
 
-        pu := parity[u]
-        pv := parity[v]
+		pu := parity[u]
+		pv := parity[v]
 
-        if pu == pv {
-            ans = cost
-        } else {
-            center := u
-            if pu != 0 {
-                center = v
-            }
-            b := best[center]
-            if b != INF {
-                if b+cost < ans {
-                    ans = b + cost
-                }
-            }
-            if cost < b {
-                best[center] = cost
-            }
-        }
-    }
+		if pu == pv {
+			ans = cost
+		} else {
+			center := u
+			if pu != 0 {
+				center = v
+			}
+			b := best[center]
+			if b != INF {
+				if b+cost < ans {
+					ans = b + cost
+				}
+			}
+			if cost < b {
+				best[center] = cost
+			}
+		}
+	}
 
-    if ans == INF {
-        return -1
-    }
-    return ans
-}
-
-func minCost(edges [][]int, values []int) int {
-    return minActivationCost(edges, values)
+	if ans == INF {
+		return -1
+	}
+	return ans
 }
 ```
 
@@ -406,8 +403,6 @@ function minActivationCost(edges: number[][], values: number[]): number {
 
     return ans === INF ? -1 : ans;
 }
-
-const minCost = minActivationCost;
 ```
 
 #### JavaScript
@@ -467,8 +462,6 @@ var minActivationCost = function (edges, values) {
 
     return ans === INF ? -1 : ans;
 };
-
-var minCost = minActivationCost;
 ```
 
 #### C#
@@ -512,10 +505,6 @@ public class Solution {
         }
 
         return ans == INF ? -1 : ans;
-    }
-
-    public int MinCost(int[][] edges, int[] values) {
-        return MinActivationCost(edges, values);
     }
 }
 ```

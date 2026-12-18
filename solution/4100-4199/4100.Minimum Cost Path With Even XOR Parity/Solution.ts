@@ -46,5 +46,3 @@ function minActivationCost(edges: number[][], values: number[]): number {
 
     return ans === INF ? -1 : ans;
 }
-
-const minCost = minActivationCost;

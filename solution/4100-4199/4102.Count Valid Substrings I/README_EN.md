@@ -100,7 +100,23 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: One Pass
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> A substring is invalid exactly when it covers an `abc`. Checking every pair of endpoints is $O(n^2)$, and $n \le 10^5$.
+>
+> Once an `abc` ends at index $j$, every substring that starts at or before its first character is invalid. Later characters only push that barrier to the right.
+>
+> Let $\textit{last}$ be the start of the rightmost `abc` that ends at or before $j$, or $-1$ when none exists. The valid substrings ending at $j$ are those whose start lies in $(\textit{last},j]$, so there are $j-\textit{last}$ of them.
+
+<!-- thinking:end -->
+
+Scan $s$ from left to right. When $s[j-2..j]$ is `abc`, set $\textit{lastInvalid}=j-2$. Add $j-\textit{lastInvalid}$ to the answer. The initial value $-1$ means no `abc` has appeared yet, so every substring so far is valid.
+
+The time complexity is $O(n)$, and the space complexity is $O(1)$, where $n$ is the length of $s$.
 
 <!-- tabs:start -->
 
@@ -144,12 +160,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     long long countValidSubstrings(const string& s) {
@@ -173,18 +183,18 @@ public:
 
 ```go
 func countValidSubstrings(s string) int64 {
-    var count int64 = 0
-    lastInvalid := -1
-    n := len(s)
+	var count int64 = 0
+	lastInvalid := -1
+	n := len(s)
 
-    for j := 0; j < n; j++ {
-        if s[j] == 'c' && j >= 2 && s[j-1] == 'b' && s[j-2] == 'a' {
-            lastInvalid = j - 2
-        }
-        count += int64(j - lastInvalid)
-    }
+	for j := 0; j < n; j++ {
+		if s[j] == 'c' && j >= 2 && s[j-1] == 'b' && s[j-2] == 'a' {
+			lastInvalid = j - 2
+		}
+		count += int64(j - lastInvalid)
+	}
 
-    return count
+	return count
 }
 ```
 

@@ -7,7 +7,6 @@ tags:
     - Tree
     - Depth-First Search
     - Binary Indexed Tree
-    - Segment Tree
     - Array
 ---
 
@@ -119,7 +118,7 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Binary Indexed Tree
 
 <!-- thinking:start -->
 
@@ -127,9 +126,15 @@ tags:
 >
 > Root-to-node distances change with edge updates, and $n,q \le 10^5$ forbid recomputing from the root. The path is unique, so $\textit{dist}(x)$ is the sum of edge weights on the root-to-$x$ path.
 >
-> On the Euler tour, updating an edge adds a value to a contiguous range; a query is a point read. A Fenwick tree or segment tree maintains it.
+> In entry-time order, updating an edge adds a value on the child's subtree, and a query is a point read. A Fenwick tree maintains the difference.
 
 <!-- thinking:end -->
+
+Root the tree at $1$ and walk it with an explicit stack. Record the entry time $\textit{tin}[u]$, the last entry time $\textit{tout}[u]$ inside the subtree, the parent, and the initial distance from the root.
+
+A type-$1$ query rewrites the weight of the edge between $u$ and $v$. The child $c$ is the deeper endpoint, and the difference $\Delta$ is added to the whole subtree of $c$. In entry-time order that subtree is the interval $[\textit{tin}[c],\textit{tout}[c]]$. A Fenwick tree stores the difference: add $\Delta$ at $\textit{tin}[c]$ and $-\Delta$ at $\textit{tout}[c]+1$. A type-$2$ query returns the initial distance plus the prefix sum at $\textit{tin}[x]$.
+
+The time complexity is $O(n+q\log n)$, and the space complexity is $O(n)$, where $n$ is the number of nodes and $q$ is the number of queries.
 
 <!-- tabs:start -->
 
@@ -137,7 +142,9 @@ tags:
 
 ```python
 class Solution:
-    def treeQueries(self, n: int, edges: list[list[int]], queries: list[list[int]]) -> list[int]:
+    def treeQueries(
+        self, n: int, edges: list[list[int]], queries: list[list[int]]
+    ) -> list[int]:
         head = [-1] * (n + 1)
         to = [0] * (2 * n)
         weight = [0] * (2 * n)
@@ -313,12 +320,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     vector<int> treeQueries(int n, vector<vector<int>>& edges, vector<vector<int>>& queries) {
@@ -412,167 +413,117 @@ public:
 #### C
 
 ```c
-typedef struct {
-    int u, v, w, index;
-} Edge;
+#include <stdlib.h>
+#include <string.h>
 
-typedef struct {
-    int to, weight, edge_idx;
-} Neighbor;
-
-typedef struct {
-    Neighbor *neighbors;
-    int size, capacity;
-} AdjList;
-
-typedef struct {
-    int l, r, edge_idx;
-} Interval;
-
-typedef struct {
-    int *tree;
-    int *lazy;
-    int n;
-} LazySegTree;
-
-static void init_seg_tree(LazySegTree *st, int n) {
-    st->n = n;
-    st->tree = (int*)calloc(4 * n + 1, sizeof(int));
-    st->lazy = (int*)calloc(4 * n + 1, sizeof(int));
-}
-
-static void push(LazySegTree *st, int node) {
-    if (st->lazy[node] != 0) {
-        int left = 2 * node, right = 2 * node + 1;
-        st->tree[left] += st->lazy[node];
-        st->lazy[left] += st->lazy[node];
-        st->tree[right] += st->lazy[node];
-        st->lazy[right] += st->lazy[node];
-        st->lazy[node] = 0;
+static void bit_add(int* bit, int n, int idx, int val) {
+    while (idx <= n) {
+        bit[idx] += val;
+        idx += idx & -idx;
     }
 }
 
-static void update_range(LazySegTree *st, int node, int l, int r, int ql, int qr, int val) {
-    if (ql > r || qr < l) return;
-    if (ql <= l && r <= qr) {
-        st->tree[node] += val;
-        st->lazy[node] += val;
-        return;
+static int bit_query(const int* bit, int idx) {
+    int s = 0;
+    while (idx > 0) {
+        s += bit[idx];
+        idx -= idx & -idx;
     }
-    push(st, node);
-    int mid = l + (r - l) / 2;
-    update_range(st, 2 * node, l, mid, ql, qr, val);
-    update_range(st, 2 * node + 1, mid + 1, r, ql, qr, val);
-    st->tree[node] = st->tree[2 * node] < st->tree[2 * node + 1] ? st->tree[2 * node] : st->tree[2 * node + 1];
+    return s;
 }
 
-static int query_point(LazySegTree *st, int node, int l, int r, int idx) {
-    if (l == r) return st->tree[node];
-    push(st, node);
-    int mid = l + (r - l) / 2;
-    if (idx <= mid) return query_point(st, 2 * node, l, mid, idx);
-    return query_point(st, 2 * node + 1, mid + 1, r, idx);
-}
-
-static void dfs(int u, int p, int edge_idx, int w, AdjList *adj, Interval *intervals, int *timer, int *parent_edge, int *depth, int *parent_node) {
-    int entry = ++(*timer);
-    intervals[edge_idx].l = entry;
-    for (int i = 0; i < adj[u].size; i++) {
-        Neighbor nb = adj[u].neighbors[i];
-        if (nb.to != p) {
-            parent_edge[nb.to] = nb.edge_idx;
-            depth[nb.to] = depth[u] + 1;
-            parent_node[nb.to] = u;
-            dfs(nb.to, u, nb.edge_idx, nb.weight, adj, intervals, timer, parent_edge, depth, parent_node);
-        }
-    }
-    intervals[edge_idx].r = *timer;
-}
-
-int* treeQueries(int n, int** edges, int edgesSize, int* edgesColSize, int** queries, int queriesSize, int* queriesColSize, int* returnSize) {
-    AdjList *adj = (AdjList*)malloc((n + 1) * sizeof(AdjList));
-    for (int i = 1; i <= n; i++) {
-        adj[i].size = 0;
-        adj[i].capacity = 2;
-        adj[i].neighbors = (Neighbor*)malloc(2 * sizeof(Neighbor));
+int* treeQueries(int n, int** edges, int edgesSize, int* edgesColSize, int** queries, int queriesSize,
+    int* queriesColSize, int* returnSize) {
+    int* head = (int*) malloc((n + 1) * sizeof(int));
+    int* to = (int*) malloc(2 * n * sizeof(int));
+    int* weight = (int*) malloc(2 * n * sizeof(int));
+    int* nxt = (int*) malloc(2 * n * sizeof(int));
+    for (int i = 0; i <= n; ++i) {
+        head[i] = -1;
     }
 
-    Edge *edge_list = (Edge*)malloc(edgesSize * sizeof(Edge));
-    for (int i = 0; i < edgesSize; i++) {
+    int edge_cnt = 0;
+    for (int i = 0; i < edgesSize; ++i) {
         int u = edges[i][0], v = edges[i][1], w = edges[i][2];
-        edge_list[i] = (Edge){u, v, w, i};
+        to[edge_cnt] = v;
+        weight[edge_cnt] = w;
+        nxt[edge_cnt] = head[u];
+        head[u] = edge_cnt++;
 
-        if (adj[u].size >= adj[u].capacity) {
-            adj[u].capacity *= 2;
-            adj[u].neighbors = (Neighbor*)realloc(adj[u].neighbors, adj[u].capacity * sizeof(Neighbor));
+        to[edge_cnt] = u;
+        weight[edge_cnt] = w;
+        nxt[edge_cnt] = head[v];
+        head[v] = edge_cnt++;
+    }
+
+    int* tin = (int*) calloc(n + 1, sizeof(int));
+    int* tout = (int*) calloc(n + 1, sizeof(int));
+    int* depth = (int*) calloc(n + 1, sizeof(int));
+    int* edge_weight = (int*) calloc(n + 1, sizeof(int));
+    int* parent = (int*) calloc(n + 1, sizeof(int));
+    int* initial_dist = (int*) calloc(n + 1, sizeof(int));
+    int* curr_edge = (int*) malloc((n + 1) * sizeof(int));
+    memcpy(curr_edge, head, (n + 1) * sizeof(int));
+
+    int* stack = (int*) malloc((n + 1) * sizeof(int));
+    int top = 0;
+    stack[top] = 1;
+    int timer = 1;
+    tin[1] = 1;
+
+    while (top >= 0) {
+        int u = stack[top];
+        int e = curr_edge[u];
+        if (e != -1) {
+            curr_edge[u] = nxt[e];
+            int v = to[e];
+            if (v != parent[u]) {
+                parent[v] = u;
+                depth[v] = depth[u] + 1;
+                edge_weight[v] = weight[e];
+                initial_dist[v] = initial_dist[u] + weight[e];
+                ++timer;
+                tin[v] = timer;
+                stack[++top] = v;
+            }
+        } else {
+            tout[u] = timer;
+            --top;
         }
-        adj[u].neighbors[adj[u].size++] = (Neighbor){v, w, i};
-
-        if (adj[v].size >= adj[v].capacity) {
-            adj[v].capacity *= 2;
-            adj[v].neighbors = (Neighbor*)realloc(adj[v].neighbors, adj[v].capacity * sizeof(Neighbor));
-        }
-        adj[v].neighbors[adj[v].size++] = (Neighbor){u, w, i};
     }
 
-    Interval *intervals = (Interval*)malloc(edgesSize * sizeof(Interval));
-    int *parent_edge = (int*)malloc((n + 1) * sizeof(int));
-    int *depth = (int*)calloc(n + 1, sizeof(int));
-    int *parent_node = (int*)calloc((n + 1), sizeof(int));
-    int timer = 0;
-
-    for (int i = 0; i < adj[1].size; i++) {
-        Neighbor nb = adj[1].neighbors[i];
-        parent_edge[nb.to] = nb.edge_idx;
-        depth[nb.to] = 1;
-        parent_node[nb.to] = 1;
-        dfs(nb.to, 1, nb.edge_idx, nb.weight, adj, intervals, &timer, parent_edge, depth, parent_node);
-    }
-
-    LazySegTree st;
-    init_seg_tree(&st, n);
-
-    for (int i = 0; i < edgesSize; i++) {
-        update_range(&st, 1, 1, n, intervals[i].l, intervals[i].r, edge_list[i].w);
-    }
-
-    int *ans = (int*)malloc(queriesSize * sizeof(int));
+    int* bit = (int*) calloc(n + 2, sizeof(int));
+    int* ans = (int*) malloc((queriesSize > 0 ? queriesSize : 1) * sizeof(int));
     int ans_size = 0;
 
-    for (int q = 0; q < queriesSize; q++) {
-        if (queries[q][0] == 1) {
-            int u = queries[q][1], v = queries[q][2], new_w = queries[q][3];
-            int edge_idx = -1;
-            for (int i = 0; i < adj[u].size; i++) {
-                if (adj[u].neighbors[i].to == v) {
-                    edge_idx = adj[u].neighbors[i].edge_idx;
-                    break;
-                }
-            }
-            int diff = new_w - edge_list[edge_idx].w;
-            edge_list[edge_idx].w = new_w;
-            update_range(&st, 1, 1, n, intervals[edge_idx].l, intervals[edge_idx].r, diff);
+    for (int qi = 0; qi < queriesSize; ++qi) {
+        if (queries[qi][0] == 1) {
+            int u = queries[qi][1], v = queries[qi][2], w_new = queries[qi][3];
+            int c = depth[u] > depth[v] ? u : v;
+            int delta = w_new - edge_weight[c];
+            edge_weight[c] = w_new;
+            bit_add(bit, n + 1, tin[c], delta);
+            bit_add(bit, n + 1, tout[c] + 1, -delta);
         } else {
-            int x = queries[q][1];
-            if (x == 1) {
-                ans[ans_size++] = 0;
-            } else {
-                int edge_idx = parent_edge[x];
-                ans[ans_size++] = query_point(&st, 1, 1, n, intervals[edge_idx].l);
-            }
+            int x = queries[qi][1];
+            ans[ans_size++] = initial_dist[x] + bit_query(bit, tin[x]);
         }
     }
 
-    free(adj);
-    free(edge_list);
-    free(intervals);
-    free(parent_edge);
-    free(depth);
-    free(parent_node);
-    free(st.tree);
-    free(st.lazy);
-
     *returnSize = ans_size;
+    free(head);
+    free(to);
+    free(weight);
+    free(nxt);
+    free(tin);
+    free(tout);
+    free(depth);
+    free(edge_weight);
+    free(parent);
+    free(initial_dist);
+    free(curr_edge);
+    free(stack);
+    free(bit);
     return ans;
 }
 ```
@@ -581,102 +532,102 @@ int* treeQueries(int n, int** edges, int edgesSize, int* edgesColSize, int** que
 
 ```go
 func treeQueries(n int, edges [][]int, queries [][]int) []int {
-    head := make([]int, n+1)
-    for i := range head {
-        head[i] = -1
-    }
-    to := make([]int, 2*n)
-    weight := make([]int, 2*n)
-    nxt := make([]int, 2*n)
-    edgeCnt := 0
+	head := make([]int, n+1)
+	for i := range head {
+		head[i] = -1
+	}
+	to := make([]int, 2*n)
+	weight := make([]int, 2*n)
+	nxt := make([]int, 2*n)
+	edgeCnt := 0
 
-    for _, e := range edges {
-        u, v, w := e[0], e[1], e[2]
-        to[edgeCnt] = v
-        weight[edgeCnt] = w
-        nxt[edgeCnt] = head[u]
-        head[u] = edgeCnt
-        edgeCnt++
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		to[edgeCnt] = v
+		weight[edgeCnt] = w
+		nxt[edgeCnt] = head[u]
+		head[u] = edgeCnt
+		edgeCnt++
 
-        to[edgeCnt] = u
-        weight[edgeCnt] = w
-        nxt[edgeCnt] = head[v]
-        head[v] = edgeCnt
-        edgeCnt++
-    }
+		to[edgeCnt] = u
+		weight[edgeCnt] = w
+		nxt[edgeCnt] = head[v]
+		head[v] = edgeCnt
+		edgeCnt++
+	}
 
-    tin := make([]int, n+1)
-    tout := make([]int, n+1)
-    depth := make([]int, n+1)
-    edgeWeight := make([]int, n+1)
-    parent := make([]int, n+1)
-    initialDist := make([]int, n+1)
+	tin := make([]int, n+1)
+	tout := make([]int, n+1)
+	depth := make([]int, n+1)
+	edgeWeight := make([]int, n+1)
+	parent := make([]int, n+1)
+	initialDist := make([]int, n+1)
 
-    currEdge := make([]int, n+1)
-    copy(currEdge, head)
+	currEdge := make([]int, n+1)
+	copy(currEdge, head)
 
-    stack := make([]int, 0, n)
-    stack = append(stack, 1)
-    timer := 1
-    tin[1] = 1
+	stack := make([]int, 0, n)
+	stack = append(stack, 1)
+	timer := 1
+	tin[1] = 1
 
-    for len(stack) > 0 {
-        u := stack[len(stack)-1]
-        e := currEdge[u]
-        if e != -1 {
-            currEdge[u] = nxt[e]
-            v := to[e]
-            w := weight[e]
-            if v != parent[u] {
-                parent[v] = u
-                depth[v] = depth[u] + 1
-                edgeWeight[v] = w
-                initialDist[v] = initialDist[u] + w
-                timer++
-                tin[v] = timer
-                stack = append(stack, v)
-            }
-        } else {
-            tout[u] = timer
-            stack = stack[:len(stack)-1]
-        }
-    }
+	for len(stack) > 0 {
+		u := stack[len(stack)-1]
+		e := currEdge[u]
+		if e != -1 {
+			currEdge[u] = nxt[e]
+			v := to[e]
+			w := weight[e]
+			if v != parent[u] {
+				parent[v] = u
+				depth[v] = depth[u] + 1
+				edgeWeight[v] = w
+				initialDist[v] = initialDist[u] + w
+				timer++
+				tin[v] = timer
+				stack = append(stack, v)
+			}
+		} else {
+			tout[u] = timer
+			stack = stack[:len(stack)-1]
+		}
+	}
 
-    bit := make([]int, n+2)
+	bit := make([]int, n+2)
 
-    bitAdd := func(idx, val int) {
-        for ; idx <= n+1; idx += idx & -idx {
-            bit[idx] += val
-        }
-    }
+	bitAdd := func(idx, val int) {
+		for ; idx <= n+1; idx += idx & -idx {
+			bit[idx] += val
+		}
+	}
 
-    bitQuery := func(idx int) int {
-        s := 0
-        for ; idx > 0; idx -= idx & -idx {
-            s += bit[idx]
-        }
-        return s
-    }
+	bitQuery := func(idx int) int {
+		s := 0
+		for ; idx > 0; idx -= idx & -idx {
+			s += bit[idx]
+		}
+		return s
+	}
 
-    ans := make([]int, 0, len(queries))
-    for _, q := range queries {
-        if q[0] == 1 {
-            u, v, wNew := q[1], q[2], q[3]
-            c := v
-            if depth[u] > depth[v] {
-                c = u
-            }
-            delta := wNew - edgeWeight[c]
-            edgeWeight[c] = wNew
-            bitAdd(tin[c], delta)
-            bitAdd(tout[c]+1, -delta)
-        } else {
-            x := q[1]
-            ans = append(ans, initialDist[x]+bitQuery(tin[x]))
-        }
-    }
+	ans := make([]int, 0, len(queries))
+	for _, q := range queries {
+		if q[0] == 1 {
+			u, v, wNew := q[1], q[2], q[3]
+			c := v
+			if depth[u] > depth[v] {
+				c = u
+			}
+			delta := wNew - edgeWeight[c]
+			edgeWeight[c] = wNew
+			bitAdd(tin[c], delta)
+			bitAdd(tout[c]+1, -delta)
+		} else {
+			x := q[1]
+			ans = append(ans, initialDist[x]+bitQuery(tin[x]))
+		}
+	}
 
-    return ans
+	return ans
 }
 ```
 

@@ -3,6 +3,9 @@ comments: true
 difficulty: Hard
 rating: 2128
 source: Weekly Contest 495 Q4
+tags:
+    - Union Find
+    - Graph
 ---
 
 <!-- problem:start -->
@@ -81,7 +84,7 @@ source: Weekly Contest 495 Q4
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Weighted Union-Find
 
 <!-- thinking:start -->
 
@@ -96,6 +99,13 @@ source: Weekly Contest 495 Q4
 > Otherwise unite. Count edges that survive.
 
 <!-- thinking:end -->
+
+Edge weights are only $0$ and $1$. A new edge creates no odd cycle exactly when its ends are still disconnected, or they are connected and the XOR of the existing path equals the edge weight.
+
+$\textit{parent}$ and $\textit{parity}$ store the XOR from each node to its root, and path compression rewrites that XOR against the new root. When the roots already coincide, the edge is counted only if $\textit{parity}[u] \oplus \textit{parity}[v]$ equals the weight. Otherwise the roots are linked by rank, the attached root gets parity $\textit{parity}[u] \oplus \textit{parity}[v] \oplus w$ so the new edge agrees with the existing path, and the edge is counted.
+
+The time complexity is $O(m\alpha(n))$, and the space complexity is $O(n)$, where $n$ is the number of nodes and $m$ is the number of edges.
+
 <!-- tabs:start -->
 
 #### Python3
@@ -198,12 +208,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
     vector<int> parent;
     vector<uint8_t> parity;
@@ -258,51 +262,51 @@ public:
 
 ```go
 func numberOfEdgesAdded(n int, edges [][]int) int {
-    parent := make([]int, n)
-    parity := make([]uint8, n)
-    rank := make([]uint8, n)
+	parent := make([]int, n)
+	parity := make([]uint8, n)
+	rank := make([]uint8, n)
 
-    for i := 0; i < n; i++ {
-        parent[i] = i
-    }
+	for i := 0; i < n; i++ {
+		parent[i] = i
+	}
 
-    var find func(x int) int
-    find = func(x int) int {
-        if parent[x] == x {
-            return x
-        }
-        p := parent[x]
-        parent[x] = find(p)
-        parity[x] ^= parity[p]
-        return parent[x]
-    }
+	var find func(x int) int
+	find = func(x int) int {
+		if parent[x] == x {
+			return x
+		}
+		p := parent[x]
+		parent[x] = find(p)
+		parity[x] ^= parity[p]
+		return parent[x]
+	}
 
-    count := 0
-    for _, edge := range edges {
-        u, v, w := edge[0], edge[1], uint8(edge[2])
-        rootU := find(u)
-        rootV := find(v)
+	count := 0
+	for _, edge := range edges {
+		u, v, w := edge[0], edge[1], uint8(edge[2])
+		rootU := find(u)
+		rootV := find(v)
 
-        if rootU == rootV {
-            if (parity[u] ^ parity[v]) == w {
-                count++
-            }
-        } else {
-            if rank[rootU] < rank[rootV] {
-                parent[rootU] = rootV
-                parity[rootU] = parity[u] ^ parity[v] ^ w
-            } else {
-                parent[rootV] = rootU
-                parity[rootV] = parity[u] ^ parity[v] ^ w
-                if rank[rootU] == rank[rootV] {
-                    rank[rootU]++
-                }
-            }
-            count++
-        }
-    }
+		if rootU == rootV {
+			if (parity[u] ^ parity[v]) == w {
+				count++
+			}
+		} else {
+			if rank[rootU] < rank[rootV] {
+				parent[rootU] = rootV
+				parity[rootU] = parity[u] ^ parity[v] ^ w
+			} else {
+				parent[rootV] = rootU
+				parity[rootV] = parity[u] ^ parity[v] ^ w
+				if rank[rootU] == rank[rootV] {
+					rank[rootU]++
+				}
+			}
+			count++
+		}
+	}
 
-    return count
+	return count
 }
 ```
 

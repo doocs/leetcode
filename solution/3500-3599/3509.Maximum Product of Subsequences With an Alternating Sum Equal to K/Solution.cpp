@@ -1,9 +1,3 @@
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
     static const int OFFSET = 1800;
     using BS = bitset<3605>;

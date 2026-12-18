@@ -6,7 +6,7 @@ source: 第 445 场周赛 Q4
 tags:
     - 数学
     - 字符串
-    - 动态规划
+    - 组合数学
 ---
 
 <!-- problem:start -->
@@ -75,17 +75,25 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：组合计数
 
 <!-- thinking:start -->
 
 > **思考**
 >
-> $l$、 $r$ 长达 $100$ 位，不能枚举区间内每个数。所求为 $b$ 进制下数位非降的个数，可转化为 $f(r) - f(l-1)$。
+> 若按十进制做数位 DP，还要同时维护 $b$ 进制下的形态，状态并不比直接计数小。 $b \le 10$，十进制长度不超过 $100$，非递减数可以直接数出来。
 >
-> $f(x)$ 用数位 DP 计算：从高到低填写，当前位不小于上一位，并处理是否贴上界。模 $10^9+7$ 即可。
+> 在 $b$ 进制下，非递减数就是把 $1$ 到 $b-1$ 的数字排成不降序列。不超过 $x$ 的个数是若干组合数之和。答案是 $r$ 处的个数减去 $l$ 处的个数， $l$ 本身非递减时再加 $1$。
 
 <!-- thinking:end -->
+
+在 $b$ 进制下，非递减的正整数只用数字 $1$ 到 $b-1$，并且从高位到低位不下降。最高位是 $d$、后面还有 $\textit{rem}$ 位时，每一位都不小于 $d$，可选数字有 $k=b-d$ 种，方案数是 $C[\textit{rem}+k-1][k-1]$。
+
+$\textit{count}(x)$ 先把位数更短的非递减数全部加上，再顺着 $x$ 的 $b$ 进制从高位走到低位。第 $i$ 位尝试每一个严格小于 $\textit{X}[i]$、且不小于上一位（首位则不小于 $1$）的数字，并加上对应后缀的方案数。若 $\textit{X}[i]$ 已经小于上一位，这条前缀不可能再变回非递减，停止。若一直没有下降，最后把 $x$ 本身加上。
+
+区间 $[l,r]$ 的答案是 $\textit{count}(r)-\textit{count}(l)$， $l$ 本身非递减时再加 $1$，然后对 $10^9+7$ 取模。
+
+时间复杂度 $O(L^2)$，空间复杂度 $O(L)$。其中 $L$ 是十进制长度。把大整数换成 $b$ 进制决定了时间，组合数表是常数， $b$ 进制长度不超过 $400$。
 
 <!-- tabs:start -->
 
@@ -247,12 +255,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
     static const int MOD = 1e9 + 7;
     int C[405][12];
@@ -345,102 +347,102 @@ public:
 
 ```go
 func countNumbers(l string, r string, b int) int {
-    const MOD = 1_000_000_007
+	const MOD = 1_000_000_007
 
-    C := make([][12]int, 405)
-    for i := 0; i <= 400; i++ {
-        C[i][0] = 1
-        limit := i
-        if limit > 11 {
-            limit = 11
-        }
-        for j := 1; j <= limit; j++ {
-            C[i][j] = (C[i-1][j-1] + C[i-1][j]) % MOD
-        }
-    }
+	C := make([][12]int, 405)
+	for i := 0; i <= 400; i++ {
+		C[i][0] = 1
+		limit := i
+		if limit > 11 {
+			limit = 11
+		}
+		for j := 1; j <= limit; j++ {
+			C[i][j] = (C[i-1][j-1] + C[i-1][j]) % MOD
+		}
+	}
 
-    toBaseB := func(s string) []int {
-        n := len(s)
-        num := make([]int, n)
-        for i := 0; i < n; i++ {
-            num[i] = int(s[i] - '0')
-        }
+	toBaseB := func(s string) []int {
+		n := len(s)
+		num := make([]int, n)
+		for i := 0; i < n; i++ {
+			num[i] = int(s[i] - '0')
+		}
 
-        res := make([]int, 0, 350)
-        start := 0
-        for start < n {
-            rem := 0
-            for i := start; i < n; i++ {
-                cur := rem*10 + num[i]
-                num[i] = cur / b
-                rem = cur % b
-            }
-            res = append(res, rem)
-            for start < n && num[start] == 0 {
-                start++
-            }
-        }
+		res := make([]int, 0, 350)
+		start := 0
+		for start < n {
+			rem := 0
+			for i := start; i < n; i++ {
+				cur := rem*10 + num[i]
+				num[i] = cur / b
+				rem = cur % b
+			}
+			res = append(res, rem)
+			for start < n && num[start] == 0 {
+				start++
+			}
+		}
 
-        for i, j := 0, len(res)-1; i < j; i, j = i+1, j-1 {
-            res[i], res[j] = res[j], res[i]
-        }
-        return res
-    }
+		for i, j := 0, len(res)-1; i < j; i, j = i+1, j-1 {
+			res[i], res[j] = res[j], res[i]
+		}
+		return res
+	}
 
-    countValidUpTo := func(X []int) int {
-        m := len(X)
-        ans := 0
+	countValidUpTo := func(X []int) int {
+		m := len(X)
+		ans := 0
 
-        for L := 1; L < m; L++ {
-            for d := 1; d < b; d++ {
-                rem := L - 1
-                k := b - d
-                ans = (ans + C[rem+k-1][k-1]) % MOD
-            }
-        }
+		for L := 1; L < m; L++ {
+			for d := 1; d < b; d++ {
+				rem := L - 1
+				k := b - d
+				ans = (ans + C[rem+k-1][k-1]) % MOD
+			}
+		}
 
-        for i := 0; i < m; i++ {
-            low := 1
-            if i > 0 {
-                low = X[i-1]
-            }
-            high := X[i] - 1
-            for d := low; d <= high; d++ {
-                rem := m - 1 - i
-                k := b - d
-                ans = (ans + C[rem+k-1][k-1]) % MOD
-            }
-            if i > 0 && X[i] < X[i-1] {
-                break
-            }
-            if i == m-1 {
-                ans = (ans + 1) % MOD
-            }
-        }
+		for i := 0; i < m; i++ {
+			low := 1
+			if i > 0 {
+				low = X[i-1]
+			}
+			high := X[i] - 1
+			for d := low; d <= high; d++ {
+				rem := m - 1 - i
+				k := b - d
+				ans = (ans + C[rem+k-1][k-1]) % MOD
+			}
+			if i > 0 && X[i] < X[i-1] {
+				break
+			}
+			if i == m-1 {
+				ans = (ans + 1) % MOD
+			}
+		}
 
-        return ans
-    }
+		return ans
+	}
 
-    isValid := func(X []int) bool {
-        for i := 1; i < len(X); i++ {
-            if X[i] < X[i-1] {
-                return false
-            }
-        }
-        return true
-    }
+	isValid := func(X []int) bool {
+		for i := 1; i < len(X); i++ {
+			if X[i] < X[i-1] {
+				return false
+			}
+		}
+		return true
+	}
 
-    dl := toBaseB(l)
-    dr := toBaseB(r)
+	dl := toBaseB(l)
+	dr := toBaseB(r)
 
-    right := countValidUpTo(dr)
-    left := countValidUpTo(dl)
-    validL := 0
-    if isValid(dl) {
-        validL = 1
-    }
+	right := countValidUpTo(dr)
+	left := countValidUpTo(dl)
+	validL := 0
+	if isValid(dl) {
+		validL = 1
+	}
 
-    return (right - left + validL + MOD) % MOD
+	return (right - left + validL + MOD) % MOD
 }
 ```
 

@@ -7,7 +7,7 @@ tags:
     - Array
     - Dynamic Programming
     - Prefix Sum
-    - Li Chao Tree
+    - Monotonic Queue
 ---
 
 <!-- problem:start -->
@@ -82,17 +82,29 @@ The minimum total cost possible can be achieved by dividing <code>nums</code> in
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Convex Hull Trick
 
 <!-- thinking:start -->
 
 > **Thinking**
 >
-> There are $2^{n-1}$ partitions and $n \le 1000$, so enumerating every cut is infeasible. The cost of the $i$-th segment $[l,r]$ is $(\textit{prefN}[r] + k \cdot i) \cdot (\textit{prefC}[r] - \textit{prefC}[l-1])$, which depends only on prefix sums and the segment index.
+> Trying every split takes $2^{n-1}$ ways, and the plain DP over the previous cut is $O(n^2)$. With $n \le 1000$ neither one passes.
 >
-> Define the minimum cost of partitioning the first $j$ elements and enumerate the previous cut; the recurrence is $O(n^2)$. The $k \cdot i$ term is linear in the number of segments and stays inside the same prefix-sum framework.
+> The cost of the segment $[i+1,j]$ is linear in the cut $i$. After the prefixes are fixed, each cut is a line of slope $-\textit{prefC}[i]$, and the query $x=\textit{prefN}[j]+k$ only moves right. A deque keeps the lower hull, so each $j$ is answered in amortized $O(1)$.
 
 <!-- thinking:end -->
+
+Let $\textit{prefN}[j]=\sum_{t=1}^{j}\textit{nums}[t-1]$ and $\textit{prefC}[j]=\sum_{t=1}^{j}\textit{cost}[t-1]$, both $0$ at index $0$. A segment that starts after cut $i$ and ends at $j$ costs
+
+$$dp[j]=dp[i]+\textit{prefN}[j]\cdot(\textit{prefC}[j]-\textit{prefC}[i])+k\cdot(\textit{prefC}[n]-\textit{prefC}[i]).$$
+
+That is a line of slope $-\textit{prefC}[i]$ evaluated at $x=\textit{prefN}[j]+k$:
+
+$$dp[j]=\textit{prefN}[j]\cdot\textit{prefC}[j]+k\cdot\textit{prefC}[n]+\min_i(dp[i]-\textit{prefC}[i]\cdot x).$$
+
+Slopes decrease as $i$ grows and the query only moves right, so the lower hull sits in a deque. The head drops a line that is no longer better than the next one. Before a new line enters, the tail drops lines that are no longer vertices. The test is an integer cross-multiplication, not a floating-point division.
+
+The time complexity is $O(n)$, and the space complexity is $O(n)$, where $n$ is the length of $\textit{nums}$.
 
 <!-- tabs:start -->
 
@@ -117,7 +129,9 @@ class Solution:
             return dp[i] - prefC[i] * x
 
         def is_redundant(l1: int, l2: int, l3: int) -> bool:
-            return (dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]) <= (dp[l2] - dp[l1]) * (prefC[l3] - prefC[l2])
+            return (dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]) <= (dp[l2] - dp[l1]) * (
+                prefC[l3] - prefC[l2]
+            )
 
         q[tail] = 0
         tail += 1
@@ -125,7 +139,9 @@ class Solution:
         for j in range(1, n + 1):
             x = prefN[j] + k
 
-            while head + 1 < tail and eval_line(q[head], x) >= eval_line(q[head + 1], x):
+            while head + 1 < tail and eval_line(q[head], x) >= eval_line(
+                q[head + 1], x
+            ):
                 head += 1
 
             best = q[head]
@@ -161,7 +177,8 @@ class Solution {
         for (int j = 1; j <= n; j++) {
             long x = prefN[j] + k;
 
-            while (head + 1 < tail && eval(q[head], x, dp, prefC) >= eval(q[head + 1], x, dp, prefC)) {
+            while (
+                head + 1 < tail && eval(q[head], x, dp, prefC) >= eval(q[head + 1], x, dp, prefC)) {
                 head++;
             }
 
@@ -182,9 +199,9 @@ class Solution {
     }
 
     private boolean isRedundant(int l1, int l2, int l3, long[] dp, long[] prefC) {
-        double x23 = (double) (dp[l3] - dp[l2]) / (prefC[l3] - prefC[l2]);
-        double x12 = (double) (dp[l2] - dp[l1]) / (prefC[l2] - prefC[l1]);
-        return x23 <= x12;
+        long left = dp[l3] - dp[l2];
+        long right = dp[l2] - dp[l1];
+        return left * (prefC[l2] - prefC[l1]) <= right * (prefC[l3] - prefC[l2]);
     }
 }
 ```
@@ -192,12 +209,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     long long minimumCost(vector<int>& nums, vector<int>& cost, int k) {
@@ -217,8 +228,8 @@ public:
         };
 
         auto is_redundant = [&](int l1, int l2, int l3) {
-            __int128_t lhs = (__int128_t)(dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]);
-            __int128_t rhs = (__int128_t)(dp[l2] - dp[l1]) * (prefC[l3] - prefC[l2]);
+            __int128_t lhs = (__int128_t) (dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]);
+            __int128_t rhs = (__int128_t) (dp[l2] - dp[l1]) * (prefC[l3] - prefC[l2]);
             return lhs <= rhs;
         };
 
@@ -232,7 +243,7 @@ public:
             }
 
             int best = q[head];
-            dp[j] = prefN[j] * prefC[j] + (long long)k * prefC[n] + eval(best, x);
+            dp[j] = prefN[j] * prefC[j] + (long long) k * prefC[n] + eval(best, x);
 
             while (tail - head >= 2 && is_redundant(q[tail - 2], q[tail - 1], j)) {
                 tail--;
@@ -249,49 +260,49 @@ public:
 
 ```go
 func minimumCost(nums []int, cost []int, k int) int64 {
-    n := len(nums)
-    prefN := make([]int64, n+1)
-    prefC := make([]int64, n+1)
-    for i := 0; i < n; i++ {
-        prefN[i+1] = prefN[i] + int64(nums[i])
-        prefC[i+1] = prefC[i] + int64(cost[i])
-    }
+	n := len(nums)
+	prefN := make([]int64, n+1)
+	prefC := make([]int64, n+1)
+	for i := 0; i < n; i++ {
+		prefN[i+1] = prefN[i] + int64(nums[i])
+		prefC[i+1] = prefC[i] + int64(cost[i])
+	}
 
-    dp := make([]int64, n+1)
-    q := make([]int, n+1)
-    head, tail := 0, 0
+	dp := make([]int64, n+1)
+	q := make([]int, n+1)
+	head, tail := 0, 0
 
-    eval := func(i int, x int64) int64 {
-        return dp[i] - prefC[i]*x
-    }
+	eval := func(i int, x int64) int64 {
+		return dp[i] - prefC[i]*x
+	}
 
-    isRedundant := func(l1, l2, l3 int) bool {
-        x23 := float64(dp[l3]-dp[l2]) / float64(prefC[l3]-prefC[l2])
-        x12 := float64(dp[l2]-dp[l1]) / float64(prefC[l2]-prefC[l1])
-        return x23 <= x12
-    }
+	isRedundant := func(l1, l2, l3 int) bool {
+		left := dp[l3] - dp[l2]
+		right := dp[l2] - dp[l1]
+		return left*(prefC[l2]-prefC[l1]) <= right*(prefC[l3]-prefC[l2])
+	}
 
-    q[tail] = 0
-    tail++
+	q[tail] = 0
+	tail++
 
-    for j := 1; j <= n; j++ {
-        x := prefN[j] + int64(k)
+	for j := 1; j <= n; j++ {
+		x := prefN[j] + int64(k)
 
-        for head+1 < tail && eval(q[head], x) >= eval(q[head+1], x) {
-            head++
-        }
+		for head+1 < tail && eval(q[head], x) >= eval(q[head+1], x) {
+			head++
+		}
 
-        best := q[head]
-        dp[j] = prefN[j]*prefC[j] + int64(k)*prefC[n] + eval(best, x)
+		best := q[head]
+		dp[j] = prefN[j]*prefC[j] + int64(k)*prefC[n] + eval(best, x)
 
-        for tail-head >= 2 && isRedundant(q[tail-2], q[tail-1], j) {
-            tail--
-        }
-        q[tail] = j
-        tail++
-    }
+		for tail-head >= 2 && isRedundant(q[tail-2], q[tail-1], j) {
+			tail--
+		}
+		q[tail] = j
+		tail++
+	}
 
-    return dp[n]
+	return dp[n]
 }
 ```
 
@@ -446,9 +457,9 @@ public class Solution {
     }
 
     private bool IsRedundant(int l1, int l2, int l3, long[] dp, long[] prefC) {
-        double x23 = (double)(dp[l3] - dp[l2]) / (prefC[l3] - prefC[l2]);
-        double x12 = (double)(dp[l2] - dp[l1]) / (prefC[l2] - prefC[l1]);
-        return x23 <= x12;
+        long left = dp[l3] - dp[l2];
+        long right = dp[l2] - dp[l1];
+        return left * (prefC[l2] - prefC[l1]) <= right * (prefC[l3] - prefC[l2]);
     }
 }
 ```

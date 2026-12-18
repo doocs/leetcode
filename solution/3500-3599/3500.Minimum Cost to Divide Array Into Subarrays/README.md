@@ -7,6 +7,8 @@ tags:
     - 数组
     - 动态规划
     - 前缀和
+    - 单调队列
+    - 单调队列
 ---
 
 <!-- problem:start -->
@@ -85,17 +87,29 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：斜率优化
 
 <!-- thinking:start -->
 
 > **思考**
 >
-> 划分方案数为 $2^{n-1}$，而 $n \le 1000$，枚举全部切分不可行。第 $i$ 段 $[l,r]$ 的代价为 $(\textit{prefN}[r] + k \cdot i) \cdot (\textit{prefC}[r] - \textit{prefC}[l-1])$，只依赖前缀和与段序号。
+> 划分方案有 $2^{n-1}$ 种，按上一个切点枚举的 DP 也要 $O(n^2)$，而 $n \le 1000$，都不能通过。
 >
-> 为此定义将前 $j$ 个元素划分的最小代价，枚举上一段终点即可在 $O(n^2)$ 内递推。代价中与段数线性相关的 $k \cdot i$ 可并入同一前缀和框架，无需另建图模型。
+> 段 $[i+1,j]$ 的代价对切点 $i$ 是线性的。前缀固定以后，每个切点对应一条斜率为 $-\textit{prefC}[i]$ 的直线，查询位置 $x=\textit{prefN}[j]+k$ 只增不减，因此可以用双端队列维护下凸壳，每个 $j$ 均摊 $O(1)$。
 
 <!-- thinking:end -->
+
+记 $\textit{prefN}[j]=\sum_{t=1}^{j}\textit{nums}[t-1]$， $\textit{prefC}[j]=\sum_{t=1}^{j}\textit{cost}[t-1]$，两个前缀在 $0$ 处都是 $0$。上一个切点是 $i$、当前段结束在 $j$ 时，
+
+$$dp[j]=dp[i]+\textit{prefN}[j]\cdot(\textit{prefC}[j]-\textit{prefC}[i])+k\cdot(\textit{prefC}[n]-\textit{prefC}[i]).$$
+
+这是斜率为 $-\textit{prefC}[i]$ 的直线，查询位置 $x=\textit{prefN}[j]+k$：
+
+$$dp[j]=\textit{prefN}[j]\cdot\textit{prefC}[j]+k\cdot\textit{prefC}[n]+\min_i(dp[i]-\textit{prefC}[i]\cdot x).$$
+
+斜率随 $i$ 递减，查询位置递增，下凸壳放在双端队列里。查询时，队头若已经不比下一条直线更优就弹出。新直线入队前，队尾弹出不再构成顶点的直线。判断用整数交叉相乘，不用浮点除法。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 是数组长度。
 
 <!-- tabs:start -->
 
@@ -120,7 +134,9 @@ class Solution:
             return dp[i] - prefC[i] * x
 
         def is_redundant(l1: int, l2: int, l3: int) -> bool:
-            return (dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]) <= (dp[l2] - dp[l1]) * (prefC[l3] - prefC[l2])
+            return (dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]) <= (dp[l2] - dp[l1]) * (
+                prefC[l3] - prefC[l2]
+            )
 
         q[tail] = 0
         tail += 1
@@ -128,7 +144,9 @@ class Solution:
         for j in range(1, n + 1):
             x = prefN[j] + k
 
-            while head + 1 < tail and eval_line(q[head], x) >= eval_line(q[head + 1], x):
+            while head + 1 < tail and eval_line(q[head], x) >= eval_line(
+                q[head + 1], x
+            ):
                 head += 1
 
             best = q[head]
@@ -164,7 +182,8 @@ class Solution {
         for (int j = 1; j <= n; j++) {
             long x = prefN[j] + k;
 
-            while (head + 1 < tail && eval(q[head], x, dp, prefC) >= eval(q[head + 1], x, dp, prefC)) {
+            while (
+                head + 1 < tail && eval(q[head], x, dp, prefC) >= eval(q[head + 1], x, dp, prefC)) {
                 head++;
             }
 
@@ -185,9 +204,9 @@ class Solution {
     }
 
     private boolean isRedundant(int l1, int l2, int l3, long[] dp, long[] prefC) {
-        double x23 = (double) (dp[l3] - dp[l2]) / (prefC[l3] - prefC[l2]);
-        double x12 = (double) (dp[l2] - dp[l1]) / (prefC[l2] - prefC[l1]);
-        return x23 <= x12;
+        long left = dp[l3] - dp[l2];
+        long right = dp[l2] - dp[l1];
+        return left * (prefC[l2] - prefC[l1]) <= right * (prefC[l3] - prefC[l2]);
     }
 }
 ```
@@ -195,12 +214,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     long long minimumCost(vector<int>& nums, vector<int>& cost, int k) {
@@ -220,8 +233,8 @@ public:
         };
 
         auto is_redundant = [&](int l1, int l2, int l3) {
-            __int128_t lhs = (__int128_t)(dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]);
-            __int128_t rhs = (__int128_t)(dp[l2] - dp[l1]) * (prefC[l3] - prefC[l2]);
+            __int128_t lhs = (__int128_t) (dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]);
+            __int128_t rhs = (__int128_t) (dp[l2] - dp[l1]) * (prefC[l3] - prefC[l2]);
             return lhs <= rhs;
         };
 
@@ -235,7 +248,7 @@ public:
             }
 
             int best = q[head];
-            dp[j] = prefN[j] * prefC[j] + (long long)k * prefC[n] + eval(best, x);
+            dp[j] = prefN[j] * prefC[j] + (long long) k * prefC[n] + eval(best, x);
 
             while (tail - head >= 2 && is_redundant(q[tail - 2], q[tail - 1], j)) {
                 tail--;
@@ -252,49 +265,49 @@ public:
 
 ```go
 func minimumCost(nums []int, cost []int, k int) int64 {
-    n := len(nums)
-    prefN := make([]int64, n+1)
-    prefC := make([]int64, n+1)
-    for i := 0; i < n; i++ {
-        prefN[i+1] = prefN[i] + int64(nums[i])
-        prefC[i+1] = prefC[i] + int64(cost[i])
-    }
+	n := len(nums)
+	prefN := make([]int64, n+1)
+	prefC := make([]int64, n+1)
+	for i := 0; i < n; i++ {
+		prefN[i+1] = prefN[i] + int64(nums[i])
+		prefC[i+1] = prefC[i] + int64(cost[i])
+	}
 
-    dp := make([]int64, n+1)
-    q := make([]int, n+1)
-    head, tail := 0, 0
+	dp := make([]int64, n+1)
+	q := make([]int, n+1)
+	head, tail := 0, 0
 
-    eval := func(i int, x int64) int64 {
-        return dp[i] - prefC[i]*x
-    }
+	eval := func(i int, x int64) int64 {
+		return dp[i] - prefC[i]*x
+	}
 
-    isRedundant := func(l1, l2, l3 int) bool {
-        x23 := float64(dp[l3]-dp[l2]) / float64(prefC[l3]-prefC[l2])
-        x12 := float64(dp[l2]-dp[l1]) / float64(prefC[l2]-prefC[l1])
-        return x23 <= x12
-    }
+	isRedundant := func(l1, l2, l3 int) bool {
+		left := dp[l3] - dp[l2]
+		right := dp[l2] - dp[l1]
+		return left*(prefC[l2]-prefC[l1]) <= right*(prefC[l3]-prefC[l2])
+	}
 
-    q[tail] = 0
-    tail++
+	q[tail] = 0
+	tail++
 
-    for j := 1; j <= n; j++ {
-        x := prefN[j] + int64(k)
+	for j := 1; j <= n; j++ {
+		x := prefN[j] + int64(k)
 
-        for head+1 < tail && eval(q[head], x) >= eval(q[head+1], x) {
-            head++
-        }
+		for head+1 < tail && eval(q[head], x) >= eval(q[head+1], x) {
+			head++
+		}
 
-        best := q[head]
-        dp[j] = prefN[j]*prefC[j] + int64(k)*prefC[n] + eval(best, x)
+		best := q[head]
+		dp[j] = prefN[j]*prefC[j] + int64(k)*prefC[n] + eval(best, x)
 
-        for tail-head >= 2 && isRedundant(q[tail-2], q[tail-1], j) {
-            tail--
-        }
-        q[tail] = j
-        tail++
-    }
+		for tail-head >= 2 && isRedundant(q[tail-2], q[tail-1], j) {
+			tail--
+		}
+		q[tail] = j
+		tail++
+	}
 
-    return dp[n]
+	return dp[n]
 }
 ```
 
@@ -449,9 +462,9 @@ public class Solution {
     }
 
     private bool IsRedundant(int l1, int l2, int l3, long[] dp, long[] prefC) {
-        double x23 = (double)(dp[l3] - dp[l2]) / (prefC[l3] - prefC[l2]);
-        double x12 = (double)(dp[l2] - dp[l1]) / (prefC[l2] - prefC[l1]);
-        return x23 <= x12;
+        long left = dp[l3] - dp[l2];
+        long right = dp[l2] - dp[l1];
+        return left * (prefC[l2] - prefC[l1]) <= right * (prefC[l3] - prefC[l2]);
     }
 }
 ```

@@ -3,6 +3,9 @@ comments: true
 difficulty: 困难
 rating: 2128
 source: 第 495 场周赛 Q4
+tags:
+    - 并查集
+    - 图
 ---
 
 <!-- problem:start -->
@@ -83,7 +86,7 @@ source: 第 495 场周赛 Q4
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：带权并查集
 
 <!-- thinking:start -->
 
@@ -98,6 +101,13 @@ source: 第 495 场周赛 Q4
 > 未连通则合并。统计成功加入的边数。
 
 <!-- thinking:end -->
+
+边权只有 $0$ 和 $1$。一条新边不产生奇权环，当且仅当两端还没有连通，或者已经连通且已有路径的异或等于边权。
+
+用 $\textit{parent}$ 和 $\textit{parity}$ 记下每个点到根的异或，路径压缩时把这个异或更新到新根。两端的根相同时，仅当 $\textit{parity}[u] \oplus \textit{parity}[v]$ 等于边权才计入这条边。否则按秩合并，令被挂到另一侧的根的 $\textit{parity}$ 等于 $\textit{parity}[u] \oplus \textit{parity}[v] \oplus w$，使新边和已有路径一致，并把这条边计入。
+
+时间复杂度 $O(m\alpha(n))$，空间复杂度 $O(n)$。其中 $n$ 是点数， $m$ 是边数。
+
 <!-- tabs:start -->
 
 #### Python3
@@ -200,12 +210,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
     vector<int> parent;
     vector<uint8_t> parity;
@@ -260,51 +264,51 @@ public:
 
 ```go
 func numberOfEdgesAdded(n int, edges [][]int) int {
-    parent := make([]int, n)
-    parity := make([]uint8, n)
-    rank := make([]uint8, n)
+	parent := make([]int, n)
+	parity := make([]uint8, n)
+	rank := make([]uint8, n)
 
-    for i := 0; i < n; i++ {
-        parent[i] = i
-    }
+	for i := 0; i < n; i++ {
+		parent[i] = i
+	}
 
-    var find func(x int) int
-    find = func(x int) int {
-        if parent[x] == x {
-            return x
-        }
-        p := parent[x]
-        parent[x] = find(p)
-        parity[x] ^= parity[p]
-        return parent[x]
-    }
+	var find func(x int) int
+	find = func(x int) int {
+		if parent[x] == x {
+			return x
+		}
+		p := parent[x]
+		parent[x] = find(p)
+		parity[x] ^= parity[p]
+		return parent[x]
+	}
 
-    count := 0
-    for _, edge := range edges {
-        u, v, w := edge[0], edge[1], uint8(edge[2])
-        rootU := find(u)
-        rootV := find(v)
+	count := 0
+	for _, edge := range edges {
+		u, v, w := edge[0], edge[1], uint8(edge[2])
+		rootU := find(u)
+		rootV := find(v)
 
-        if rootU == rootV {
-            if (parity[u] ^ parity[v]) == w {
-                count++
-            }
-        } else {
-            if rank[rootU] < rank[rootV] {
-                parent[rootU] = rootV
-                parity[rootU] = parity[u] ^ parity[v] ^ w
-            } else {
-                parent[rootV] = rootU
-                parity[rootV] = parity[u] ^ parity[v] ^ w
-                if rank[rootU] == rank[rootV] {
-                    rank[rootU]++
-                }
-            }
-            count++
-        }
-    }
+		if rootU == rootV {
+			if (parity[u] ^ parity[v]) == w {
+				count++
+			}
+		} else {
+			if rank[rootU] < rank[rootV] {
+				parent[rootU] = rootV
+				parity[rootU] = parity[u] ^ parity[v] ^ w
+			} else {
+				parent[rootV] = rootU
+				parity[rootV] = parity[u] ^ parity[v] ^ w
+				if rank[rootU] == rank[rootV] {
+					rank[rootU]++
+				}
+			}
+			count++
+		}
+	}
 
-    return count
+	return count
 }
 ```
 

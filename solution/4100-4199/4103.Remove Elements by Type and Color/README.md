@@ -100,7 +100,23 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：栈
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> 删掉一整组以后，露出来的仍然是相邻的两段，所以下一次能删的也是相邻段。每次删除都重新扫描是 $O(n^2)$。
+>
+> 组大小为 $1$ 的元素一读到就消失。更长的组要凑满 $\textit{groupSize}$ 才删，删掉以后还可能接着让前一段凑满。
+>
+> 栈里记下类型、颜色和已经连续出现的个数即可。栈空，当且仅当整个数组能被清空。
+
+<!-- thinking:end -->
+
+从左到右扫描。 $\textit{groupSize}[t]=1$ 的元素直接跳过。否则若栈顶的类型和颜色都相同，就把个数加一，凑满要求的长度就弹出。类型或颜色不同时，压入一个长度为 $1$ 的新段。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 是 $\textit{types}$ 的长度。
 
 <!-- tabs:start -->
 
@@ -108,7 +124,9 @@ tags:
 
 ```python
 class Solution:
-    def canRemoveAll(self, types: list[int], colors: list[int], groupSize: list[int]) -> bool:
+    def canRemoveAll(
+        self, types: list[int], colors: list[int], groupSize: list[int]
+    ) -> bool:
         st = []  # stores [type, color, count]
 
         for t, c in zip(types, colors):
@@ -162,12 +180,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 struct Element {
     int t;
     int c;
@@ -205,32 +217,32 @@ public:
 
 ```go
 func canRemoveAll(types []int, colors []int, groupSize []int) bool {
-    n := len(types)
-    type element struct {
-        t, c, cnt int
-    }
-    st := make([]element, n)
-    top := -1
+	n := len(types)
+	type element struct {
+		t, c, cnt int
+	}
+	st := make([]element, n)
+	top := -1
 
-    for i := 0; i < n; i++ {
-        t := types[i]
-        if groupSize[t] == 1 {
-            continue
-        }
-        c := colors[i]
+	for i := 0; i < n; i++ {
+		t := types[i]
+		if groupSize[t] == 1 {
+			continue
+		}
+		c := colors[i]
 
-        if top >= 0 && st[top].t == t && st[top].c == c {
-            st[top].cnt++
-            if st[top].cnt == groupSize[t] {
-                top--
-            }
-        } else {
-            top++
-            st[top] = element{t: t, c: c, cnt: 1}
-        }
-    }
+		if top >= 0 && st[top].t == t && st[top].c == c {
+			st[top].cnt++
+			if st[top].cnt == groupSize[t] {
+				top--
+			}
+		} else {
+			top++
+			st[top] = element{t: t, c: c, cnt: 1}
+		}
+	}
 
-    return top == -1
+	return top == -1
 }
 ```
 

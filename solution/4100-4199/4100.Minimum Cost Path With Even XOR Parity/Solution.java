@@ -34,8 +34,4 @@ class Solution {
 
         return (ans == INF) ? -1 : ans;
     }
-
-    public int minCost(int[][] edges, int[] values) {
-        return minActivationCost(edges, values);
-    }
 }

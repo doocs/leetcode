@@ -38,8 +38,8 @@ public class Solution {
     }
 
     private bool IsRedundant(int l1, int l2, int l3, long[] dp, long[] prefC) {
-        double x23 = (double)(dp[l3] - dp[l2]) / (prefC[l3] - prefC[l2]);
-        double x12 = (double)(dp[l2] - dp[l1]) / (prefC[l2] - prefC[l1]);
-        return x23 <= x12;
+        long left = dp[l3] - dp[l2];
+        long right = dp[l2] - dp[l1];
+        return left * (prefC[l2] - prefC[l1]) <= right * (prefC[l3] - prefC[l2]);
     }
 }

@@ -16,9 +16,9 @@ func minimumCost(nums []int, cost []int, k int) int64 {
 	}
 
 	isRedundant := func(l1, l2, l3 int) bool {
-		x23 := float64(dp[l3]-dp[l2]) / float64(prefC[l3]-prefC[l2])
-		x12 := float64(dp[l2]-dp[l1]) / float64(prefC[l2]-prefC[l1])
-		return x23 <= x12
+		left := dp[l3] - dp[l2]
+		right := dp[l2] - dp[l1]
+		return left*(prefC[l2]-prefC[l1]) <= right*(prefC[l3]-prefC[l2])
 	}
 
 	q[tail] = 0

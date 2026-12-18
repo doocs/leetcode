@@ -6,7 +6,7 @@ source: Weekly Contest 445 Q4
 tags:
     - Math
     - String
-    - Dynamic Programming
+    - Combinatorics
 ---
 
 <!-- problem:start -->
@@ -73,17 +73,25 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Combinatorics
 
 <!-- thinking:start -->
 
 > **Thinking**
 >
-> $l$ and $r$ have up to $100$ digits, so walking the interval is impossible. Count integers whose base-$b$ digits are non-decreasing via $f(r) - f(l-1)$.
+> A digit DP on the decimal representation would still have to track the base-$b$ shape, so it is no smaller than counting directly. $b \le 10$ and the decimal length is at most $100$, so the non-decreasing numbers can be counted outright.
 >
-> $f(x)$ is a digit DP: fill from the high digit, never decrease, and track the upper-bound flag. Reduce modulo $10^9+7$.
+> In base $b$, a non-decreasing number is a non-decreasing sequence of digits from $1$ to $b-1$. The count of such numbers up to $x$ is a sum of binomial coefficients. The answer is that count at $r$, minus the count at $l$, plus one when $l$ itself is non-decreasing.
 
 <!-- thinking:end -->
+
+In base $b$, a non-decreasing positive integer uses only the digits $1$ through $b-1$, written in non-decreasing order. If the first digit is $d$ and $\textit{rem}$ digits follow, every later digit is at least $d$. There are $k=b-d$ choices, and the number of ways is $C[\textit{rem}+k-1][k-1]$.
+
+$\textit{count}(x)$ first adds every non-decreasing number with fewer digits, then walks the base-$b$ digits of $x$ from high to low. At position $i$ it tries every digit strictly below $\textit{X}[i]$ and at least the previous digit (or at least $1$ at the first position), and adds the ways to fill the suffix. If $\textit{X}[i]$ is already below the previous digit, the prefix can never become non-decreasing, so the walk stops. If the number never decreases, $x$ itself is added.
+
+The answer on $[l,r]$ is $\textit{count}(r)-\textit{count}(l)$, plus one when $l$ is non-decreasing, taken modulo $10^9+7$.
+
+The time complexity is $O(L^2)$, and the space complexity is $O(L)$, where $L$ is the decimal length. Converting the integer to base $b$ dominates. The binomial table is constant, and the base-$b$ length is at most $400$.
 
 <!-- tabs:start -->
 
@@ -245,12 +253,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
     static const int MOD = 1e9 + 7;
     int C[405][12];
@@ -343,102 +345,102 @@ public:
 
 ```go
 func countNumbers(l string, r string, b int) int {
-    const MOD = 1_000_000_007
+	const MOD = 1_000_000_007
 
-    C := make([][12]int, 405)
-    for i := 0; i <= 400; i++ {
-        C[i][0] = 1
-        limit := i
-        if limit > 11 {
-            limit = 11
-        }
-        for j := 1; j <= limit; j++ {
-            C[i][j] = (C[i-1][j-1] + C[i-1][j]) % MOD
-        }
-    }
+	C := make([][12]int, 405)
+	for i := 0; i <= 400; i++ {
+		C[i][0] = 1
+		limit := i
+		if limit > 11 {
+			limit = 11
+		}
+		for j := 1; j <= limit; j++ {
+			C[i][j] = (C[i-1][j-1] + C[i-1][j]) % MOD
+		}
+	}
 
-    toBaseB := func(s string) []int {
-        n := len(s)
-        num := make([]int, n)
-        for i := 0; i < n; i++ {
-            num[i] = int(s[i] - '0')
-        }
+	toBaseB := func(s string) []int {
+		n := len(s)
+		num := make([]int, n)
+		for i := 0; i < n; i++ {
+			num[i] = int(s[i] - '0')
+		}
 
-        res := make([]int, 0, 350)
-        start := 0
-        for start < n {
-            rem := 0
-            for i := start; i < n; i++ {
-                cur := rem*10 + num[i]
-                num[i] = cur / b
-                rem = cur % b
-            }
-            res = append(res, rem)
-            for start < n && num[start] == 0 {
-                start++
-            }
-        }
+		res := make([]int, 0, 350)
+		start := 0
+		for start < n {
+			rem := 0
+			for i := start; i < n; i++ {
+				cur := rem*10 + num[i]
+				num[i] = cur / b
+				rem = cur % b
+			}
+			res = append(res, rem)
+			for start < n && num[start] == 0 {
+				start++
+			}
+		}
 
-        for i, j := 0, len(res)-1; i < j; i, j = i+1, j-1 {
-            res[i], res[j] = res[j], res[i]
-        }
-        return res
-    }
+		for i, j := 0, len(res)-1; i < j; i, j = i+1, j-1 {
+			res[i], res[j] = res[j], res[i]
+		}
+		return res
+	}
 
-    countValidUpTo := func(X []int) int {
-        m := len(X)
-        ans := 0
+	countValidUpTo := func(X []int) int {
+		m := len(X)
+		ans := 0
 
-        for L := 1; L < m; L++ {
-            for d := 1; d < b; d++ {
-                rem := L - 1
-                k := b - d
-                ans = (ans + C[rem+k-1][k-1]) % MOD
-            }
-        }
+		for L := 1; L < m; L++ {
+			for d := 1; d < b; d++ {
+				rem := L - 1
+				k := b - d
+				ans = (ans + C[rem+k-1][k-1]) % MOD
+			}
+		}
 
-        for i := 0; i < m; i++ {
-            low := 1
-            if i > 0 {
-                low = X[i-1]
-            }
-            high := X[i] - 1
-            for d := low; d <= high; d++ {
-                rem := m - 1 - i
-                k := b - d
-                ans = (ans + C[rem+k-1][k-1]) % MOD
-            }
-            if i > 0 && X[i] < X[i-1] {
-                break
-            }
-            if i == m-1 {
-                ans = (ans + 1) % MOD
-            }
-        }
+		for i := 0; i < m; i++ {
+			low := 1
+			if i > 0 {
+				low = X[i-1]
+			}
+			high := X[i] - 1
+			for d := low; d <= high; d++ {
+				rem := m - 1 - i
+				k := b - d
+				ans = (ans + C[rem+k-1][k-1]) % MOD
+			}
+			if i > 0 && X[i] < X[i-1] {
+				break
+			}
+			if i == m-1 {
+				ans = (ans + 1) % MOD
+			}
+		}
 
-        return ans
-    }
+		return ans
+	}
 
-    isValid := func(X []int) bool {
-        for i := 1; i < len(X); i++ {
-            if X[i] < X[i-1] {
-                return false
-            }
-        }
-        return true
-    }
+	isValid := func(X []int) bool {
+		for i := 1; i < len(X); i++ {
+			if X[i] < X[i-1] {
+				return false
+			}
+		}
+		return true
+	}
 
-    dl := toBaseB(l)
-    dr := toBaseB(r)
+	dl := toBaseB(l)
+	dr := toBaseB(r)
 
-    right := countValidUpTo(dr)
-    left := countValidUpTo(dl)
-    validL := 0
-    if isValid(dl) {
-        validL = 1
-    }
+	right := countValidUpTo(dr)
+	left := countValidUpTo(dl)
+	validL := 0
+	if isValid(dl) {
+		validL = 1
+	}
 
-    return (right - left + validL + MOD) % MOD
+	return (right - left + validL + MOD) % MOD
 }
 ```
 

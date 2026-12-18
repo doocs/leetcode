@@ -46,7 +46,3 @@ func minActivationCost(edges [][]int, values []int) int {
 	}
 	return ans
 }
-
-func minCost(edges [][]int, values []int) int {
-	return minActivationCost(edges, values)
-}

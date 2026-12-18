@@ -98,7 +98,23 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Stack
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> Deleting a finished group only exposes the two runs beside it, so the next deletion is still an adjacent run. Scanning the array again after every deletion is $O(n^2)$.
+>
+> An element whose group size is $1$ disappears as soon as it is read. A longer run is removed only when it reaches $\textit{groupSize}$, and that removal may complete the run underneath.
+>
+> A stack of type, color, and current length is enough. The stack is empty exactly when the whole array can be cleared.
+
+<!-- thinking:end -->
+
+Scan from left to right. An element with $\textit{groupSize}[t]=1$ is skipped. Otherwise, when the stack top has the same type and the same color, its count grows by one and the item is popped once the count reaches the required size. A different type or color pushes a new run of length $1$.
+
+The time complexity is $O(n)$, and the space complexity is $O(n)$, where $n$ is the length of $\textit{types}$.
 
 <!-- tabs:start -->
 
@@ -106,7 +122,9 @@ tags:
 
 ```python
 class Solution:
-    def canRemoveAll(self, types: list[int], colors: list[int], groupSize: list[int]) -> bool:
+    def canRemoveAll(
+        self, types: list[int], colors: list[int], groupSize: list[int]
+    ) -> bool:
         st = []  # stores [type, color, count]
 
         for t, c in zip(types, colors):
@@ -160,12 +178,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 struct Element {
     int t;
     int c;
@@ -203,32 +215,32 @@ public:
 
 ```go
 func canRemoveAll(types []int, colors []int, groupSize []int) bool {
-    n := len(types)
-    type element struct {
-        t, c, cnt int
-    }
-    st := make([]element, n)
-    top := -1
+	n := len(types)
+	type element struct {
+		t, c, cnt int
+	}
+	st := make([]element, n)
+	top := -1
 
-    for i := 0; i < n; i++ {
-        t := types[i]
-        if groupSize[t] == 1 {
-            continue
-        }
-        c := colors[i]
+	for i := 0; i < n; i++ {
+		t := types[i]
+		if groupSize[t] == 1 {
+			continue
+		}
+		c := colors[i]
 
-        if top >= 0 && st[top].t == t && st[top].c == c {
-            st[top].cnt++
-            if st[top].cnt == groupSize[t] {
-                top--
-            }
-        } else {
-            top++
-            st[top] = element{t: t, c: c, cnt: 1}
-        }
-    }
+		if top >= 0 && st[top].t == t && st[top].c == c {
+			st[top].cnt++
+			if st[top].cnt == groupSize[t] {
+				top--
+			}
+		} else {
+			top++
+			st[top] = element{t: t, c: c, cnt: 1}
+		}
+	}
 
-    return top == -1
+	return top == -1
 }
 ```
 

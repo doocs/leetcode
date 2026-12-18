@@ -92,7 +92,7 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Dynamic Programming
 
 <!-- thinking:start -->
 
@@ -107,6 +107,13 @@ tags:
 > Modulo $10^9+7$. Values go up to $5000$, so sort candidates and use prefix sums to speed transitions.
 
 <!-- thinking:end -->
+
+If any digit sum is greater than $31$, the answer is $0$. Group every integer in $[0,5000]$ by its digit sum. Each group is sorted.
+
+$dp$ counts the ways to fill the prefix and end at a value in the previous group. Every value in the first group has $1$ way. Both groups are sorted, so the move to the next group uses one pointer: every previous value that is at most the current candidate is added into a running sum, modulo $10^9+7$. The answer is the sum of the last group.
+
+The time complexity is $O(n \times M+U)$, and the space complexity is $O(U)$, where $n$ is the length of $\textit{digitSum}$, $M$ is the number of integers with one digit sum, and $U=5001$.
+
 <!-- tabs:start -->
 
 #### Python3
@@ -242,12 +249,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     int countArrays(vector<int>& digitSum) {
@@ -310,72 +311,72 @@ public:
 
 ```go
 func countArrays(digitSum []int) int {
-    const MOD = 1_000_000_007
+	const MOD = 1_000_000_007
 
-    for _, d := range digitSum {
-        if d > 31 {
-            return 0
-        }
-    }
+	for _, d := range digitSum {
+		if d > 31 {
+			return 0
+		}
+	}
 
-    numsWithSum := make([][]int, 32)
-    for i := 0; i <= 5000; i++ {
-        s, temp := 0, i
-        for temp > 0 {
-            s += temp % 10
-            temp /= 10
-        }
-        numsWithSum[s] = append(numsWithSum[s], i)
-    }
+	numsWithSum := make([][]int, 32)
+	for i := 0; i <= 5000; i++ {
+		s, temp := 0, i
+		for temp > 0 {
+			s += temp % 10
+			temp /= 10
+		}
+		numsWithSum[s] = append(numsWithSum[s], i)
+	}
 
-    first := numsWithSum[digitSum[0]]
-    if len(first) == 0 {
-        return 0
-    }
+	first := numsWithSum[digitSum[0]]
+	if len(first) == 0 {
+		return 0
+	}
 
-    dp := make([]int, len(first))
-    for i := range dp {
-        dp[i] = 1
-    }
+	dp := make([]int, len(first))
+	for i := range dp {
+		dp[i] = 1
+	}
 
-    for i := 1; i < len(digitSum); i++ {
-        prevNums := numsWithSum[digitSum[i-1]]
-        currNums := numsWithSum[digitSum[i]]
+	for i := 1; i < len(digitSum); i++ {
+		prevNums := numsWithSum[digitSum[i-1]]
+		currNums := numsWithSum[digitSum[i]]
 
-        if len(currNums) == 0 {
-            return 0
-        }
+		if len(currNums) == 0 {
+			return 0
+		}
 
-        nextDp := make([]int, len(currNums))
-        runningSum := 0
-        j := 0
+		nextDp := make([]int, len(currNums))
+		runningSum := 0
+		j := 0
 
-        for k := 0; k < len(currNums); k++ {
-            for j < len(prevNums) && prevNums[j] <= currNums[k] {
-                runningSum += dp[j]
-                if runningSum >= MOD {
-                    runningSum -= MOD
-                }
-                j++
-            }
-            nextDp[k] = runningSum
-        }
+		for k := 0; k < len(currNums); k++ {
+			for j < len(prevNums) && prevNums[j] <= currNums[k] {
+				runningSum += dp[j]
+				if runningSum >= MOD {
+					runningSum -= MOD
+				}
+				j++
+			}
+			nextDp[k] = runningSum
+		}
 
-        if j == 0 {
-            return 0
-        }
-        dp = nextDp
-    }
+		if j == 0 {
+			return 0
+		}
+		dp = nextDp
+	}
 
-    total := 0
-    for _, val := range dp {
-        total += val
-        if total >= MOD {
-            total -= MOD
-        }
-    }
+	total := 0
+	for _, val := range dp {
+		total += val
+		if total >= MOD {
+			total -= MOD
+		}
+	}
 
-    return total
+	return total
 }
 ```
 
