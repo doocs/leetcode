@@ -90,25 +90,606 @@ tags:
 #### Python3
 
 ```python
+class Solution:
+    def countNumbers(self, l: str, r: str, b: int) -> int:
+        MOD = 1_000_000_007
 
+        C = [[0] * 12 for _ in range(405)]
+        for i in range(401):
+            C[i][0] = 1
+            for j in range(1, min(i, 11) + 1):
+                C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD
+
+        def to_base_b(s: str) -> list[int]:
+            val = int(s)
+            res = []
+            while val > 0:
+                res.append(val % b)
+                val //= b
+            return res[::-1]
+
+        def count_valid_up_to(X: list[int]) -> int:
+            m = len(X)
+            ans = 0
+
+            for L in range(1, m):
+                for d in range(1, b):
+                    rem = L - 1
+                    k = b - d
+                    ans = (ans + C[rem + k - 1][k - 1]) % MOD
+
+            for i in range(m):
+                low = 1 if i == 0 else X[i - 1]
+                high = X[i] - 1
+                for d in range(low, high + 1):
+                    rem = m - 1 - i
+                    k = b - d
+                    ans = (ans + C[rem + k - 1][k - 1]) % MOD
+
+                if i > 0 and X[i] < X[i - 1]:
+                    break
+                if i == m - 1:
+                    ans = (ans + 1) % MOD
+
+            return ans
+
+        def is_valid(X: list[int]) -> bool:
+            return all(X[i] >= X[i - 1] for i in range(1, len(X)))
+
+        dl = to_base_b(l)
+        dr = to_base_b(r)
+
+        right = count_valid_up_to(dr)
+        left = count_valid_up_to(dl)
+        valid_l = 1 if is_valid(dl) else 0
+
+        return (right - left + valid_l + MOD) % MOD
 ```
 
 #### Java
 
 ```java
+class Solution {
+    private static final int MOD = 1_000_000_007;
+    private final int[][] C = new int[405][12];
 
+    private void initComb() {
+        for (int i = 0; i <= 400; i++) {
+            C[i][0] = 1;
+            for (int j = 1; j <= Math.min(i, 11); j++) {
+                C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD;
+            }
+        }
+    }
+
+    private int[] toBaseB(String s, int b) {
+        int n = s.length();
+        int[] num = new int[n];
+        for (int i = 0; i < n; i++) num[i] = s.charAt(i) - '0';
+
+        int[] temp = new int[400];
+        int size = 0;
+        int start = 0;
+
+        while (start < n) {
+            int rem = 0;
+            for (int i = start; i < n; i++) {
+                int cur = rem * 10 + num[i];
+                num[i] = cur / b;
+                rem = cur % b;
+            }
+            temp[size++] = rem;
+            while (start < n && num[start] == 0) start++;
+        }
+
+        int[] res = new int[size];
+        for (int i = 0; i < size; i++) {
+            res[i] = temp[size - 1 - i];
+        }
+        return res;
+    }
+
+    private int countValidUpTo(int[] X, int b) {
+        int m = X.length;
+        long ans = 0;
+
+        for (int L = 1; L < m; L++) {
+            for (int d = 1; d < b; d++) {
+                int rem = L - 1;
+                int k = b - d;
+                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+            }
+        }
+
+        for (int i = 0; i < m; i++) {
+            int low = (i == 0) ? 1 : X[i - 1];
+            int high = X[i] - 1;
+            for (int d = low; d <= high; d++) {
+                int rem = m - 1 - i;
+                int k = b - d;
+                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+            }
+            if (i > 0 && X[i] < X[i - 1]) {
+                break;
+            }
+            if (i == m - 1) {
+                ans = (ans + 1) % MOD;
+            }
+        }
+
+        return (int) ans;
+    }
+
+    private boolean isValid(int[] X) {
+        for (int i = 1; i < X.length; i++) {
+            if (X[i] < X[i - 1]) return false;
+        }
+        return true;
+    }
+
+    public int countNumbers(String l, String r, int b) {
+        initComb();
+
+        int[] dl = toBaseB(l, b);
+        int[] dr = toBaseB(r, b);
+
+        int right = countValidUpTo(dr, b);
+        int left = countValidUpTo(dl, b);
+        int validL = isValid(dl) ? 1 : 0;
+
+        return (int) (((long) right - left + validL + MOD) % MOD);
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+static const auto fast_io = []() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    return 0;
+}();
 
+class Solution {
+    static const int MOD = 1e9 + 7;
+    int C[405][12];
+
+    void initComb() {
+        for (int i = 0; i <= 400; ++i) {
+            C[i][0] = 1;
+            for (int j = 1; j <= min(i, 11); ++j) {
+                C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD;
+            }
+        }
+    }
+
+    vector<int> toBaseB(const string& s, int b) {
+        vector<int> num;
+        num.reserve(s.size());
+        for (char c : s) num.push_back(c - '0');
+
+        vector<int> res;
+        int start = 0, n = num.size();
+        while (start < n) {
+            int rem = 0;
+            for (int i = start; i < n; ++i) {
+                int cur = rem * 10 + num[i];
+                num[i] = cur / b;
+                rem = cur % b;
+            }
+            res.push_back(rem);
+            while (start < n && num[start] == 0) start++;
+        }
+        reverse(res.begin(), res.end());
+        return res;
+    }
+
+    int countValidUpTo(const vector<int>& X, int b) {
+        int m = X.size();
+        long long ans = 0;
+
+        for (int L = 1; L < m; ++L) {
+            for (int d = 1; d < b; ++d) {
+                int rem = L - 1;
+                int k = b - d;
+                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+            }
+        }
+
+        for (int i = 0; i < m; ++i) {
+            int low = (i == 0) ? 1 : X[i - 1];
+            int high = X[i] - 1;
+            for (int d = low; d <= high; ++d) {
+                int rem = m - 1 - i;
+                int k = b - d;
+                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+            }
+            if (i > 0 && X[i] < X[i - 1]) {
+                break;
+            }
+            if (i == m - 1) {
+                ans = (ans + 1) % MOD;
+            }
+        }
+
+        return ans;
+    }
+
+    bool isValid(const vector<int>& X) {
+        for (size_t i = 1; i < X.size(); ++i) {
+            if (X[i] < X[i - 1]) return false;
+        }
+        return true;
+    }
+
+public:
+    int countNumbers(string l, string r, int b) {
+        initComb();
+
+        vector<int> dl = toBaseB(l, b);
+        vector<int> dr = toBaseB(r, b);
+
+        int right = countValidUpTo(dr, b);
+        int left = countValidUpTo(dl, b);
+        int validL = isValid(dl) ? 1 : 0;
+
+        return (right - left + validL + MOD) % MOD;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func countNumbers(l string, r string, b int) int {
+    const MOD = 1_000_000_007
 
+    C := make([][12]int, 405)
+    for i := 0; i <= 400; i++ {
+        C[i][0] = 1
+        limit := i
+        if limit > 11 {
+            limit = 11
+        }
+        for j := 1; j <= limit; j++ {
+            C[i][j] = (C[i-1][j-1] + C[i-1][j]) % MOD
+        }
+    }
+
+    toBaseB := func(s string) []int {
+        n := len(s)
+        num := make([]int, n)
+        for i := 0; i < n; i++ {
+            num[i] = int(s[i] - '0')
+        }
+
+        res := make([]int, 0, 350)
+        start := 0
+        for start < n {
+            rem := 0
+            for i := start; i < n; i++ {
+                cur := rem*10 + num[i]
+                num[i] = cur / b
+                rem = cur % b
+            }
+            res = append(res, rem)
+            for start < n && num[start] == 0 {
+                start++
+            }
+        }
+
+        for i, j := 0, len(res)-1; i < j; i, j = i+1, j-1 {
+            res[i], res[j] = res[j], res[i]
+        }
+        return res
+    }
+
+    countValidUpTo := func(X []int) int {
+        m := len(X)
+        ans := 0
+
+        for L := 1; L < m; L++ {
+            for d := 1; d < b; d++ {
+                rem := L - 1
+                k := b - d
+                ans = (ans + C[rem+k-1][k-1]) % MOD
+            }
+        }
+
+        for i := 0; i < m; i++ {
+            low := 1
+            if i > 0 {
+                low = X[i-1]
+            }
+            high := X[i] - 1
+            for d := low; d <= high; d++ {
+                rem := m - 1 - i
+                k := b - d
+                ans = (ans + C[rem+k-1][k-1]) % MOD
+            }
+            if i > 0 && X[i] < X[i-1] {
+                break
+            }
+            if i == m-1 {
+                ans = (ans + 1) % MOD
+            }
+        }
+
+        return ans
+    }
+
+    isValid := func(X []int) bool {
+        for i := 1; i < len(X); i++ {
+            if X[i] < X[i-1] {
+                return false
+            }
+        }
+        return true
+    }
+
+    dl := toBaseB(l)
+    dr := toBaseB(r)
+
+    right := countValidUpTo(dr)
+    left := countValidUpTo(dl)
+    validL := 0
+    if isValid(dl) {
+        validL = 1
+    }
+
+    return (right - left + validL + MOD) % MOD
+}
+```
+
+#### TypeScript
+
+```ts
+function countNumbers(l: string, r: string, b: number): number {
+    const MOD = 1_000_000_007;
+
+    const C: Int32Array[] = Array.from({ length: 405 }, () => new Int32Array(12));
+    for (let i = 0; i <= 400; i++) {
+        C[i][0] = 1;
+        const limit = Math.min(i, 11);
+        for (let j = 1; j <= limit; j++) {
+            C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD;
+        }
+    }
+
+    function toBaseB(s: string): number[] {
+        let val = BigInt(s);
+        const bigB = BigInt(b);
+        const res: number[] = [];
+        while (val > 0n) {
+            res.push(Number(val % bigB));
+            val /= bigB;
+        }
+        res.reverse();
+        return res;
+    }
+
+    function countValidUpTo(X: number[]): number {
+        const m = X.length;
+        let ans = 0;
+
+        for (let L = 1; L < m; L++) {
+            for (let d = 1; d < b; d++) {
+                const rem = L - 1;
+                const k = b - d;
+                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+            }
+        }
+
+        for (let i = 0; i < m; i++) {
+            const low = i === 0 ? 1 : X[i - 1];
+            const high = X[i] - 1;
+            for (let d = low; d <= high; d++) {
+                const rem = m - 1 - i;
+                const k = b - d;
+                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+            }
+            if (i > 0 && X[i] < X[i - 1]) {
+                break;
+            }
+            if (i === m - 1) {
+                ans = (ans + 1) % MOD;
+            }
+        }
+
+        return ans;
+    }
+
+    function isValid(X: number[]): boolean {
+        for (let i = 1; i < X.length; i++) {
+            if (X[i] < X[i - 1]) return false;
+        }
+        return true;
+    }
+
+    const dl = toBaseB(l);
+    const dr = toBaseB(r);
+
+    const right = countValidUpTo(dr);
+    const left = countValidUpTo(dl);
+    const validL = isValid(dl) ? 1 : 0;
+
+    return (right - left + validL + MOD) % MOD;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {string} l
+ * @param {string} r
+ * @param {number} b
+ * @return {number}
+ */
+var countNumbers = function (l, r, b) {
+    const MOD = 1000000007;
+
+    const C = Array.from({ length: 405 }, () => new Int32Array(12));
+    for (let i = 0; i <= 400; i++) {
+        C[i][0] = 1;
+        const limit = Math.min(i, 11);
+        for (let j = 1; j <= limit; j++) {
+            C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD;
+        }
+    }
+
+    function toBaseB(s) {
+        let val = BigInt(s);
+        const bigB = BigInt(b);
+        const res = [];
+        while (val > 0n) {
+            res.push(Number(val % bigB));
+            val /= bigB;
+        }
+        res.reverse();
+        return res;
+    }
+
+    function countValidUpTo(X) {
+        const m = X.length;
+        let ans = 0;
+
+        for (let L = 1; L < m; L++) {
+            for (let d = 1; d < b; d++) {
+                const rem = L - 1;
+                const k = b - d;
+                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+            }
+        }
+
+        for (let i = 0; i < m; i++) {
+            const low = i === 0 ? 1 : X[i - 1];
+            const high = X[i] - 1;
+            for (let d = low; d <= high; d++) {
+                const rem = m - 1 - i;
+                const k = b - d;
+                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+            }
+            if (i > 0 && X[i] < X[i - 1]) {
+                break;
+            }
+            if (i === m - 1) {
+                ans = (ans + 1) % MOD;
+            }
+        }
+
+        return ans;
+    }
+
+    function isValid(X) {
+        for (let i = 1; i < X.length; i++) {
+            if (X[i] < X[i - 1]) return false;
+        }
+        return true;
+    }
+
+    const dl = toBaseB(l);
+    const dr = toBaseB(r);
+
+    const right = countValidUpTo(dr);
+    const left = countValidUpTo(dl);
+    const validL = isValid(dl) ? 1 : 0;
+
+    return (right - left + validL + MOD) % MOD;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    private const int MOD = 1_000_000_007;
+    private readonly int[,] C = new int[405, 12];
+
+    private void InitComb() {
+        for (int i = 0; i <= 400; i++) {
+            C[i, 0] = 1;
+            for (int j = 1; j <= Math.Min(i, 11); j++) {
+                C[i, j] = (C[i - 1, j - 1] + C[i - 1, j]) % MOD;
+            }
+        }
+    }
+
+    private int[] ToBaseB(string s, int b) {
+        int n = s.Length;
+        int[] num = new int[n];
+        for (int i = 0; i < n; i++) num[i] = s[i] - '0';
+
+        List<int> res = new List<int>();
+        int start = 0;
+
+        while (start < n) {
+            int rem = 0;
+            for (int i = start; i < n; i++) {
+                int cur = rem * 10 + num[i];
+                num[i] = cur / b;
+                rem = cur % b;
+            }
+            res.Add(rem);
+            while (start < n && num[start] == 0) start++;
+        }
+
+        res.Reverse();
+        return res.ToArray();
+    }
+
+    private int CountValidUpTo(int[] X, int b) {
+        int m = X.Length;
+        long ans = 0;
+
+        for (int L = 1; L < m; L++) {
+            for (int d = 1; d < b; d++) {
+                int rem = L - 1;
+                int k = b - d;
+                ans = (ans + C[rem + k - 1, k - 1]) % MOD;
+            }
+        }
+
+        for (int i = 0; i < m; i++) {
+            int low = (i == 0) ? 1 : X[i - 1];
+            int high = X[i] - 1;
+            for (int d = low; d <= high; d++) {
+                int rem = m - 1 - i;
+                int k = b - d;
+                ans = (ans + C[rem + k - 1, k - 1]) % MOD;
+            }
+            if (i > 0 && X[i] < X[i - 1]) {
+                break;
+            }
+            if (i == m - 1) {
+                ans = (ans + 1) % MOD;
+            }
+        }
+
+        return (int)ans;
+    }
+
+    private bool IsValid(int[] X) {
+        for (int i = 1; i < X.Length; i++) {
+            if (X[i] < X[i - 1]) return false;
+        }
+        return true;
+    }
+
+    public int CountNumbers(string l, string r, int b) {
+        InitComb();
+
+        int[] dl = ToBaseB(l, b);
+        int[] dr = ToBaseB(r, b);
+
+        int right = CountValidUpTo(dr, b);
+        int left = CountValidUpTo(dl, b);
+        int validL = IsValid(dl) ? 1 : 0;
+
+        return (int)(((long)right - left + validL + MOD) % MOD);
+    }
+}
 ```
 
 <!-- tabs:end -->
