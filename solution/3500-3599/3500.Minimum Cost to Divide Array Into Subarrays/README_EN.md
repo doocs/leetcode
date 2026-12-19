@@ -114,11 +114,11 @@ The time complexity is $O(n)$, and the space complexity is $O(n)$, where $n$ is 
 class Solution:
     def minimumCost(self, nums: list[int], cost: list[int], k: int) -> int:
         n = len(nums)
-        prefN = [0] * (n + 1)
-        prefC = [0] * (n + 1)
+        pref_nums = [0] * (n + 1)
+        pref_cost = [0] * (n + 1)
         for i in range(n):
-            prefN[i + 1] = prefN[i] + nums[i]
-            prefC[i + 1] = prefC[i] + cost[i]
+            pref_nums[i + 1] = pref_nums[i] + nums[i]
+            pref_cost[i + 1] = pref_cost[i] + cost[i]
 
         dp = [0] * (n + 1)
         q = [0] * (n + 1)
@@ -126,18 +126,18 @@ class Solution:
         tail = 0
 
         def eval_line(i: int, x: int) -> int:
-            return dp[i] - prefC[i] * x
+            return dp[i] - pref_cost[i] * x
 
         def is_redundant(l1: int, l2: int, l3: int) -> bool:
-            return (dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]) <= (dp[l2] - dp[l1]) * (
-                prefC[l3] - prefC[l2]
-            )
+            return (dp[l3] - dp[l2]) * (pref_cost[l2] - pref_cost[l1]) <= (
+                dp[l2] - dp[l1]
+            ) * (pref_cost[l3] - pref_cost[l2])
 
         q[tail] = 0
         tail += 1
 
         for j in range(1, n + 1):
-            x = prefN[j] + k
+            x = pref_nums[j] + k
 
             while head + 1 < tail and eval_line(q[head], x) >= eval_line(
                 q[head + 1], x
@@ -145,7 +145,7 @@ class Solution:
                 head += 1
 
             best = q[head]
-            dp[j] = prefN[j] * prefC[j] + k * prefC[n] + eval_line(best, x)
+            dp[j] = pref_nums[j] * pref_cost[j] + k * pref_cost[n] + eval_line(best, x)
 
             while tail - head >= 2 and is_redundant(q[tail - 2], q[tail - 1], j):
                 tail -= 1
@@ -227,7 +227,7 @@ public:
             return dp[i] - prefC[i] * x;
         };
 
-        auto is_redundant = [&](int l1, int l2, int l3) {
+        auto isRedundant = [&](int l1, int l2, int l3) {
             __int128_t lhs = (__int128_t) (dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]);
             __int128_t rhs = (__int128_t) (dp[l2] - dp[l1]) * (prefC[l3] - prefC[l2]);
             return lhs <= rhs;
@@ -245,7 +245,7 @@ public:
             int best = q[head];
             dp[j] = prefN[j] * prefC[j] + (long long) k * prefC[n] + eval(best, x);
 
-            while (tail - head >= 2 && is_redundant(q[tail - 2], q[tail - 1], j)) {
+            while (tail - head >= 2 && isRedundant(q[tail - 2], q[tail - 1], j)) {
                 tail--;
             }
             q[tail++] = j;

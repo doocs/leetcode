@@ -1,12 +1,12 @@
 class Solution {
     static const int MOD = 1e9 + 7;
-    int C[405][12];
+    int c[405][12];
 
     void initComb() {
         for (int i = 0; i <= 400; ++i) {
-            C[i][0] = 1;
+            c[i][0] = 1;
             for (int j = 1; j <= min(i, 11); ++j) {
-                C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD;
+                c[i][j] = (c[i - 1][j - 1] + c[i - 1][j]) % MOD;
             }
         }
     }
@@ -32,27 +32,27 @@ class Solution {
         return res;
     }
 
-    int countValidUpTo(const vector<int>& X, int b) {
-        int m = X.size();
+    int countValidUpTo(const vector<int>& digits, int b) {
+        int m = digits.size();
         long long ans = 0;
 
-        for (int L = 1; L < m; ++L) {
+        for (int length = 1; length < m; ++length) {
             for (int d = 1; d < b; ++d) {
-                int rem = L - 1;
+                int rem = length - 1;
                 int k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
         }
 
         for (int i = 0; i < m; ++i) {
-            int low = (i == 0) ? 1 : X[i - 1];
-            int high = X[i] - 1;
+            int low = (i == 0) ? 1 : digits[i - 1];
+            int high = digits[i] - 1;
             for (int d = low; d <= high; ++d) {
                 int rem = m - 1 - i;
                 int k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
-            if (i > 0 && X[i] < X[i - 1]) {
+            if (i > 0 && digits[i] < digits[i - 1]) {
                 break;
             }
             if (i == m - 1) {
@@ -63,9 +63,9 @@ class Solution {
         return ans;
     }
 
-    bool isValid(const vector<int>& X) {
-        for (size_t i = 1; i < X.size(); ++i) {
-            if (X[i] < X[i - 1]) return false;
+    bool isValid(const vector<int>& digits) {
+        for (size_t i = 1; i < digits.size(); ++i) {
+            if (digits[i] < digits[i - 1]) return false;
         }
         return true;
     }
@@ -79,8 +79,8 @@ public:
 
         int right = countValidUpTo(dr, b);
         int left = countValidUpTo(dl, b);
-        int validL = isValid(dl) ? 1 : 0;
+        int validLeft = isValid(dl) ? 1 : 0;
 
-        return (right - left + validL + MOD) % MOD;
+        return (right - left + validLeft + MOD) % MOD;
     }
 };

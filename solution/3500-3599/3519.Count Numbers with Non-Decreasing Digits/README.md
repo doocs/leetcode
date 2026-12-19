@@ -87,9 +87,9 @@ tags:
 
 <!-- thinking:end -->
 
-在 $b$ 进制下，非递减的正整数只用数字 $1$ 到 $b-1$，并且从高位到低位不下降。最高位是 $d$、后面还有 $\textit{rem}$ 位时，每一位都不小于 $d$，可选数字有 $k=b-d$ 种，方案数是 $C[\textit{rem}+k-1][k-1]$。
+在 $b$ 进制下，非递减的正整数只用数字 $1$ 到 $b-1$，并且从高位到低位不下降。最高位是 $d$、后面还有 $\textit{rem}$ 位时，每一位都不小于 $d$，可选数字有 $k=b-d$ 种，方案数是 $c[\textit{rem}+k-1][k-1]$。
 
-$\textit{count}(x)$ 先把位数更短的非递减数全部加上，再顺着 $x$ 的 $b$ 进制从高位走到低位。第 $i$ 位尝试每一个严格小于 $\textit{X}[i]$、且不小于上一位（首位则不小于 $1$）的数字，并加上对应后缀的方案数。若 $\textit{X}[i]$ 已经小于上一位，这条前缀不可能再变回非递减，停止。若一直没有下降，最后把 $x$ 本身加上。
+$\textit{count}(x)$ 先把位数更短的非递减数全部加上，再顺着 $x$ 的 $b$ 进制从高位走到低位。第 $i$ 位尝试每一个严格小于 $\textit{digits}[i]$、且不小于上一位（首位则不小于 $1$）的数字，并加上对应后缀的方案数。若 $\textit{digits}[i]$ 已经小于上一位，这条前缀不可能再变回非递减，停止。若一直没有下降，最后把 $x$ 本身加上。
 
 区间 $[l,r]$ 的答案是 $\textit{count}(r)-\textit{count}(l)$， $l$ 本身非递减时再加 $1$，然后对 $10^9+7$ 取模。
 
@@ -104,11 +104,11 @@ class Solution:
     def countNumbers(self, l: str, r: str, b: int) -> int:
         MOD = 1_000_000_007
 
-        C = [[0] * 12 for _ in range(405)]
+        c = [[0] * 12 for _ in range(405)]
         for i in range(401):
-            C[i][0] = 1
+            c[i][0] = 1
             for j in range(1, min(i, 11) + 1):
-                C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD
+                c[i][j] = (c[i - 1][j - 1] + c[i - 1][j]) % MOD
 
         def to_base_b(s: str) -> list[int]:
             val = int(s)
@@ -118,42 +118,42 @@ class Solution:
                 val //= b
             return res[::-1]
 
-        def count_valid_up_to(X: list[int]) -> int:
-            m = len(X)
+        def count_valid_up_to(digits: list[int]) -> int:
+            m = len(digits)
             ans = 0
 
-            for L in range(1, m):
+            for length in range(1, m):
                 for d in range(1, b):
-                    rem = L - 1
+                    rem = length - 1
                     k = b - d
-                    ans = (ans + C[rem + k - 1][k - 1]) % MOD
+                    ans = (ans + c[rem + k - 1][k - 1]) % MOD
 
             for i in range(m):
-                low = 1 if i == 0 else X[i - 1]
-                high = X[i] - 1
+                low = 1 if i == 0 else digits[i - 1]
+                high = digits[i] - 1
                 for d in range(low, high + 1):
                     rem = m - 1 - i
                     k = b - d
-                    ans = (ans + C[rem + k - 1][k - 1]) % MOD
+                    ans = (ans + c[rem + k - 1][k - 1]) % MOD
 
-                if i > 0 and X[i] < X[i - 1]:
+                if i > 0 and digits[i] < digits[i - 1]:
                     break
                 if i == m - 1:
                     ans = (ans + 1) % MOD
 
             return ans
 
-        def is_valid(X: list[int]) -> bool:
-            return all(X[i] >= X[i - 1] for i in range(1, len(X)))
+        def is_valid(digits: list[int]) -> bool:
+            return all(digits[i] >= digits[i - 1] for i in range(1, len(digits)))
 
         dl = to_base_b(l)
         dr = to_base_b(r)
 
         right = count_valid_up_to(dr)
         left = count_valid_up_to(dl)
-        valid_l = 1 if is_valid(dl) else 0
+        valid_left = 1 if is_valid(dl) else 0
 
-        return (right - left + valid_l + MOD) % MOD
+        return (right - left + valid_left + MOD) % MOD
 ```
 
 #### Java
@@ -161,13 +161,13 @@ class Solution:
 ```java
 class Solution {
     private static final int MOD = 1_000_000_007;
-    private final int[][] C = new int[405][12];
+    private final int[][] c = new int[405][12];
 
     private void initComb() {
         for (int i = 0; i <= 400; i++) {
-            C[i][0] = 1;
+            c[i][0] = 1;
             for (int j = 1; j <= Math.min(i, 11); j++) {
-                C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD;
+                c[i][j] = (c[i - 1][j - 1] + c[i - 1][j]) % MOD;
             }
         }
     }
@@ -199,27 +199,27 @@ class Solution {
         return res;
     }
 
-    private int countValidUpTo(int[] X, int b) {
-        int m = X.length;
+    private int countValidUpTo(int[] digits, int b) {
+        int m = digits.length;
         long ans = 0;
 
-        for (int L = 1; L < m; L++) {
+        for (int length = 1; length < m; length++) {
             for (int d = 1; d < b; d++) {
-                int rem = L - 1;
+                int rem = length - 1;
                 int k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
         }
 
         for (int i = 0; i < m; i++) {
-            int low = (i == 0) ? 1 : X[i - 1];
-            int high = X[i] - 1;
+            int low = (i == 0) ? 1 : digits[i - 1];
+            int high = digits[i] - 1;
             for (int d = low; d <= high; d++) {
                 int rem = m - 1 - i;
                 int k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
-            if (i > 0 && X[i] < X[i - 1]) {
+            if (i > 0 && digits[i] < digits[i - 1]) {
                 break;
             }
             if (i == m - 1) {
@@ -230,9 +230,9 @@ class Solution {
         return (int) ans;
     }
 
-    private boolean isValid(int[] X) {
-        for (int i = 1; i < X.length; i++) {
-            if (X[i] < X[i - 1]) return false;
+    private boolean isValid(int[] digits) {
+        for (int i = 1; i < digits.length; i++) {
+            if (digits[i] < digits[i - 1]) return false;
         }
         return true;
     }
@@ -245,9 +245,9 @@ class Solution {
 
         int right = countValidUpTo(dr, b);
         int left = countValidUpTo(dl, b);
-        int validL = isValid(dl) ? 1 : 0;
+        int validLeft = isValid(dl) ? 1 : 0;
 
-        return (int) (((long) right - left + validL + MOD) % MOD);
+        return (int) (((long) right - left + validLeft + MOD) % MOD);
     }
 }
 ```
@@ -257,13 +257,13 @@ class Solution {
 ```cpp
 class Solution {
     static const int MOD = 1e9 + 7;
-    int C[405][12];
+    int c[405][12];
 
     void initComb() {
         for (int i = 0; i <= 400; ++i) {
-            C[i][0] = 1;
+            c[i][0] = 1;
             for (int j = 1; j <= min(i, 11); ++j) {
-                C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD;
+                c[i][j] = (c[i - 1][j - 1] + c[i - 1][j]) % MOD;
             }
         }
     }
@@ -289,27 +289,27 @@ class Solution {
         return res;
     }
 
-    int countValidUpTo(const vector<int>& X, int b) {
-        int m = X.size();
+    int countValidUpTo(const vector<int>& digits, int b) {
+        int m = digits.size();
         long long ans = 0;
 
-        for (int L = 1; L < m; ++L) {
+        for (int length = 1; length < m; ++length) {
             for (int d = 1; d < b; ++d) {
-                int rem = L - 1;
+                int rem = length - 1;
                 int k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
         }
 
         for (int i = 0; i < m; ++i) {
-            int low = (i == 0) ? 1 : X[i - 1];
-            int high = X[i] - 1;
+            int low = (i == 0) ? 1 : digits[i - 1];
+            int high = digits[i] - 1;
             for (int d = low; d <= high; ++d) {
                 int rem = m - 1 - i;
                 int k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
-            if (i > 0 && X[i] < X[i - 1]) {
+            if (i > 0 && digits[i] < digits[i - 1]) {
                 break;
             }
             if (i == m - 1) {
@@ -320,9 +320,9 @@ class Solution {
         return ans;
     }
 
-    bool isValid(const vector<int>& X) {
-        for (size_t i = 1; i < X.size(); ++i) {
-            if (X[i] < X[i - 1]) return false;
+    bool isValid(const vector<int>& digits) {
+        for (size_t i = 1; i < digits.size(); ++i) {
+            if (digits[i] < digits[i - 1]) return false;
         }
         return true;
     }
@@ -336,9 +336,9 @@ public:
 
         int right = countValidUpTo(dr, b);
         int left = countValidUpTo(dl, b);
-        int validL = isValid(dl) ? 1 : 0;
+        int validLeft = isValid(dl) ? 1 : 0;
 
-        return (right - left + validL + MOD) % MOD;
+        return (right - left + validLeft + MOD) % MOD;
     }
 };
 ```
@@ -349,15 +349,15 @@ public:
 func countNumbers(l string, r string, b int) int {
 	const MOD = 1_000_000_007
 
-	C := make([][12]int, 405)
+	c := make([][12]int, 405)
 	for i := 0; i <= 400; i++ {
-		C[i][0] = 1
+		c[i][0] = 1
 		limit := i
 		if limit > 11 {
 			limit = 11
 		}
 		for j := 1; j <= limit; j++ {
-			C[i][j] = (C[i-1][j-1] + C[i-1][j]) % MOD
+			c[i][j] = (c[i-1][j-1] + c[i-1][j]) % MOD
 		}
 	}
 
@@ -389,30 +389,30 @@ func countNumbers(l string, r string, b int) int {
 		return res
 	}
 
-	countValidUpTo := func(X []int) int {
-		m := len(X)
+	countValidUpTo := func(digits []int) int {
+		m := len(digits)
 		ans := 0
 
-		for L := 1; L < m; L++ {
+		for length := 1; length < m; length++ {
 			for d := 1; d < b; d++ {
-				rem := L - 1
+				rem := length - 1
 				k := b - d
-				ans = (ans + C[rem+k-1][k-1]) % MOD
+				ans = (ans + c[rem+k-1][k-1]) % MOD
 			}
 		}
 
 		for i := 0; i < m; i++ {
 			low := 1
 			if i > 0 {
-				low = X[i-1]
+				low = digits[i-1]
 			}
-			high := X[i] - 1
+			high := digits[i] - 1
 			for d := low; d <= high; d++ {
 				rem := m - 1 - i
 				k := b - d
-				ans = (ans + C[rem+k-1][k-1]) % MOD
+				ans = (ans + c[rem+k-1][k-1]) % MOD
 			}
-			if i > 0 && X[i] < X[i-1] {
+			if i > 0 && digits[i] < digits[i-1] {
 				break
 			}
 			if i == m-1 {
@@ -423,9 +423,9 @@ func countNumbers(l string, r string, b int) int {
 		return ans
 	}
 
-	isValid := func(X []int) bool {
-		for i := 1; i < len(X); i++ {
-			if X[i] < X[i-1] {
+	isValid := func(digits []int) bool {
+		for i := 1; i < len(digits); i++ {
+			if digits[i] < digits[i-1] {
 				return false
 			}
 		}
@@ -437,12 +437,12 @@ func countNumbers(l string, r string, b int) int {
 
 	right := countValidUpTo(dr)
 	left := countValidUpTo(dl)
-	validL := 0
+	validLeft := 0
 	if isValid(dl) {
-		validL = 1
+		validLeft = 1
 	}
 
-	return (right - left + validL + MOD) % MOD
+	return (right - left + validLeft + MOD) % MOD
 }
 ```
 
@@ -452,12 +452,12 @@ func countNumbers(l string, r string, b int) int {
 function countNumbers(l: string, r: string, b: number): number {
     const MOD = 1_000_000_007;
 
-    const C: Int32Array[] = Array.from({ length: 405 }, () => new Int32Array(12));
+    const c: Int32Array[] = Array.from({ length: 405 }, () => new Int32Array(12));
     for (let i = 0; i <= 400; i++) {
-        C[i][0] = 1;
+        c[i][0] = 1;
         const limit = Math.min(i, 11);
         for (let j = 1; j <= limit; j++) {
-            C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD;
+            c[i][j] = (c[i - 1][j - 1] + c[i - 1][j]) % MOD;
         }
     }
 
@@ -473,27 +473,27 @@ function countNumbers(l: string, r: string, b: number): number {
         return res;
     }
 
-    function countValidUpTo(X: number[]): number {
-        const m = X.length;
+    function countValidUpTo(digits: number[]): number {
+        const m = digits.length;
         let ans = 0;
 
-        for (let L = 1; L < m; L++) {
+        for (let length = 1; length < m; length++) {
             for (let d = 1; d < b; d++) {
-                const rem = L - 1;
+                const rem = length - 1;
                 const k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
         }
 
         for (let i = 0; i < m; i++) {
-            const low = i === 0 ? 1 : X[i - 1];
-            const high = X[i] - 1;
+            const low = i === 0 ? 1 : digits[i - 1];
+            const high = digits[i] - 1;
             for (let d = low; d <= high; d++) {
                 const rem = m - 1 - i;
                 const k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
-            if (i > 0 && X[i] < X[i - 1]) {
+            if (i > 0 && digits[i] < digits[i - 1]) {
                 break;
             }
             if (i === m - 1) {
@@ -504,9 +504,9 @@ function countNumbers(l: string, r: string, b: number): number {
         return ans;
     }
 
-    function isValid(X: number[]): boolean {
-        for (let i = 1; i < X.length; i++) {
-            if (X[i] < X[i - 1]) return false;
+    function isValid(digits: number[]): boolean {
+        for (let i = 1; i < digits.length; i++) {
+            if (digits[i] < digits[i - 1]) return false;
         }
         return true;
     }
@@ -516,9 +516,9 @@ function countNumbers(l: string, r: string, b: number): number {
 
     const right = countValidUpTo(dr);
     const left = countValidUpTo(dl);
-    const validL = isValid(dl) ? 1 : 0;
+    const validLeft = isValid(dl) ? 1 : 0;
 
-    return (right - left + validL + MOD) % MOD;
+    return (right - left + validLeft + MOD) % MOD;
 }
 ```
 
@@ -534,12 +534,12 @@ function countNumbers(l: string, r: string, b: number): number {
 var countNumbers = function (l, r, b) {
     const MOD = 1000000007;
 
-    const C = Array.from({ length: 405 }, () => new Int32Array(12));
+    const c = Array.from({ length: 405 }, () => new Int32Array(12));
     for (let i = 0; i <= 400; i++) {
-        C[i][0] = 1;
+        c[i][0] = 1;
         const limit = Math.min(i, 11);
         for (let j = 1; j <= limit; j++) {
-            C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD;
+            c[i][j] = (c[i - 1][j - 1] + c[i - 1][j]) % MOD;
         }
     }
 
@@ -555,27 +555,27 @@ var countNumbers = function (l, r, b) {
         return res;
     }
 
-    function countValidUpTo(X) {
-        const m = X.length;
+    function countValidUpTo(digits) {
+        const m = digits.length;
         let ans = 0;
 
-        for (let L = 1; L < m; L++) {
+        for (let length = 1; length < m; length++) {
             for (let d = 1; d < b; d++) {
-                const rem = L - 1;
+                const rem = length - 1;
                 const k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
         }
 
         for (let i = 0; i < m; i++) {
-            const low = i === 0 ? 1 : X[i - 1];
-            const high = X[i] - 1;
+            const low = i === 0 ? 1 : digits[i - 1];
+            const high = digits[i] - 1;
             for (let d = low; d <= high; d++) {
                 const rem = m - 1 - i;
                 const k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
-            if (i > 0 && X[i] < X[i - 1]) {
+            if (i > 0 && digits[i] < digits[i - 1]) {
                 break;
             }
             if (i === m - 1) {
@@ -586,9 +586,9 @@ var countNumbers = function (l, r, b) {
         return ans;
     }
 
-    function isValid(X) {
-        for (let i = 1; i < X.length; i++) {
-            if (X[i] < X[i - 1]) return false;
+    function isValid(digits) {
+        for (let i = 1; i < digits.length; i++) {
+            if (digits[i] < digits[i - 1]) return false;
         }
         return true;
     }
@@ -598,9 +598,9 @@ var countNumbers = function (l, r, b) {
 
     const right = countValidUpTo(dr);
     const left = countValidUpTo(dl);
-    const validL = isValid(dl) ? 1 : 0;
+    const validLeft = isValid(dl) ? 1 : 0;
 
-    return (right - left + validL + MOD) % MOD;
+    return (right - left + validLeft + MOD) % MOD;
 };
 ```
 
@@ -609,13 +609,13 @@ var countNumbers = function (l, r, b) {
 ```cs
 public class Solution {
     private const int MOD = 1_000_000_007;
-    private readonly int[,] C = new int[405, 12];
+    private readonly int[,] c = new int[405, 12];
 
     private void InitComb() {
         for (int i = 0; i <= 400; i++) {
-            C[i, 0] = 1;
+            c[i, 0] = 1;
             for (int j = 1; j <= Math.Min(i, 11); j++) {
-                C[i, j] = (C[i - 1, j - 1] + C[i - 1, j]) % MOD;
+                c[i, j] = (c[i - 1, j - 1] + c[i - 1, j]) % MOD;
             }
         }
     }
@@ -643,27 +643,27 @@ public class Solution {
         return res.ToArray();
     }
 
-    private int CountValidUpTo(int[] X, int b) {
-        int m = X.Length;
+    private int CountValidUpTo(int[] digits, int b) {
+        int m = digits.Length;
         long ans = 0;
 
-        for (int L = 1; L < m; L++) {
+        for (int length = 1; length < m; length++) {
             for (int d = 1; d < b; d++) {
-                int rem = L - 1;
+                int rem = length - 1;
                 int k = b - d;
-                ans = (ans + C[rem + k - 1, k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1, k - 1]) % MOD;
             }
         }
 
         for (int i = 0; i < m; i++) {
-            int low = (i == 0) ? 1 : X[i - 1];
-            int high = X[i] - 1;
+            int low = (i == 0) ? 1 : digits[i - 1];
+            int high = digits[i] - 1;
             for (int d = low; d <= high; d++) {
                 int rem = m - 1 - i;
                 int k = b - d;
-                ans = (ans + C[rem + k - 1, k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1, k - 1]) % MOD;
             }
-            if (i > 0 && X[i] < X[i - 1]) {
+            if (i > 0 && digits[i] < digits[i - 1]) {
                 break;
             }
             if (i == m - 1) {
@@ -674,9 +674,9 @@ public class Solution {
         return (int)ans;
     }
 
-    private bool IsValid(int[] X) {
-        for (int i = 1; i < X.Length; i++) {
-            if (X[i] < X[i - 1]) return false;
+    private bool IsValid(int[] digits) {
+        for (int i = 1; i < digits.Length; i++) {
+            if (digits[i] < digits[i - 1]) return false;
         }
         return true;
     }
@@ -689,9 +689,9 @@ public class Solution {
 
         int right = CountValidUpTo(dr, b);
         int left = CountValidUpTo(dl, b);
-        int validL = IsValid(dl) ? 1 : 0;
+        int validLeft = IsValid(dl) ? 1 : 0;
 
-        return (int)(((long)right - left + validL + MOD) % MOD);
+        return (int)(((long)right - left + validLeft + MOD) % MOD);
     }
 }
 ```

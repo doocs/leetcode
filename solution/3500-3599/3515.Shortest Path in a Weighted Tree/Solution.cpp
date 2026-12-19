@@ -5,24 +5,24 @@ public:
         vector<int> to(2 * n);
         vector<int> weight(2 * n);
         vector<int> nxt(2 * n);
-        int edge_cnt = 0;
+        int edgeCnt = 0;
 
-        auto add_edge = [&](int u, int v, int w) {
-            to[edge_cnt] = v;
-            weight[edge_cnt] = w;
-            nxt[edge_cnt] = head[u];
-            head[u] = edge_cnt++;
+        auto addEdge = [&](int u, int v, int w) {
+            to[edgeCnt] = v;
+            weight[edgeCnt] = w;
+            nxt[edgeCnt] = head[u];
+            head[u] = edgeCnt++;
         };
 
         for (const auto& e : edges) {
-            add_edge(e[0], e[1], e[2]);
-            add_edge(e[1], e[0], e[2]);
+            addEdge(e[0], e[1], e[2]);
+            addEdge(e[1], e[0], e[2]);
         }
 
         vector<int> tin(n + 1), tout(n + 1), depth(n + 1), edgeWeight(n + 1), parent(n + 1);
         vector<int> initialDist(n + 1);
 
-        vector<int> curr_edge = head;
+        vector<int> currEdge = head;
         vector<int> stack;
         stack.reserve(n);
         stack.push_back(1);
@@ -31,9 +31,9 @@ public:
 
         while (!stack.empty()) {
             int u = stack.back();
-            int e = curr_edge[u];
+            int e = currEdge[u];
             if (e != -1) {
-                curr_edge[u] = nxt[e];
+                currEdge[u] = nxt[e];
                 int v = to[e];
                 int w = weight[e];
                 if (v != parent[u]) {
@@ -52,16 +52,16 @@ public:
 
         vector<int> bit(n + 2, 0);
 
-        auto bit_add = [&](int idx, int val) {
-            for (; idx <= n + 1; idx += idx & -idx) {
-                bit[idx] += val;
+        auto update = [&](int x, int delta) {
+            for (; x <= n + 1; x += x & -x) {
+                bit[x] += delta;
             }
         };
 
-        auto bit_query = [&](int idx) {
+        auto query = [&](int x) {
             int sum = 0;
-            for (; idx > 0; idx -= idx & -idx) {
-                sum += bit[idx];
+            for (; x > 0; x -= x & -x) {
+                sum += bit[x];
             }
             return sum;
         };
@@ -71,15 +71,15 @@ public:
 
         for (const auto& q : queries) {
             if (q[0] == 1) {
-                int u = q[1], v = q[2], w_new = q[3];
+                int u = q[1], v = q[2], wNew = q[3];
                 int c = (depth[u] > depth[v]) ? u : v;
-                int delta = w_new - edgeWeight[c];
-                edgeWeight[c] = w_new;
-                bit_add(tin[c], delta);
-                bit_add(tout[c] + 1, -delta);
+                int delta = wNew - edgeWeight[c];
+                edgeWeight[c] = wNew;
+                update(tin[c], delta);
+                update(tout[c] + 1, -delta);
             } else {
                 int x = q[1];
-                ans.push_back(initialDist[x] + bit_query(tin[x]));
+                ans.push_back(initialDist[x] + query(tin[x]));
             }
         }
 

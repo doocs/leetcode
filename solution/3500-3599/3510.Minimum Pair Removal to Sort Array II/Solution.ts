@@ -2,7 +2,7 @@ function minimumPairRemoval(nums: number[]): number {
     const n = nums.length;
     if (n <= 1) return 0;
 
-    const a = nums.slice();
+    const arr = nums.slice();
 
     const left = new Array<number>(n).fill(-1);
     const right = new Array<number>(n).fill(-1);
@@ -66,42 +66,42 @@ function minimumPairRemoval(nums: number[]): number {
 
     const heap = new MinHeap();
     for (let i = 0; i < n - 1; i++) {
-        heap.push([a[i] + a[i + 1], i]);
+        heap.push([arr[i] + arr[i + 1], i]);
     }
 
-    let rest = 0;
+    let inv = 0;
     for (let i = 0; i < n - 1; i++) {
-        if (a[i] > a[i + 1]) rest++;
+        if (arr[i] > arr[i + 1]) inv++;
     }
 
     let ans = 0;
 
-    while (rest > 0) {
+    while (inv > 0) {
         const [v, i] = heap.pop();
         const r = right[i];
 
         if (r === -1) continue;
         if (left[r] !== i) continue;
-        if (a[i] + a[r] !== v) continue;
+        if (arr[i] + arr[r] !== v) continue;
 
         const li = left[i];
         const rr = right[r];
 
-        if (li !== -1 && a[li] > a[i]) rest--;
-        if (a[i] > a[r]) rest--;
-        if (rr !== -1 && a[r] > a[rr]) rest--;
+        if (li !== -1 && arr[li] > arr[i]) inv--;
+        if (arr[i] > arr[r]) inv--;
+        if (rr !== -1 && arr[r] > arr[rr]) inv--;
 
-        a[i] = v;
+        arr[i] = v;
 
         right[i] = rr;
         if (rr !== -1) left[rr] = i;
         left[r] = right[r] = -1;
 
-        if (li !== -1 && a[li] > a[i]) rest++;
-        if (rr !== -1 && a[i] > a[rr]) rest++;
+        if (li !== -1 && arr[li] > arr[i]) inv++;
+        if (rr !== -1 && arr[i] > arr[rr]) inv++;
 
-        if (li !== -1) heap.push([a[li] + a[i], li]);
-        if (rr !== -1) heap.push([a[i] + a[rr], i]);
+        if (li !== -1) heap.push([arr[li] + arr[i], li]);
+        if (rr !== -1) heap.push([arr[i] + arr[rr], i]);
         ans++;
     }
 

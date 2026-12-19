@@ -1,15 +1,15 @@
 func countNumbers(l string, r string, b int) int {
 	const MOD = 1_000_000_007
 
-	C := make([][12]int, 405)
+	c := make([][12]int, 405)
 	for i := 0; i <= 400; i++ {
-		C[i][0] = 1
+		c[i][0] = 1
 		limit := i
 		if limit > 11 {
 			limit = 11
 		}
 		for j := 1; j <= limit; j++ {
-			C[i][j] = (C[i-1][j-1] + C[i-1][j]) % MOD
+			c[i][j] = (c[i-1][j-1] + c[i-1][j]) % MOD
 		}
 	}
 
@@ -41,30 +41,30 @@ func countNumbers(l string, r string, b int) int {
 		return res
 	}
 
-	countValidUpTo := func(X []int) int {
-		m := len(X)
+	countValidUpTo := func(digits []int) int {
+		m := len(digits)
 		ans := 0
 
-		for L := 1; L < m; L++ {
+		for length := 1; length < m; length++ {
 			for d := 1; d < b; d++ {
-				rem := L - 1
+				rem := length - 1
 				k := b - d
-				ans = (ans + C[rem+k-1][k-1]) % MOD
+				ans = (ans + c[rem+k-1][k-1]) % MOD
 			}
 		}
 
 		for i := 0; i < m; i++ {
 			low := 1
 			if i > 0 {
-				low = X[i-1]
+				low = digits[i-1]
 			}
-			high := X[i] - 1
+			high := digits[i] - 1
 			for d := low; d <= high; d++ {
 				rem := m - 1 - i
 				k := b - d
-				ans = (ans + C[rem+k-1][k-1]) % MOD
+				ans = (ans + c[rem+k-1][k-1]) % MOD
 			}
-			if i > 0 && X[i] < X[i-1] {
+			if i > 0 && digits[i] < digits[i-1] {
 				break
 			}
 			if i == m-1 {
@@ -75,9 +75,9 @@ func countNumbers(l string, r string, b int) int {
 		return ans
 	}
 
-	isValid := func(X []int) bool {
-		for i := 1; i < len(X); i++ {
-			if X[i] < X[i-1] {
+	isValid := func(digits []int) bool {
+		for i := 1; i < len(digits); i++ {
+			if digits[i] < digits[i-1] {
 				return false
 			}
 		}
@@ -89,10 +89,10 @@ func countNumbers(l string, r string, b int) int {
 
 	right := countValidUpTo(dr)
 	left := countValidUpTo(dl)
-	validL := 0
+	validLeft := 0
 	if isValid(dl) {
-		validL = 1
+		validLeft = 1
 	}
 
-	return (right - left + validL + MOD) % MOD
+	return (right - left + validLeft + MOD) % MOD
 }

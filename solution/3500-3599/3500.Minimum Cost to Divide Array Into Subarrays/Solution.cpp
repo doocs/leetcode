@@ -16,7 +16,7 @@ public:
             return dp[i] - prefC[i] * x;
         };
 
-        auto is_redundant = [&](int l1, int l2, int l3) {
+        auto isRedundant = [&](int l1, int l2, int l3) {
             __int128_t lhs = (__int128_t) (dp[l3] - dp[l2]) * (prefC[l2] - prefC[l1]);
             __int128_t rhs = (__int128_t) (dp[l2] - dp[l1]) * (prefC[l3] - prefC[l2]);
             return lhs <= rhs;
@@ -34,7 +34,7 @@ public:
             int best = q[head];
             dp[j] = prefN[j] * prefC[j] + (long long) k * prefC[n] + eval(best, x);
 
-            while (tail - head >= 2 && is_redundant(q[tail - 2], q[tail - 1], j)) {
+            while (tail - head >= 2 && isRedundant(q[tail - 2], q[tail - 1], j)) {
                 tail--;
             }
             q[tail++] = j;

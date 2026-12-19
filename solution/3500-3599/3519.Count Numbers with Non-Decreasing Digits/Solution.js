@@ -7,12 +7,12 @@
 var countNumbers = function (l, r, b) {
     const MOD = 1000000007;
 
-    const C = Array.from({ length: 405 }, () => new Int32Array(12));
+    const c = Array.from({ length: 405 }, () => new Int32Array(12));
     for (let i = 0; i <= 400; i++) {
-        C[i][0] = 1;
+        c[i][0] = 1;
         const limit = Math.min(i, 11);
         for (let j = 1; j <= limit; j++) {
-            C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % MOD;
+            c[i][j] = (c[i - 1][j - 1] + c[i - 1][j]) % MOD;
         }
     }
 
@@ -28,27 +28,27 @@ var countNumbers = function (l, r, b) {
         return res;
     }
 
-    function countValidUpTo(X) {
-        const m = X.length;
+    function countValidUpTo(digits) {
+        const m = digits.length;
         let ans = 0;
 
-        for (let L = 1; L < m; L++) {
+        for (let length = 1; length < m; length++) {
             for (let d = 1; d < b; d++) {
-                const rem = L - 1;
+                const rem = length - 1;
                 const k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
         }
 
         for (let i = 0; i < m; i++) {
-            const low = i === 0 ? 1 : X[i - 1];
-            const high = X[i] - 1;
+            const low = i === 0 ? 1 : digits[i - 1];
+            const high = digits[i] - 1;
             for (let d = low; d <= high; d++) {
                 const rem = m - 1 - i;
                 const k = b - d;
-                ans = (ans + C[rem + k - 1][k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1][k - 1]) % MOD;
             }
-            if (i > 0 && X[i] < X[i - 1]) {
+            if (i > 0 && digits[i] < digits[i - 1]) {
                 break;
             }
             if (i === m - 1) {
@@ -59,9 +59,9 @@ var countNumbers = function (l, r, b) {
         return ans;
     }
 
-    function isValid(X) {
-        for (let i = 1; i < X.length; i++) {
-            if (X[i] < X[i - 1]) return false;
+    function isValid(digits) {
+        for (let i = 1; i < digits.length; i++) {
+            if (digits[i] < digits[i - 1]) return false;
         }
         return true;
     }
@@ -71,7 +71,7 @@ var countNumbers = function (l, r, b) {
 
     const right = countValidUpTo(dr);
     const left = countValidUpTo(dl);
-    const validL = isValid(dl) ? 1 : 0;
+    const validLeft = isValid(dl) ? 1 : 0;
 
-    return (right - left + validL + MOD) % MOD;
+    return (right - left + validLeft + MOD) % MOD;
 };

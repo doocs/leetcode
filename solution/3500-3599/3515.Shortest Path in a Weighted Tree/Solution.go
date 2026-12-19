@@ -62,16 +62,16 @@ func treeQueries(n int, edges [][]int, queries [][]int) []int {
 
 	bit := make([]int, n+2)
 
-	bitAdd := func(idx, val int) {
-		for ; idx <= n+1; idx += idx & -idx {
-			bit[idx] += val
+	update := func(x, delta int) {
+		for ; x <= n+1; x += x & -x {
+			bit[x] += delta
 		}
 	}
 
-	bitQuery := func(idx int) int {
+	query := func(x int) int {
 		s := 0
-		for ; idx > 0; idx -= idx & -idx {
-			s += bit[idx]
+		for ; x > 0; x -= x & -x {
+			s += bit[x]
 		}
 		return s
 	}
@@ -86,11 +86,11 @@ func treeQueries(n int, edges [][]int, queries [][]int) []int {
 			}
 			delta := wNew - edgeWeight[c]
 			edgeWeight[c] = wNew
-			bitAdd(tin[c], delta)
-			bitAdd(tout[c]+1, -delta)
+			update(tin[c], delta)
+			update(tout[c]+1, -delta)
 		} else {
 			x := q[1]
-			ans = append(ans, initialDist[x]+bitQuery(tin[x]))
+			ans = append(ans, initialDist[x]+query(tin[x]))
 		}
 	}
 

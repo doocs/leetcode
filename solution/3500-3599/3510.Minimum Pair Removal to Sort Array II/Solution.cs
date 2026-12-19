@@ -1,141 +1,118 @@
-public class Node
-{
-    public long Value;
-    public int OriginalIndex;
-    public Node Previous;
-    public Node Next;
+public class Node {
+    public long val;
+    public int originalIndex;
+    public Node prev;
+    public Node next;
 
-    public Node(long value, int originalIndex)
-    {
-        this.Value = value;
-        this.OriginalIndex = originalIndex;
+    public Node(long val, int originalIndex) {
+        this.val = val;
+        this.originalIndex = originalIndex;
     }
 }
 
-public class Item : IComparable<Item>
-{
-    public Node FirstNode;
-    public Node SecondNode;
-    public long PairSum;
+public class Item : IComparable<Item> {
+    public Node first;
+    public Node second;
+    public long pairSum;
 
-    public Item(Node firstNode, Node secondNode, long pairSum)
-    {
-        this.FirstNode = firstNode;
-        this.SecondNode = secondNode;
-        this.PairSum = pairSum;
+    public Item(Node first, Node second, long pairSum) {
+        this.first = first;
+        this.second = second;
+        this.pairSum = pairSum;
     }
 
-    public int CompareTo(Item other)
-    {
-        if (PairSum == other.PairSum)
-        {
-            return FirstNode.OriginalIndex.CompareTo(other.FirstNode.OriginalIndex);
+    public int CompareTo(Item other) {
+        if (pairSum == other.pairSum) {
+            return first.originalIndex.CompareTo(other.first.originalIndex);
         }
-        return PairSum.CompareTo(other.PairSum);
+        return pairSum.CompareTo(other.pairSum);
     }
 }
 
-public class Solution
-{
-    public int MinimumPairRemoval(int[] InputNumbers)
-    {
-        var PriorityQueue = new PriorityQueue<Item, Item>();
-        bool[] IsMerged = new bool[InputNumbers.Length];
-        int InversionCount = 0;
-        int OperationCount = 0;
+public class Solution {
+    public int MinimumPairRemoval(int[] nums) {
+        var pq = new PriorityQueue<Item, Item>();
+        bool[] merged = new bool[nums.Length];
+        int inv = 0;
+        int ans = 0;
 
-        List<Node> NodeList = new List<Node>();
-        NodeList.Add(new Node(InputNumbers[0], 0));
+        var nodes = new List<Node>();
+        nodes.Add(new Node(nums[0], 0));
 
-        for (int Index = 1; Index < InputNumbers.Length; Index++)
-        {
-            NodeList.Add(new Node(InputNumbers[Index], Index));
+        for (int i = 1; i < nums.Length; i++) {
+            nodes.Add(new Node(nums[i], i));
 
-            NodeList[Index - 1].Next = NodeList[Index];
-            NodeList[Index].Previous = NodeList[Index - 1];
+            nodes[i - 1].next = nodes[i];
+            nodes[i].prev = nodes[i - 1];
 
-            var NewItem = new Item(NodeList[Index - 1], NodeList[Index], NodeList[Index - 1].Value + NodeList[Index].Value);
-            PriorityQueue.Enqueue(NewItem, NewItem);
+            var item = new Item(nodes[i - 1], nodes[i], nodes[i - 1].val + nodes[i].val);
+            pq.Enqueue(item, item);
 
-            if (InputNumbers[Index - 1] > InputNumbers[Index])
-            {
-                InversionCount++;
+            if (nums[i - 1] > nums[i]) {
+                inv++;
             }
         }
 
-        while (InversionCount > 0)
-        {
-            if (PriorityQueue.Count == 0)
-            {
+        while (inv > 0) {
+            if (pq.Count == 0) {
                 break;
             }
 
-            var CurrentItem = PriorityQueue.Dequeue();
-            Node First = CurrentItem.FirstNode;
-            Node Second = CurrentItem.SecondNode;
-            long CurrentSum = CurrentItem.PairSum;
+            var cur = pq.Dequeue();
+            Node first = cur.first;
+            Node second = cur.second;
+            long s = cur.pairSum;
 
-            if (IsMerged[First.OriginalIndex] || IsMerged[Second.OriginalIndex] || First.Value + Second.Value != CurrentSum)
-            {
+            if (merged[first.originalIndex] || merged[second.originalIndex] || first.val + second.val != s) {
                 continue;
             }
 
-            OperationCount++;
+            ans++;
 
-            if (First.Value > Second.Value)
-            {
-                InversionCount--;
+            if (first.val > second.val) {
+                inv--;
             }
 
-            Node PreviousNode = First.Previous;
-            Node NextNode = Second.Next;
+            Node prev = first.prev;
+            Node next = second.next;
 
-            First.Next = NextNode;
-            if (NextNode != null)
-            {
-                NextNode.Previous = First;
+            first.next = next;
+            if (next != null) {
+                next.prev = first;
             }
 
-            if (PreviousNode != null)
-            {
-                bool WasInverted = PreviousNode.Value > First.Value;
-                bool IsInverted = PreviousNode.Value > CurrentSum;
+            if (prev != null) {
+                bool wasInv = prev.val > first.val;
+                bool isInv = prev.val > s;
 
-                if (WasInverted && !IsInverted)
-                {
-                    InversionCount--;
-                }
-                else if (!WasInverted && IsInverted)
-                {
-                    InversionCount++;
+                if (wasInv && !isInv) {
+                    inv--;
+                } else if (!wasInv && isInv) {
+                    inv++;
                 }
 
-                var LeftItem = new Item(PreviousNode, First, PreviousNode.Value + CurrentSum);
-                PriorityQueue.Enqueue(LeftItem, LeftItem);
+                var leftItem = new Item(prev, first, prev.val + s);
+                pq.Enqueue(leftItem, leftItem);
             }
 
-            if (NextNode != null)
-            {
-                bool WasInverted = Second.Value > NextNode.Value;
-                bool IsInverted = CurrentSum > NextNode.Value;
+            if (next != null) {
+                bool wasInv = second.val > next.val;
+                bool isInv = s > next.val;
 
-                if (WasInverted && !IsInverted)
-                {
-                    InversionCount--;
-                }
-                else if (!WasInverted && IsInverted)
-                {
-                    InversionCount++;
+                if (wasInv && !isInv) {
+                    inv--;
+                } else if (!wasInv && isInv) {
+                    inv++;
                 }
 
-                var RightItem = new Item(First, NextNode, CurrentSum + NextNode.Value);
-                PriorityQueue.Enqueue(RightItem, RightItem);
+                var rightItem = new Item(first, next, s + next.val);
+                pq.Enqueue(rightItem, rightItem);
             }
 
-            First.Value = CurrentSum;
-            IsMerged[Second.OriginalIndex] = true;
+            first.val = s;
+            merged[second.originalIndex] = true;
         }
 
-        return OperationCount;
+        return ans;
     }
 }

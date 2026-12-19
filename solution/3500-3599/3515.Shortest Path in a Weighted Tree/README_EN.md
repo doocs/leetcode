@@ -197,16 +197,16 @@ class Solution:
 
         bit = [0] * (n + 2)
 
-        def bit_add(idx: int, val: int):
-            while idx <= n + 1:
-                bit[idx] += val
-                idx += idx & -idx
+        def update(x: int, delta: int):
+            while x <= n + 1:
+                bit[x] += delta
+                x += x & -x
 
-        def bit_query(idx: int) -> int:
+        def query(x: int) -> int:
             s = 0
-            while idx > 0:
-                s += bit[idx]
-                idx -= idx & -idx
+            while x > 0:
+                s += bit[x]
+                x -= x & -x
             return s
 
         ans = []
@@ -216,11 +216,11 @@ class Solution:
                 c = u if depth[u] > depth[v] else v
                 delta = w_new - edge_weight[c]
                 edge_weight[c] = w_new
-                bit_add(tin[c], delta)
-                bit_add(tout[c] + 1, -delta)
+                update(tin[c], delta)
+                update(tout[c] + 1, -delta)
             else:
                 x = q[1]
-                ans.append(initial_dist[x] + bit_query(tin[x]))
+                ans.append(initial_dist[x] + query(tin[x]))
 
         return ans
 ```
@@ -327,24 +327,24 @@ public:
         vector<int> to(2 * n);
         vector<int> weight(2 * n);
         vector<int> nxt(2 * n);
-        int edge_cnt = 0;
+        int edgeCnt = 0;
 
-        auto add_edge = [&](int u, int v, int w) {
-            to[edge_cnt] = v;
-            weight[edge_cnt] = w;
-            nxt[edge_cnt] = head[u];
-            head[u] = edge_cnt++;
+        auto addEdge = [&](int u, int v, int w) {
+            to[edgeCnt] = v;
+            weight[edgeCnt] = w;
+            nxt[edgeCnt] = head[u];
+            head[u] = edgeCnt++;
         };
 
         for (const auto& e : edges) {
-            add_edge(e[0], e[1], e[2]);
-            add_edge(e[1], e[0], e[2]);
+            addEdge(e[0], e[1], e[2]);
+            addEdge(e[1], e[0], e[2]);
         }
 
         vector<int> tin(n + 1), tout(n + 1), depth(n + 1), edgeWeight(n + 1), parent(n + 1);
         vector<int> initialDist(n + 1);
 
-        vector<int> curr_edge = head;
+        vector<int> currEdge = head;
         vector<int> stack;
         stack.reserve(n);
         stack.push_back(1);
@@ -353,9 +353,9 @@ public:
 
         while (!stack.empty()) {
             int u = stack.back();
-            int e = curr_edge[u];
+            int e = currEdge[u];
             if (e != -1) {
-                curr_edge[u] = nxt[e];
+                currEdge[u] = nxt[e];
                 int v = to[e];
                 int w = weight[e];
                 if (v != parent[u]) {
@@ -374,16 +374,16 @@ public:
 
         vector<int> bit(n + 2, 0);
 
-        auto bit_add = [&](int idx, int val) {
-            for (; idx <= n + 1; idx += idx & -idx) {
-                bit[idx] += val;
+        auto update = [&](int x, int delta) {
+            for (; x <= n + 1; x += x & -x) {
+                bit[x] += delta;
             }
         };
 
-        auto bit_query = [&](int idx) {
+        auto query = [&](int x) {
             int sum = 0;
-            for (; idx > 0; idx -= idx & -idx) {
-                sum += bit[idx];
+            for (; x > 0; x -= x & -x) {
+                sum += bit[x];
             }
             return sum;
         };
@@ -393,15 +393,15 @@ public:
 
         for (const auto& q : queries) {
             if (q[0] == 1) {
-                int u = q[1], v = q[2], w_new = q[3];
+                int u = q[1], v = q[2], wNew = q[3];
                 int c = (depth[u] > depth[v]) ? u : v;
-                int delta = w_new - edgeWeight[c];
-                edgeWeight[c] = w_new;
-                bit_add(tin[c], delta);
-                bit_add(tout[c] + 1, -delta);
+                int delta = wNew - edgeWeight[c];
+                edgeWeight[c] = wNew;
+                update(tin[c], delta);
+                update(tout[c] + 1, -delta);
             } else {
                 int x = q[1];
-                ans.push_back(initialDist[x] + bit_query(tin[x]));
+                ans.push_back(initialDist[x] + query(tin[x]));
             }
         }
 
@@ -416,18 +416,18 @@ public:
 #include <stdlib.h>
 #include <string.h>
 
-static void bit_add(int* bit, int n, int idx, int val) {
-    while (idx <= n) {
-        bit[idx] += val;
-        idx += idx & -idx;
+static void update(int* bit, int n, int x, int delta) {
+    while (x <= n) {
+        bit[x] += delta;
+        x += x & -x;
     }
 }
 
-static int bit_query(const int* bit, int idx) {
+static int query(const int* bit, int x) {
     int s = 0;
-    while (idx > 0) {
-        s += bit[idx];
-        idx -= idx & -idx;
+    while (x > 0) {
+        s += bit[x];
+        x -= x & -x;
     }
     return s;
 }
@@ -442,28 +442,28 @@ int* treeQueries(int n, int** edges, int edgesSize, int* edgesColSize, int** que
         head[i] = -1;
     }
 
-    int edge_cnt = 0;
+    int edgeCnt = 0;
     for (int i = 0; i < edgesSize; ++i) {
         int u = edges[i][0], v = edges[i][1], w = edges[i][2];
-        to[edge_cnt] = v;
-        weight[edge_cnt] = w;
-        nxt[edge_cnt] = head[u];
-        head[u] = edge_cnt++;
+        to[edgeCnt] = v;
+        weight[edgeCnt] = w;
+        nxt[edgeCnt] = head[u];
+        head[u] = edgeCnt++;
 
-        to[edge_cnt] = u;
-        weight[edge_cnt] = w;
-        nxt[edge_cnt] = head[v];
-        head[v] = edge_cnt++;
+        to[edgeCnt] = u;
+        weight[edgeCnt] = w;
+        nxt[edgeCnt] = head[v];
+        head[v] = edgeCnt++;
     }
 
     int* tin = (int*) calloc(n + 1, sizeof(int));
     int* tout = (int*) calloc(n + 1, sizeof(int));
     int* depth = (int*) calloc(n + 1, sizeof(int));
-    int* edge_weight = (int*) calloc(n + 1, sizeof(int));
+    int* edgeWeight = (int*) calloc(n + 1, sizeof(int));
     int* parent = (int*) calloc(n + 1, sizeof(int));
-    int* initial_dist = (int*) calloc(n + 1, sizeof(int));
-    int* curr_edge = (int*) malloc((n + 1) * sizeof(int));
-    memcpy(curr_edge, head, (n + 1) * sizeof(int));
+    int* initialDist = (int*) calloc(n + 1, sizeof(int));
+    int* currEdge = (int*) malloc((n + 1) * sizeof(int));
+    memcpy(currEdge, head, (n + 1) * sizeof(int));
 
     int* stack = (int*) malloc((n + 1) * sizeof(int));
     int top = 0;
@@ -473,15 +473,15 @@ int* treeQueries(int n, int** edges, int edgesSize, int* edgesColSize, int** que
 
     while (top >= 0) {
         int u = stack[top];
-        int e = curr_edge[u];
+        int e = currEdge[u];
         if (e != -1) {
-            curr_edge[u] = nxt[e];
+            currEdge[u] = nxt[e];
             int v = to[e];
             if (v != parent[u]) {
                 parent[v] = u;
                 depth[v] = depth[u] + 1;
-                edge_weight[v] = weight[e];
-                initial_dist[v] = initial_dist[u] + weight[e];
+                edgeWeight[v] = weight[e];
+                initialDist[v] = initialDist[u] + weight[e];
                 ++timer;
                 tin[v] = timer;
                 stack[++top] = v;
@@ -494,23 +494,23 @@ int* treeQueries(int n, int** edges, int edgesSize, int* edgesColSize, int** que
 
     int* bit = (int*) calloc(n + 2, sizeof(int));
     int* ans = (int*) malloc((queriesSize > 0 ? queriesSize : 1) * sizeof(int));
-    int ans_size = 0;
+    int ansSize = 0;
 
     for (int qi = 0; qi < queriesSize; ++qi) {
         if (queries[qi][0] == 1) {
-            int u = queries[qi][1], v = queries[qi][2], w_new = queries[qi][3];
+            int u = queries[qi][1], v = queries[qi][2], wNew = queries[qi][3];
             int c = depth[u] > depth[v] ? u : v;
-            int delta = w_new - edge_weight[c];
-            edge_weight[c] = w_new;
-            bit_add(bit, n + 1, tin[c], delta);
-            bit_add(bit, n + 1, tout[c] + 1, -delta);
+            int delta = wNew - edgeWeight[c];
+            edgeWeight[c] = wNew;
+            update(bit, n + 1, tin[c], delta);
+            update(bit, n + 1, tout[c] + 1, -delta);
         } else {
             int x = queries[qi][1];
-            ans[ans_size++] = initial_dist[x] + bit_query(bit, tin[x]);
+            ans[ansSize++] = initialDist[x] + query(bit, tin[x]);
         }
     }
 
-    *returnSize = ans_size;
+    *returnSize = ansSize;
     free(head);
     free(to);
     free(weight);
@@ -518,10 +518,10 @@ int* treeQueries(int n, int** edges, int edgesSize, int* edgesColSize, int** que
     free(tin);
     free(tout);
     free(depth);
-    free(edge_weight);
+    free(edgeWeight);
     free(parent);
-    free(initial_dist);
-    free(curr_edge);
+    free(initialDist);
+    free(currEdge);
     free(stack);
     free(bit);
     return ans;
@@ -595,16 +595,16 @@ func treeQueries(n int, edges [][]int, queries [][]int) []int {
 
 	bit := make([]int, n+2)
 
-	bitAdd := func(idx, val int) {
-		for ; idx <= n+1; idx += idx & -idx {
-			bit[idx] += val
+	update := func(x, delta int) {
+		for ; x <= n+1; x += x & -x {
+			bit[x] += delta
 		}
 	}
 
-	bitQuery := func(idx int) int {
+	query := func(x int) int {
 		s := 0
-		for ; idx > 0; idx -= idx & -idx {
-			s += bit[idx]
+		for ; x > 0; x -= x & -x {
+			s += bit[x]
 		}
 		return s
 	}
@@ -619,11 +619,11 @@ func treeQueries(n int, edges [][]int, queries [][]int) []int {
 			}
 			delta := wNew - edgeWeight[c]
 			edgeWeight[c] = wNew
-			bitAdd(tin[c], delta)
-			bitAdd(tout[c]+1, -delta)
+			update(tin[c], delta)
+			update(tout[c]+1, -delta)
 		} else {
 			x := q[1]
-			ans = append(ans, initialDist[x]+bitQuery(tin[x]))
+			ans = append(ans, initialDist[x]+query(tin[x]))
 		}
 	}
 

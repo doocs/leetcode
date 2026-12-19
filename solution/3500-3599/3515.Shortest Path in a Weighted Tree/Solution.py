@@ -54,16 +54,16 @@ class Solution:
 
         bit = [0] * (n + 2)
 
-        def bit_add(idx: int, val: int):
-            while idx <= n + 1:
-                bit[idx] += val
-                idx += idx & -idx
+        def update(x: int, delta: int):
+            while x <= n + 1:
+                bit[x] += delta
+                x += x & -x
 
-        def bit_query(idx: int) -> int:
+        def query(x: int) -> int:
             s = 0
-            while idx > 0:
-                s += bit[idx]
-                idx -= idx & -idx
+            while x > 0:
+                s += bit[x]
+                x -= x & -x
             return s
 
         ans = []
@@ -73,10 +73,10 @@ class Solution:
                 c = u if depth[u] > depth[v] else v
                 delta = w_new - edge_weight[c]
                 edge_weight[c] = w_new
-                bit_add(tin[c], delta)
-                bit_add(tout[c] + 1, -delta)
+                update(tin[c], delta)
+                update(tout[c] + 1, -delta)
             else:
                 x = q[1]
-                ans.append(initial_dist[x] + bit_query(tin[x]))
+                ans.append(initial_dist[x] + query(tin[x]))
 
         return ans

@@ -1,12 +1,12 @@
 public class Solution {
     private const int MOD = 1_000_000_007;
-    private readonly int[,] C = new int[405, 12];
+    private readonly int[,] c = new int[405, 12];
 
     private void InitComb() {
         for (int i = 0; i <= 400; i++) {
-            C[i, 0] = 1;
+            c[i, 0] = 1;
             for (int j = 1; j <= Math.Min(i, 11); j++) {
-                C[i, j] = (C[i - 1, j - 1] + C[i - 1, j]) % MOD;
+                c[i, j] = (c[i - 1, j - 1] + c[i - 1, j]) % MOD;
             }
         }
     }
@@ -34,27 +34,27 @@ public class Solution {
         return res.ToArray();
     }
 
-    private int CountValidUpTo(int[] X, int b) {
-        int m = X.Length;
+    private int CountValidUpTo(int[] digits, int b) {
+        int m = digits.Length;
         long ans = 0;
 
-        for (int L = 1; L < m; L++) {
+        for (int length = 1; length < m; length++) {
             for (int d = 1; d < b; d++) {
-                int rem = L - 1;
+                int rem = length - 1;
                 int k = b - d;
-                ans = (ans + C[rem + k - 1, k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1, k - 1]) % MOD;
             }
         }
 
         for (int i = 0; i < m; i++) {
-            int low = (i == 0) ? 1 : X[i - 1];
-            int high = X[i] - 1;
+            int low = (i == 0) ? 1 : digits[i - 1];
+            int high = digits[i] - 1;
             for (int d = low; d <= high; d++) {
                 int rem = m - 1 - i;
                 int k = b - d;
-                ans = (ans + C[rem + k - 1, k - 1]) % MOD;
+                ans = (ans + c[rem + k - 1, k - 1]) % MOD;
             }
-            if (i > 0 && X[i] < X[i - 1]) {
+            if (i > 0 && digits[i] < digits[i - 1]) {
                 break;
             }
             if (i == m - 1) {
@@ -65,9 +65,9 @@ public class Solution {
         return (int)ans;
     }
 
-    private bool IsValid(int[] X) {
-        for (int i = 1; i < X.Length; i++) {
-            if (X[i] < X[i - 1]) return false;
+    private bool IsValid(int[] digits) {
+        for (int i = 1; i < digits.Length; i++) {
+            if (digits[i] < digits[i - 1]) return false;
         }
         return true;
     }
@@ -80,8 +80,8 @@ public class Solution {
 
         int right = CountValidUpTo(dr, b);
         int left = CountValidUpTo(dl, b);
-        int validL = IsValid(dl) ? 1 : 0;
+        int validLeft = IsValid(dl) ? 1 : 0;
 
-        return (int)(((long)right - left + validL + MOD) % MOD);
+        return (int)(((long)right - left + validLeft + MOD) % MOD);
     }
 }

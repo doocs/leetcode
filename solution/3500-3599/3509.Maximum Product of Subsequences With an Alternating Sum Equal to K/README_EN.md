@@ -413,11 +413,11 @@ class Solution {
 
     int maxPosProduct(const vector<int>& nums, int k, int limit) {
         vector<array<BS, 2>> mask(limit + 1);
-        vector<array<BS, 2>> to_add(limit + 1);
-        vector<bool> is_active(limit + 1, false);
+        vector<array<BS, 2>> toAdd(limit + 1);
+        vector<bool> isActive(limit + 1, false);
         vector<bool> touched(limit + 1, false);
-        vector<int> active_products;
-        vector<int> touched_products;
+        vector<int> activeProducts;
+        vector<int> touchedProducts;
 
         for (int x : nums) {
             if (x == 0) continue;
@@ -425,43 +425,43 @@ class Solution {
             if (x <= limit) {
                 if (!touched[x]) {
                     touched[x] = true;
-                    touched_products.push_back(x);
-                    to_add[x][0].reset();
-                    to_add[x][1].reset();
+                    touchedProducts.push_back(x);
+                    toAdd[x][0].reset();
+                    toAdd[x][1].reset();
                 }
-                to_add[x][1].set(OFFSET + x);
+                toAdd[x][1].set(OFFSET + x);
             }
 
-            for (int p : active_products) {
+            for (int p : activeProducts) {
                 int np = p * x;
                 if (np <= limit) {
                     if (!touched[np]) {
                         touched[np] = true;
-                        touched_products.push_back(np);
-                        to_add[np][0].reset();
-                        to_add[np][1].reset();
+                        touchedProducts.push_back(np);
+                        toAdd[np][0].reset();
+                        toAdd[np][1].reset();
                     }
-                    to_add[np][1] |= (mask[p][0] << x);
-                    to_add[np][0] |= (mask[p][1] >> x);
+                    toAdd[np][1] |= (mask[p][0] << x);
+                    toAdd[np][0] |= (mask[p][1] >> x);
                 }
             }
 
-            for (int np : touched_products) {
-                mask[np][0] |= to_add[np][0];
-                mask[np][1] |= to_add[np][1];
+            for (int np : touchedProducts) {
+                mask[np][0] |= toAdd[np][0];
+                mask[np][1] |= toAdd[np][1];
                 touched[np] = false;
-                if (!is_active[np]) {
-                    is_active[np] = true;
-                    active_products.push_back(np);
+                if (!isActive[np]) {
+                    isActive[np] = true;
+                    activeProducts.push_back(np);
                 }
             }
-            touched_products.clear();
+            touchedProducts.clear();
         }
 
-        int target_bit = OFFSET + k;
+        int targetBit = OFFSET + k;
         for (int p = limit; p >= 1; --p) {
-            if (is_active[p]) {
-                if (mask[p][0].test(target_bit) || mask[p][1].test(target_bit)) {
+            if (isActive[p]) {
+                if (mask[p][0].test(targetBit) || mask[p][1].test(targetBit)) {
                     return p;
                 }
             }
@@ -470,49 +470,49 @@ class Solution {
     }
 
     bool canMakeZero(const vector<int>& nums, int k) {
-        BS no_zero[2];
-        BS has_zero[2];
+        BS noZero[2];
+        BS hasZero[2];
 
         for (int x : nums) {
             if (x == 0) {
-                BS new_has0 = has_zero[0] | has_zero[1] | no_zero[1];
-                BS new_has1 = has_zero[1] | has_zero[0] | no_zero[0];
-                new_has1.set(OFFSET);
-                has_zero[0] = new_has0;
-                has_zero[1] = new_has1;
+                BS newHas0 = hasZero[0] | hasZero[1] | noZero[1];
+                BS newHas1 = hasZero[1] | hasZero[0] | noZero[0];
+                newHas1.set(OFFSET);
+                hasZero[0] = newHas0;
+                hasZero[1] = newHas1;
             } else {
-                BS add_no0 = no_zero[1] >> x;
-                BS add_no1 = (no_zero[0] << x);
-                add_no1.set(OFFSET + x);
+                BS addNo0 = noZero[1] >> x;
+                BS addNo1 = (noZero[0] << x);
+                addNo1.set(OFFSET + x);
 
-                BS add_has0 = has_zero[1] >> x;
-                BS add_has1 = has_zero[0] << x;
+                BS addHas0 = hasZero[1] >> x;
+                BS addHas1 = hasZero[0] << x;
 
-                no_zero[0] |= add_no0;
-                no_zero[1] |= add_no1;
-                has_zero[0] |= add_has0;
-                has_zero[1] |= add_has1;
+                noZero[0] |= addNo0;
+                noZero[1] |= addNo1;
+                hasZero[0] |= addHas0;
+                hasZero[1] |= addHas1;
             }
         }
 
-        int target_bit = OFFSET + k;
-        return has_zero[0].test(target_bit) || has_zero[1].test(target_bit);
+        int targetBit = OFFSET + k;
+        return hasZero[0].test(targetBit) || hasZero[1].test(targetBit);
     }
 
 public:
     int maxProduct(vector<int>& nums, int k, int limit) {
-        int total_sum = 0;
-        bool has_zero = false;
+        int totalSum = 0;
+        bool hasZero = false;
         for (int x : nums) {
-            total_sum += x;
-            if (x == 0) has_zero = true;
+            totalSum += x;
+            if (x == 0) hasZero = true;
         }
-        if (abs(k) > total_sum) return -1;
+        if (abs(k) > totalSum) return -1;
 
-        int pos_ans = maxPosProduct(nums, k, limit);
-        if (pos_ans != -1) return pos_ans;
+        int posAns = maxPosProduct(nums, k, limit);
+        if (posAns != -1) return posAns;
 
-        if (has_zero && canMakeZero(nums, k)) {
+        if (hasZero && canMakeZero(nums, k)) {
             return 0;
         }
 
