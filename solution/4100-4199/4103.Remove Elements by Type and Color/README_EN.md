@@ -98,32 +98,251 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Stack
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> Deleting a finished group only exposes the two runs beside it, so the next deletion is still an adjacent run. Scanning the array again after every deletion is $O(n^2)$.
+>
+> An element whose group size is $1$ disappears as soon as it is read. A longer run is removed only when it reaches $\textit{groupSize}$, and that removal may complete the run underneath.
+>
+> A stack of type, color, and current length is enough. The stack is empty exactly when the whole array can be cleared.
+
+<!-- thinking:end -->
+
+Scan from left to right. An element with $\textit{groupSize}[t]=1$ is skipped. Otherwise, when the stack top has the same type and the same color, its count grows by one and the item is popped once the count reaches the required size. A different type or color pushes a new run of length $1$.
+
+The time complexity is $O(n)$, and the space complexity is $O(n)$, where $n$ is the length of $\textit{types}$.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def canRemoveAll(
+        self, types: list[int], colors: list[int], groupSize: list[int]
+    ) -> bool:
+        st = []  # stores [type, color, count]
 
+        for t, c in zip(types, colors):
+            req = groupSize[t]
+            if req == 1:
+                continue
+
+            if st and st[-1][0] == t and st[-1][1] == c:
+                st[-1][2] += 1
+                if st[-1][2] == req:
+                    st.pop()
+            else:
+                st.append([t, c, 1])
+
+        return not st
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public boolean canRemoveAll(int[] types, int[] colors, int[] groupSize) {
+        int n = types.length;
+        int[] stT = new int[n];
+        int[] stC = new int[n];
+        int[] stCnt = new int[n];
+        int top = -1;
 
+        for (int i = 0; i < n; i++) {
+            int t = types[i];
+            if (groupSize[t] == 1) continue;
+            int c = colors[i];
+
+            if (top >= 0 && stT[top] == t && stC[top] == c) {
+                if (++stCnt[top] == groupSize[t]) {
+                    top--;
+                }
+            } else {
+                top++;
+                stT[top] = t;
+                stC[top] = c;
+                stCnt[top] = 1;
+            }
+        }
+
+        return top == -1;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+struct Element {
+    int t;
+    int c;
+    int cnt;
+};
 
+class Solution {
+public:
+    bool canRemoveAll(vector<int>& types, vector<int>& colors, vector<int>& groupSize) {
+        int n = types.size();
+        vector<Element> st(n);
+        int top = -1;
+
+        for (int i = 0; i < n; ++i) {
+            int t = types[i];
+            if (groupSize[t] == 1) continue;
+            int c = colors[i];
+
+            if (top >= 0 && st[top].t == t && st[top].c == c) {
+                if (++st[top].cnt == groupSize[t]) {
+                    --top;
+                }
+            } else {
+                ++top;
+                st[top] = {t, c, 1};
+            }
+        }
+
+        return top == -1;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func canRemoveAll(types []int, colors []int, groupSize []int) bool {
+	n := len(types)
+	type element struct {
+		t, c, cnt int
+	}
+	st := make([]element, n)
+	top := -1
 
+	for i := 0; i < n; i++ {
+		t := types[i]
+		if groupSize[t] == 1 {
+			continue
+		}
+		c := colors[i]
+
+		if top >= 0 && st[top].t == t && st[top].c == c {
+			st[top].cnt++
+			if st[top].cnt == groupSize[t] {
+				top--
+			}
+		} else {
+			top++
+			st[top] = element{t: t, c: c, cnt: 1}
+		}
+	}
+
+	return top == -1
+}
+```
+
+#### TypeScript
+
+```ts
+function canRemoveAll(types: number[], colors: number[], groupSize: number[]): boolean {
+    const n = types.length;
+    const stT = new Int32Array(n);
+    const stC = new Int32Array(n);
+    const stCnt = new Int32Array(n);
+    let top = -1;
+
+    for (let i = 0; i < n; i++) {
+        const t = types[i];
+        if (groupSize[t] === 1) continue;
+        const c = colors[i];
+
+        if (top >= 0 && stT[top] === t && stC[top] === c) {
+            if (++stCnt[top] === groupSize[t]) {
+                top--;
+            }
+        } else {
+            top++;
+            stT[top] = t;
+            stC[top] = c;
+            stCnt[top] = 1;
+        }
+    }
+
+    return top === -1;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {number[]} types
+ * @param {number[]} colors
+ * @param {number[]} groupSize
+ * @return {boolean}
+ */
+var canRemoveAll = function (types, colors, groupSize) {
+    const n = types.length;
+    const stT = new Int32Array(n);
+    const stC = new Int32Array(n);
+    const stCnt = new Int32Array(n);
+    let top = -1;
+
+    for (let i = 0; i < n; i++) {
+        const t = types[i];
+        if (groupSize[t] === 1) continue;
+        const c = colors[i];
+
+        if (top >= 0 && stT[top] === t && stC[top] === c) {
+            if (++stCnt[top] === groupSize[t]) {
+                top--;
+            }
+        } else {
+            top++;
+            stT[top] = t;
+            stC[top] = c;
+            stCnt[top] = 1;
+        }
+    }
+
+    return top === -1;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public bool CanRemoveAll(int[] types, int[] colors, int[] groupSize) {
+        int n = types.Length;
+        int[] stT = new int[n];
+        int[] stC = new int[n];
+        int[] stCnt = new int[n];
+        int top = -1;
+
+        for (int i = 0; i < n; i++) {
+            int t = types[i];
+            if (groupSize[t] == 1) continue;
+            int c = colors[i];
+
+            if (top >= 0 && stT[top] == t && stC[top] == c) {
+                if (++stCnt[top] == groupSize[t]) {
+                    top--;
+                }
+            } else {
+                top++;
+                stT[top] = t;
+                stC[top] = c;
+                stCnt[top] = 1;
+            }
+        }
+
+        return top == -1;
+    }
+}
 ```
 
 <!-- tabs:end -->

@@ -92,7 +92,7 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Dynamic Programming
 
 <!-- thinking:start -->
 
@@ -107,30 +107,477 @@ tags:
 > Modulo $10^9+7$. Values go up to $5000$, so sort candidates and use prefix sums to speed transitions.
 
 <!-- thinking:end -->
+
+If any digit sum is greater than $31$, the answer is $0$. Group every integer in $[0,5000]$ by its digit sum. Each group is sorted.
+
+$dp$ counts the ways to fill the prefix and end at a value in the previous group. Every value in the first group has $1$ way. Both groups are sorted, so the move to the next group uses one pointer: every previous value that is at most the current candidate is added into a running sum, modulo $10^9+7$. The answer is the sum of the last group.
+
+The time complexity is $O(n \times M+U)$, and the space complexity is $O(U)$, where $n$ is the length of $\textit{digitSum}$, $M$ is the number of integers with one digit sum, and $U=5001$.
+
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def countArrays(self, digitSum: list[int]) -> int:
+        MOD = 1_000_000_007
 
+        if any(d > 31 for d in digitSum):
+            return 0
+
+        nums_with_sum = [[] for _ in range(32)]
+        for i in range(5001):
+            s = 0
+            temp = i
+            while temp:
+                s += temp % 10
+                temp //= 10
+            nums_with_sum[s].append(i)
+
+        first = nums_with_sum[digitSum[0]]
+        if not first:
+            return 0
+
+        dp = [1] * len(first)
+
+        for i in range(1, len(digitSum)):
+            prev_nums = nums_with_sum[digitSum[i - 1]]
+            curr_nums = nums_with_sum[digitSum[i]]
+
+            if not curr_nums:
+                return 0
+
+            next_dp = [0] * len(curr_nums)
+            running_sum = 0
+            j = 0
+            prev_len = len(prev_nums)
+
+            for k in range(len(curr_nums)):
+                curr_val = curr_nums[k]
+                while j < prev_len and prev_nums[j] <= curr_val:
+                    running_sum += dp[j]
+                    if running_sum >= MOD:
+                        running_sum -= MOD
+                    j += 1
+                next_dp[k] = running_sum
+
+            if j == 0:
+                return 0
+
+            dp = next_dp
+
+        return sum(dp) % MOD
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public int countArrays(int[] digitSum) {
+        final int MOD = 1_000_000_007;
 
+        for (int d : digitSum) {
+            if (d > 31) return 0;
+        }
+
+        int[] count = new int[32];
+        for (int i = 0; i <= 5000; i++) {
+            int s = 0, temp = i;
+            while (temp > 0) {
+                s += temp % 10;
+                temp /= 10;
+            }
+            count[s]++;
+        }
+
+        int[][] numsWithSum = new int[32][];
+        for (int s = 0; s < 32; s++) {
+            numsWithSum[s] = new int[count[s]];
+        }
+
+        int[] ptr = new int[32];
+        for (int i = 0; i <= 5000; i++) {
+            int s = 0, temp = i;
+            while (temp > 0) {
+                s += temp % 10;
+                temp /= 10;
+            }
+            numsWithSum[s][ptr[s]++] = i;
+        }
+
+        int[] first = numsWithSum[digitSum[0]];
+        if (first.length == 0) return 0;
+
+        int[] dp = new int[first.length];
+        Arrays.fill(dp, 1);
+
+        for (int i = 1; i < digitSum.length; i++) {
+            int[] prevNums = numsWithSum[digitSum[i - 1]];
+            int[] currNums = numsWithSum[digitSum[i]];
+
+            if (currNums.length == 0) return 0;
+
+            int[] nextDp = new int[currNums.length];
+            int runningSum = 0;
+            int j = 0;
+
+            for (int k = 0; k < currNums.length; k++) {
+                while (j < prevNums.length && prevNums[j] <= currNums[k]) {
+                    runningSum += dp[j];
+                    if (runningSum >= MOD) runningSum -= MOD;
+                    j++;
+                }
+                nextDp[k] = runningSum;
+            }
+
+            if (j == 0) return 0;
+            dp = nextDp;
+        }
+
+        int total = 0;
+        for (int val : dp) {
+            total += val;
+            if (total >= MOD) total -= MOD;
+        }
+
+        return total;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    int countArrays(vector<int>& digitSum) {
+        const int MOD = 1e9 + 7;
 
+        for (int d : digitSum) {
+            if (d > 31) return 0;
+        }
+
+        vector<int> numsWithSum[32];
+        for (int i = 0; i <= 5000; ++i) {
+            int s = 0, temp = i;
+            while (temp > 0) {
+                s += temp % 10;
+                temp /= 10;
+            }
+            numsWithSum[s].push_back(i);
+        }
+
+        const auto& first = numsWithSum[digitSum[0]];
+        if (first.empty()) return 0;
+
+        vector<int> dp(first.size(), 1);
+
+        for (size_t i = 1; i < digitSum.size(); ++i) {
+            const auto& prevNums = numsWithSum[digitSum[i - 1]];
+            const auto& currNums = numsWithSum[digitSum[i]];
+
+            if (currNums.empty()) return 0;
+
+            vector<int> nextDp(currNums.size(), 0);
+            int runningSum = 0;
+            size_t j = 0;
+
+            for (size_t k = 0; k < currNums.size(); ++k) {
+                while (j < prevNums.size() && prevNums[j] <= currNums[k]) {
+                    runningSum += dp[j];
+                    if (runningSum >= MOD) runningSum -= MOD;
+                    j++;
+                }
+                nextDp[k] = runningSum;
+            }
+
+            if (j == 0) return 0;
+            dp = move(nextDp);
+        }
+
+        int total = 0;
+        for (int val : dp) {
+            total += val;
+            if (total >= MOD) total -= MOD;
+        }
+
+        return total;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func countArrays(digitSum []int) int {
+	const MOD = 1_000_000_007
 
+	for _, d := range digitSum {
+		if d > 31 {
+			return 0
+		}
+	}
+
+	numsWithSum := make([][]int, 32)
+	for i := 0; i <= 5000; i++ {
+		s, temp := 0, i
+		for temp > 0 {
+			s += temp % 10
+			temp /= 10
+		}
+		numsWithSum[s] = append(numsWithSum[s], i)
+	}
+
+	first := numsWithSum[digitSum[0]]
+	if len(first) == 0 {
+		return 0
+	}
+
+	dp := make([]int, len(first))
+	for i := range dp {
+		dp[i] = 1
+	}
+
+	for i := 1; i < len(digitSum); i++ {
+		prevNums := numsWithSum[digitSum[i-1]]
+		currNums := numsWithSum[digitSum[i]]
+
+		if len(currNums) == 0 {
+			return 0
+		}
+
+		nextDp := make([]int, len(currNums))
+		runningSum := 0
+		j := 0
+
+		for k := 0; k < len(currNums); k++ {
+			for j < len(prevNums) && prevNums[j] <= currNums[k] {
+				runningSum += dp[j]
+				if runningSum >= MOD {
+					runningSum -= MOD
+				}
+				j++
+			}
+			nextDp[k] = runningSum
+		}
+
+		if j == 0 {
+			return 0
+		}
+		dp = nextDp
+	}
+
+	total := 0
+	for _, val := range dp {
+		total += val
+		if total >= MOD {
+			total -= MOD
+		}
+	}
+
+	return total
+}
+```
+
+#### TypeScript
+
+```ts
+function countArrays(digitSum: number[]): number {
+    const MOD = 1_000_000_007;
+
+    for (let i = 0; i < digitSum.length; i++) {
+        if (digitSum[i] > 31) return 0;
+    }
+
+    const numsWithSum: number[][] = Array.from({ length: 32 }, () => []);
+    for (let i = 0; i <= 5000; i++) {
+        let s = 0,
+            temp = i;
+        while (temp > 0) {
+            s += temp % 10;
+            temp = Math.floor(temp / 10);
+        }
+        numsWithSum[s].push(i);
+    }
+
+    const first = numsWithSum[digitSum[0]];
+    if (first.length === 0) return 0;
+
+    let dp = new Int32Array(first.length);
+    dp.fill(1);
+
+    for (let i = 1; i < digitSum.length; i++) {
+        const prevNums = numsWithSum[digitSum[i - 1]];
+        const currNums = numsWithSum[digitSum[i]];
+
+        if (currNums.length === 0) return 0;
+
+        const nextDp = new Int32Array(currNums.length);
+        let runningSum = 0;
+        let j = 0;
+
+        for (let k = 0; k < currNums.length; k++) {
+            while (j < prevNums.length && prevNums[j] <= currNums[k]) {
+                runningSum += dp[j];
+                if (runningSum >= MOD) runningSum -= MOD;
+                j++;
+            }
+            nextDp[k] = runningSum;
+        }
+
+        if (j === 0) return 0;
+        dp = nextDp;
+    }
+
+    let total = 0;
+    for (let i = 0; i < dp.length; i++) {
+        total += dp[i];
+        if (total >= MOD) total -= MOD;
+    }
+
+    return total;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {number[]} digitSum
+ * @return {number}
+ */
+var countArrays = function (digitSum) {
+    const MOD = 1000000007;
+
+    for (let i = 0; i < digitSum.length; i++) {
+        if (digitSum[i] > 31) return 0;
+    }
+
+    const numsWithSum = Array.from({ length: 32 }, () => []);
+    for (let i = 0; i <= 5000; i++) {
+        let s = 0,
+            temp = i;
+        while (temp > 0) {
+            s += temp % 10;
+            temp = Math.floor(temp / 10);
+        }
+        numsWithSum[s].push(i);
+    }
+
+    const first = numsWithSum[digitSum[0]];
+    if (first.length === 0) return 0;
+
+    let dp = new Int32Array(first.length);
+    dp.fill(1);
+
+    for (let i = 1; i < digitSum.length; i++) {
+        const prevNums = numsWithSum[digitSum[i - 1]];
+        const currNums = numsWithSum[digitSum[i]];
+
+        if (currNums.length === 0) return 0;
+
+        const nextDp = new Int32Array(currNums.length);
+        let runningSum = 0;
+        let j = 0;
+
+        for (let k = 0; k < currNums.length; k++) {
+            while (j < prevNums.length && prevNums[j] <= currNums[k]) {
+                runningSum += dp[j];
+                if (runningSum >= MOD) runningSum -= MOD;
+                j++;
+            }
+            nextDp[k] = runningSum;
+        }
+
+        if (j === 0) return 0;
+        dp = nextDp;
+    }
+
+    let total = 0;
+    for (let i = 0; i < dp.length; i++) {
+        total += dp[i];
+        if (total >= MOD) total -= MOD;
+    }
+
+    return total;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public int CountArrays(int[] digitSum) {
+        const int MOD = 1_000_000_007;
+
+        foreach (int d in digitSum) {
+            if (d > 31) return 0;
+        }
+
+        int[] count = new int[32];
+        for (int i = 0; i <= 5000; i++) {
+            int s = 0, temp = i;
+            while (temp > 0) {
+                s += temp % 10;
+                temp /= 10;
+            }
+            count[s]++;
+        }
+
+        int[][] numsWithSum = new int[32][];
+        for (int s = 0; s < 32; s++) {
+            numsWithSum[s] = new int[count[s]];
+        }
+
+        int[] ptr = new int[32];
+        for (int i = 0; i <= 5000; i++) {
+            int s = 0, temp = i;
+            while (temp > 0) {
+                s += temp % 10;
+                temp /= 10;
+            }
+            numsWithSum[s][ptr[s]++] = i;
+        }
+
+        int[] first = numsWithSum[digitSum[0]];
+        if (first.Length == 0) return 0;
+
+        int[] dp = new int[first.Length];
+        Array.Fill(dp, 1);
+
+        for (int i = 1; i < digitSum.Length; i++) {
+            int[] prevNums = numsWithSum[digitSum[i - 1]];
+            int[] currNums = numsWithSum[digitSum[i]];
+
+            if (currNums.Length == 0) return 0;
+
+            int[] nextDp = new int[currNums.Length];
+            int runningSum = 0;
+            int j = 0;
+
+            for (int k = 0; k < currNums.Length; k++) {
+                while (j < prevNums.Length && prevNums[j] <= currNums[k]) {
+                    runningSum += dp[j];
+                    if (runningSum >= MOD) runningSum -= MOD;
+                    j++;
+                }
+                nextDp[k] = runningSum;
+            }
+
+            if (j == 0) return 0;
+            dp = nextDp;
+        }
+
+        int total = 0;
+        foreach (int val in dp) {
+            total += val;
+            if (total >= MOD) total -= MOD;
+        }
+
+        return total;
+    }
+}
 ```
 
 <!-- tabs:end -->

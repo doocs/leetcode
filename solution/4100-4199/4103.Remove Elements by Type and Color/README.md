@@ -100,32 +100,251 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：栈
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> 删掉一整组以后，露出来的仍然是相邻的两段，所以下一次能删的也是相邻段。每次删除都重新扫描是 $O(n^2)$。
+>
+> 组大小为 $1$ 的元素一读到就消失。更长的组要凑满 $\textit{groupSize}$ 才删，删掉以后还可能接着让前一段凑满。
+>
+> 栈里记下类型、颜色和已经连续出现的个数即可。栈空，当且仅当整个数组能被清空。
+
+<!-- thinking:end -->
+
+从左到右扫描。 $\textit{groupSize}[t]=1$ 的元素直接跳过。否则若栈顶的类型和颜色都相同，就把个数加一，凑满要求的长度就弹出。类型或颜色不同时，压入一个长度为 $1$ 的新段。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 是 $\textit{types}$ 的长度。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def canRemoveAll(
+        self, types: list[int], colors: list[int], groupSize: list[int]
+    ) -> bool:
+        st = []  # stores [type, color, count]
 
+        for t, c in zip(types, colors):
+            req = groupSize[t]
+            if req == 1:
+                continue
+
+            if st and st[-1][0] == t and st[-1][1] == c:
+                st[-1][2] += 1
+                if st[-1][2] == req:
+                    st.pop()
+            else:
+                st.append([t, c, 1])
+
+        return not st
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public boolean canRemoveAll(int[] types, int[] colors, int[] groupSize) {
+        int n = types.length;
+        int[] stT = new int[n];
+        int[] stC = new int[n];
+        int[] stCnt = new int[n];
+        int top = -1;
 
+        for (int i = 0; i < n; i++) {
+            int t = types[i];
+            if (groupSize[t] == 1) continue;
+            int c = colors[i];
+
+            if (top >= 0 && stT[top] == t && stC[top] == c) {
+                if (++stCnt[top] == groupSize[t]) {
+                    top--;
+                }
+            } else {
+                top++;
+                stT[top] = t;
+                stC[top] = c;
+                stCnt[top] = 1;
+            }
+        }
+
+        return top == -1;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+struct Element {
+    int t;
+    int c;
+    int cnt;
+};
 
+class Solution {
+public:
+    bool canRemoveAll(vector<int>& types, vector<int>& colors, vector<int>& groupSize) {
+        int n = types.size();
+        vector<Element> st(n);
+        int top = -1;
+
+        for (int i = 0; i < n; ++i) {
+            int t = types[i];
+            if (groupSize[t] == 1) continue;
+            int c = colors[i];
+
+            if (top >= 0 && st[top].t == t && st[top].c == c) {
+                if (++st[top].cnt == groupSize[t]) {
+                    --top;
+                }
+            } else {
+                ++top;
+                st[top] = {t, c, 1};
+            }
+        }
+
+        return top == -1;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func canRemoveAll(types []int, colors []int, groupSize []int) bool {
+	n := len(types)
+	type element struct {
+		t, c, cnt int
+	}
+	st := make([]element, n)
+	top := -1
 
+	for i := 0; i < n; i++ {
+		t := types[i]
+		if groupSize[t] == 1 {
+			continue
+		}
+		c := colors[i]
+
+		if top >= 0 && st[top].t == t && st[top].c == c {
+			st[top].cnt++
+			if st[top].cnt == groupSize[t] {
+				top--
+			}
+		} else {
+			top++
+			st[top] = element{t: t, c: c, cnt: 1}
+		}
+	}
+
+	return top == -1
+}
+```
+
+#### TypeScript
+
+```ts
+function canRemoveAll(types: number[], colors: number[], groupSize: number[]): boolean {
+    const n = types.length;
+    const stT = new Int32Array(n);
+    const stC = new Int32Array(n);
+    const stCnt = new Int32Array(n);
+    let top = -1;
+
+    for (let i = 0; i < n; i++) {
+        const t = types[i];
+        if (groupSize[t] === 1) continue;
+        const c = colors[i];
+
+        if (top >= 0 && stT[top] === t && stC[top] === c) {
+            if (++stCnt[top] === groupSize[t]) {
+                top--;
+            }
+        } else {
+            top++;
+            stT[top] = t;
+            stC[top] = c;
+            stCnt[top] = 1;
+        }
+    }
+
+    return top === -1;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {number[]} types
+ * @param {number[]} colors
+ * @param {number[]} groupSize
+ * @return {boolean}
+ */
+var canRemoveAll = function (types, colors, groupSize) {
+    const n = types.length;
+    const stT = new Int32Array(n);
+    const stC = new Int32Array(n);
+    const stCnt = new Int32Array(n);
+    let top = -1;
+
+    for (let i = 0; i < n; i++) {
+        const t = types[i];
+        if (groupSize[t] === 1) continue;
+        const c = colors[i];
+
+        if (top >= 0 && stT[top] === t && stC[top] === c) {
+            if (++stCnt[top] === groupSize[t]) {
+                top--;
+            }
+        } else {
+            top++;
+            stT[top] = t;
+            stC[top] = c;
+            stCnt[top] = 1;
+        }
+    }
+
+    return top === -1;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public bool CanRemoveAll(int[] types, int[] colors, int[] groupSize) {
+        int n = types.Length;
+        int[] stT = new int[n];
+        int[] stC = new int[n];
+        int[] stCnt = new int[n];
+        int top = -1;
+
+        for (int i = 0; i < n; i++) {
+            int t = types[i];
+            if (groupSize[t] == 1) continue;
+            int c = colors[i];
+
+            if (top >= 0 && stT[top] == t && stC[top] == c) {
+                if (++stCnt[top] == groupSize[t]) {
+                    top--;
+                }
+            } else {
+                top++;
+                stT[top] = t;
+                stC[top] = c;
+                stCnt[top] = 1;
+            }
+        }
+
+        return top == -1;
+    }
+}
 ```
 
 <!-- tabs:end -->

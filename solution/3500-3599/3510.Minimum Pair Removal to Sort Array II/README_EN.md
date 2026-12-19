@@ -371,6 +371,359 @@ func minimumPairRemoval(nums []int) (ans int) {
 }
 ```
 
+#### TypeScript
+
+```ts
+function minimumPairRemoval(nums: number[]): number {
+    const n = nums.length;
+    if (n <= 1) return 0;
+
+    const arr = nums.slice();
+
+    const left = new Array<number>(n).fill(-1);
+    const right = new Array<number>(n).fill(-1);
+
+    for (let i = 0; i < n; i++) {
+        left[i] = i - 1;
+        right[i] = i + 1 < n ? i + 1 : -1;
+    }
+
+    class MinHeap {
+        h: [number, number][];
+
+        constructor() {
+            this.h = [];
+        }
+        push(x: [number, number]) {
+            const h = this.h;
+            h.push(x);
+            let i = h.length - 1;
+            while (i > 0) {
+                const p = (i - 1) >> 1;
+                if (h[p][0] < h[i][0] || (h[p][0] === h[i][0] && h[p][1] <= h[i][1])) break;
+                [h[p], h[i]] = [h[i], h[p]];
+                i = p;
+            }
+        }
+        pop(): [number, number] {
+            const h = this.h;
+            const res = h[0];
+            const last = h.pop() as [number, number];
+            if (h.length) {
+                h[0] = last;
+                let i = 0;
+                while (true) {
+                    let l = i * 2 + 1,
+                        r = l + 1,
+                        s = i;
+
+                    if (
+                        l < h.length &&
+                        (h[l][0] < h[s][0] || (h[l][0] === h[s][0] && h[l][1] < h[s][1]))
+                    )
+                        s = l;
+                    if (
+                        r < h.length &&
+                        (h[r][0] < h[s][0] || (h[r][0] === h[s][0] && h[r][1] < h[s][1]))
+                    )
+                        s = r;
+
+                    if (s === i) break;
+                    [h[s], h[i]] = [h[i], h[s]];
+                    i = s;
+                }
+            }
+            return res;
+        }
+        size(): number {
+            return this.h.length;
+        }
+    }
+
+    const heap = new MinHeap();
+    for (let i = 0; i < n - 1; i++) {
+        heap.push([arr[i] + arr[i + 1], i]);
+    }
+
+    let inv = 0;
+    for (let i = 0; i < n - 1; i++) {
+        if (arr[i] > arr[i + 1]) inv++;
+    }
+
+    let ans = 0;
+
+    while (inv > 0) {
+        const [v, i] = heap.pop();
+        const r = right[i];
+
+        if (r === -1) continue;
+        if (left[r] !== i) continue;
+        if (arr[i] + arr[r] !== v) continue;
+
+        const li = left[i];
+        const rr = right[r];
+
+        if (li !== -1 && arr[li] > arr[i]) inv--;
+        if (arr[i] > arr[r]) inv--;
+        if (rr !== -1 && arr[r] > arr[rr]) inv--;
+
+        arr[i] = v;
+
+        right[i] = rr;
+        if (rr !== -1) left[rr] = i;
+        left[r] = right[r] = -1;
+
+        if (li !== -1 && arr[li] > arr[i]) inv++;
+        if (rr !== -1 && arr[i] > arr[rr]) inv++;
+
+        if (li !== -1) heap.push([arr[li] + arr[i], li]);
+        if (rr !== -1) heap.push([arr[i] + arr[rr], i]);
+        ans++;
+    }
+
+    return ans;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {number[]} nums
+ * @return {number}
+ */
+var minimumPairRemoval = function (nums) {
+    const n = nums.length;
+    if (n <= 1) return 0;
+
+    const arr = nums.slice();
+
+    const left = new Array(n).fill(-1);
+    const right = new Array(n).fill(-1);
+
+    for (let i = 0; i < n; i++) {
+        left[i] = i - 1;
+        right[i] = i + 1 < n ? i + 1 : -1;
+    }
+
+    class MinHeap {
+        constructor() {
+            this.h = [];
+        }
+        push(x) {
+            const h = this.h;
+            h.push(x);
+            let i = h.length - 1;
+            while (i > 0) {
+                const p = (i - 1) >> 1;
+                if (h[p][0] < h[i][0] || (h[p][0] === h[i][0] && h[p][1] <= h[i][1])) break;
+                [h[p], h[i]] = [h[i], h[p]];
+                i = p;
+            }
+        }
+        pop() {
+            const h = this.h;
+            const res = h[0];
+            const last = h.pop();
+            if (h.length) {
+                h[0] = last;
+                let i = 0;
+                while (true) {
+                    let l = i * 2 + 1,
+                        r = l + 1,
+                        s = i;
+
+                    if (
+                        l < h.length &&
+                        (h[l][0] < h[s][0] || (h[l][0] === h[s][0] && h[l][1] < h[s][1]))
+                    )
+                        s = l;
+                    if (
+                        r < h.length &&
+                        (h[r][0] < h[s][0] || (h[r][0] === h[s][0] && h[r][1] < h[s][1]))
+                    )
+                        s = r;
+
+                    if (s === i) break;
+                    [h[s], h[i]] = [h[i], h[s]];
+                    i = s;
+                }
+            }
+            return res;
+        }
+        size() {
+            return this.h.length;
+        }
+    }
+
+    const heap = new MinHeap();
+    for (let i = 0; i < n - 1; i++) {
+        heap.push([arr[i] + arr[i + 1], i]);
+    }
+
+    let inv = 0;
+    for (let i = 0; i < n - 1; i++) {
+        if (arr[i] > arr[i + 1]) inv++;
+    }
+
+    let ans = 0;
+
+    while (inv > 0) {
+        const [v, i] = heap.pop();
+        const r = right[i];
+
+        if (r === -1) continue;
+        if (left[r] !== i) continue;
+        if (arr[i] + arr[r] !== v) continue;
+
+        const li = left[i];
+        const rr = right[r];
+
+        if (li !== -1 && arr[li] > arr[i]) inv--;
+        if (arr[i] > arr[r]) inv--;
+        if (rr !== -1 && arr[r] > arr[rr]) inv--;
+
+        arr[i] = v;
+
+        right[i] = rr;
+        if (rr !== -1) left[rr] = i;
+        left[r] = right[r] = -1;
+
+        if (li !== -1 && arr[li] > arr[i]) inv++;
+        if (rr !== -1 && arr[i] > arr[rr]) inv++;
+
+        if (li !== -1) heap.push([arr[li] + arr[i], li]);
+        if (rr !== -1) heap.push([arr[i] + arr[rr], i]);
+        ans++;
+    }
+
+    return ans;
+};
+```
+
+#### C#
+
+```cs
+public class Node {
+    public long val;
+    public int originalIndex;
+    public Node prev;
+    public Node next;
+
+    public Node(long val, int originalIndex) {
+        this.val = val;
+        this.originalIndex = originalIndex;
+    }
+}
+
+public class Item : IComparable<Item> {
+    public Node first;
+    public Node second;
+    public long pairSum;
+
+    public Item(Node first, Node second, long pairSum) {
+        this.first = first;
+        this.second = second;
+        this.pairSum = pairSum;
+    }
+
+    public int CompareTo(Item other) {
+        if (pairSum == other.pairSum) {
+            return first.originalIndex.CompareTo(other.first.originalIndex);
+        }
+        return pairSum.CompareTo(other.pairSum);
+    }
+}
+
+public class Solution {
+    public int MinimumPairRemoval(int[] nums) {
+        var pq = new PriorityQueue<Item, Item>();
+        bool[] merged = new bool[nums.Length];
+        int inv = 0;
+        int ans = 0;
+
+        var nodes = new List<Node>();
+        nodes.Add(new Node(nums[0], 0));
+
+        for (int i = 1; i < nums.Length; i++) {
+            nodes.Add(new Node(nums[i], i));
+
+            nodes[i - 1].next = nodes[i];
+            nodes[i].prev = nodes[i - 1];
+
+            var item = new Item(nodes[i - 1], nodes[i], nodes[i - 1].val + nodes[i].val);
+            pq.Enqueue(item, item);
+
+            if (nums[i - 1] > nums[i]) {
+                inv++;
+            }
+        }
+
+        while (inv > 0) {
+            if (pq.Count == 0) {
+                break;
+            }
+
+            var cur = pq.Dequeue();
+            Node first = cur.first;
+            Node second = cur.second;
+            long s = cur.pairSum;
+
+            if (merged[first.originalIndex] || merged[second.originalIndex] || first.val + second.val != s) {
+                continue;
+            }
+
+            ans++;
+
+            if (first.val > second.val) {
+                inv--;
+            }
+
+            Node prev = first.prev;
+            Node next = second.next;
+
+            first.next = next;
+            if (next != null) {
+                next.prev = first;
+            }
+
+            if (prev != null) {
+                bool wasInv = prev.val > first.val;
+                bool isInv = prev.val > s;
+
+                if (wasInv && !isInv) {
+                    inv--;
+                } else if (!wasInv && isInv) {
+                    inv++;
+                }
+
+                var leftItem = new Item(prev, first, prev.val + s);
+                pq.Enqueue(leftItem, leftItem);
+            }
+
+            if (next != null) {
+                bool wasInv = second.val > next.val;
+                bool isInv = s > next.val;
+
+                if (wasInv && !isInv) {
+                    inv--;
+                } else if (!wasInv && isInv) {
+                    inv++;
+                }
+
+                var rightItem = new Item(first, next, s + next.val);
+                pq.Enqueue(rightItem, rightItem);
+            }
+
+            first.val = s;
+            merged[second.originalIndex] = true;
+        }
+
+        return ans;
+    }
+}
+```
+
 <!-- tabs:end -->
 
 <!-- solution:end -->

@@ -6,9 +6,8 @@ source: 第 526 场周赛 Q4
 tags:
     - 位运算
     - 树
-    - 深度优先搜索
     - 数组
-    - 动态规划
+    - 贪心
 ---
 
 <!-- problem:start -->
@@ -161,32 +160,353 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：贪心
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> 枚举路径是指数级的。边权至少为 $1$，一条平衡路径如果还含有更短的平衡子路径，就不可能是最优。
+>
+> 一条路径上各点异或以后， $1$ 的个数的奇偶等于这些点各自 $1$ 的个数的奇偶再异或。路径平衡，就是奇数点的个数为偶数。
+>
+> 因此最短的平衡路径只有两种：两端奇偶相同的一条边，或者在一个偶点会合、两端都是奇点的两条边。一遍扫描记下每个偶点上最便宜的边，再和后到的边配对。
+
+<!-- thinking:end -->
+
+$\textit{values}[u]$ 的奇偶取它的二进制中 $1$ 的个数的最低位。两端奇偶相同的边本身就是平衡路径，用它的代价更新答案。
+
+两端奇偶不同时，把边记在偶点上。这个偶点若已经有一条边，两条边的代价之和就是一条长度为 $2$ 的平衡路径。每个偶点只保留更便宜的那条，供以后配对。已经不可能改进答案的边直接跳过。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 是点数。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def minActivationCost(self, edges: list[list[int]], values: list[int]) -> int:
+        parity = [v.bit_count() & 1 for v in values]
 
+        INF = 2_000_000_001
+        best = [INF] * len(values)
+        ans = INF
+
+        for u, v, cost in edges:
+            if cost >= ans:
+                continue
+
+            pu = parity[u]
+            pv = parity[v]
+
+            if pu == pv:
+                ans = cost
+            else:
+                center = u if pu == 0 else v
+                b = best[center]
+                if b != INF:
+                    total = b + cost
+                    if total < ans:
+                        ans = total
+                if cost < b:
+                    best[center] = cost
+
+        return -1 if ans == INF else ans
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public int minActivationCost(int[][] edges, int[] values) {
+        int n = values.length;
+        byte[] parity = new byte[n];
+        for (int i = 0; i < n; i++) {
+            parity[i] = (byte) (Integer.bitCount(values[i]) & 1);
+        }
 
+        final int INF = 2_000_000_001;
+        int[] best = new int[n];
+        Arrays.fill(best, INF);
+        int ans = INF;
+
+        for (int[] edge : edges) {
+            int u = edge[0];
+            int v = edge[1];
+            int cost = edge[2];
+
+            if (cost >= ans) continue;
+
+            if (parity[u] == parity[v]) {
+                ans = cost;
+            } else {
+                int center = (parity[u] == 0) ? u : v;
+                int b = best[center];
+                if (b != INF) {
+                    ans = Math.min(ans, b + cost);
+                }
+                if (cost < b) {
+                    best[center] = cost;
+                }
+            }
+        }
+
+        return (ans == INF) ? -1 : ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    int minActivationCost(vector<vector<int>>& edges, vector<int>& values) {
+        int n = values.size();
+        vector<uint8_t> parity(n);
+        for (int i = 0; i < n; ++i) {
+            parity[i] = __builtin_parity(values[i]);
+        }
 
+        const int INF = 2000000001;
+        vector<int> best(n, INF);
+        int ans = INF;
+
+        for (const auto& edge : edges) {
+            int u = edge[0];
+            int v = edge[1];
+            int cost = edge[2];
+
+            if (cost >= ans) continue;
+
+            if (parity[u] == parity[v]) {
+                ans = cost;
+            } else {
+                int center = (parity[u] == 0) ? u : v;
+                int b = best[center];
+                if (b != INF) {
+                    ans = min(ans, b + cost);
+                }
+                if (cost < b) {
+                    best[center] = cost;
+                }
+            }
+        }
+
+        return (ans == INF) ? -1 : ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func minActivationCost(edges [][]int, values []int) int {
+	n := len(values)
+	parity := make([]byte, n)
+	for i, v := range values {
+		parity[i] = byte(bits.OnesCount(uint(v)) & 1)
+	}
 
+	const INF = 2000000001
+	best := make([]int, n)
+	for i := range best {
+		best[i] = INF
+	}
+
+	ans := INF
+
+	for _, e := range edges {
+		u, v, cost := e[0], e[1], e[2]
+		if cost >= ans {
+			continue
+		}
+
+		pu := parity[u]
+		pv := parity[v]
+
+		if pu == pv {
+			ans = cost
+		} else {
+			center := u
+			if pu != 0 {
+				center = v
+			}
+			b := best[center]
+			if b != INF {
+				if b+cost < ans {
+					ans = b + cost
+				}
+			}
+			if cost < b {
+				best[center] = cost
+			}
+		}
+	}
+
+	if ans == INF {
+		return -1
+	}
+	return ans
+}
+```
+
+#### TypeScript
+
+```ts
+function minActivationCost(edges: number[][], values: number[]): number {
+    const n = values.length;
+    const parity = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+        let x = values[i];
+        x ^= x >>> 16;
+        x ^= x >>> 8;
+        x ^= x >>> 4;
+        x ^= x >>> 2;
+        x ^= x >>> 1;
+        parity[i] = x & 1;
+    }
+
+    const INF = 2_000_000_001;
+    const best = new Int32Array(n);
+    best.fill(INF);
+
+    let ans = INF;
+
+    for (let i = 0; i < edges.length; i++) {
+        const u = edges[i][0];
+        const v = edges[i][1];
+        const cost = edges[i][2];
+
+        if (cost >= ans) continue;
+
+        const pu = parity[u];
+        const pv = parity[v];
+
+        if (pu === pv) {
+            ans = cost;
+        } else {
+            const center = pu === 0 ? u : v;
+            const b = best[center];
+            if (b !== INF) {
+                const total = b + cost;
+                if (total < ans) {
+                    ans = total;
+                }
+            }
+            if (cost < b) {
+                best[center] = cost;
+            }
+        }
+    }
+
+    return ans === INF ? -1 : ans;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {number[][]} edges
+ * @param {number[]} values
+ * @return {number}
+ */
+var minActivationCost = function (edges, values) {
+    const n = values.length;
+    const parity = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+        let x = values[i];
+        x ^= x >>> 16;
+        x ^= x >>> 8;
+        x ^= x >>> 4;
+        x ^= x >>> 2;
+        x ^= x >>> 1;
+        parity[i] = x & 1;
+    }
+
+    const INF = 2000000001;
+    const best = new Int32Array(n);
+    best.fill(INF);
+
+    let ans = INF;
+
+    for (let i = 0; i < edges.length; i++) {
+        const edge = edges[i];
+        const u = edge[0];
+        const v = edge[1];
+        const cost = edge[2];
+
+        if (cost >= ans) continue;
+
+        const pu = parity[u];
+        const pv = parity[v];
+
+        if (pu === pv) {
+            ans = cost;
+        } else {
+            const center = pu === 0 ? u : v;
+            const b = best[center];
+            if (b !== INF) {
+                const total = b + cost;
+                if (total < ans) {
+                    ans = total;
+                }
+            }
+            if (cost < b) {
+                best[center] = cost;
+            }
+        }
+    }
+
+    return ans === INF ? -1 : ans;
+};
+```
+
+#### C#
+
+```cs
+using System;
+using System.Numerics;
+
+public class Solution {
+    public int MinActivationCost(int[][] edges, int[] values) {
+        int n = values.Length;
+        byte[] parity = new byte[n];
+        for (int i = 0; i < n; i++) {
+            parity[i] = (byte)(BitOperations.PopCount((uint)values[i]) & 1);
+        }
+
+        const int INF = 2_000_000_001;
+        int[] best = new int[n];
+        Array.Fill(best, INF);
+        int ans = INF;
+
+        foreach (var edge in edges) {
+            int u = edge[0];
+            int v = edge[1];
+            int cost = edge[2];
+
+            if (cost >= ans) continue;
+
+            if (parity[u] == parity[v]) {
+                ans = cost;
+            } else {
+                int center = (parity[u] == 0) ? u : v;
+                int b = best[center];
+                if (b != INF) {
+                    ans = Math.Min(ans, b + cost);
+                }
+                if (cost < b) {
+                    best[center] = cost;
+                }
+            }
+        }
+
+        return ans == INF ? -1 : ans;
+    }
+}
 ```
 
 <!-- tabs:end -->

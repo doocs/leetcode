@@ -7,7 +7,6 @@ tags:
     - Tree
     - Depth-First Search
     - Binary Indexed Tree
-    - Segment Tree
     - Array
 ---
 
@@ -119,7 +118,7 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Binary Indexed Tree
 
 <!-- thinking:start -->
 
@@ -127,34 +126,795 @@ tags:
 >
 > Root-to-node distances change with edge updates, and $n,q \le 10^5$ forbid recomputing from the root. The path is unique, so $\textit{dist}(x)$ is the sum of edge weights on the root-to-$x$ path.
 >
-> On the Euler tour, updating an edge adds a value to a contiguous range; a query is a point read. A Fenwick tree or segment tree maintains it.
+> In entry-time order, updating an edge adds a value on the child's subtree, and a query is a point read. A Fenwick tree maintains the difference.
 
 <!-- thinking:end -->
+
+Root the tree at $1$ and walk it with an explicit stack. Record the entry time $\textit{tin}[u]$, the last entry time $\textit{tout}[u]$ inside the subtree, the parent, and the initial distance from the root.
+
+A type-$1$ query rewrites the weight of the edge between $u$ and $v$. The child $c$ is the deeper endpoint, and the difference $\Delta$ is added to the whole subtree of $c$. In entry-time order that subtree is the interval $[\textit{tin}[c],\textit{tout}[c]]$. A Fenwick tree stores the difference: add $\Delta$ at $\textit{tin}[c]$ and $-\Delta$ at $\textit{tout}[c]+1$. A type-$2$ query returns the initial distance plus the prefix sum at $\textit{tin}[x]$.
+
+The time complexity is $O(n+q\log n)$, and the space complexity is $O(n)$, where $n$ is the number of nodes and $q$ is the number of queries.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def treeQueries(
+        self, n: int, edges: list[list[int]], queries: list[list[int]]
+    ) -> list[int]:
+        head = [-1] * (n + 1)
+        to = [0] * (2 * n)
+        weight = [0] * (2 * n)
+        nxt = [0] * (2 * n)
+        edge_cnt = 0
 
+        for u, v, w in edges:
+            to[edge_cnt] = v
+            weight[edge_cnt] = w
+            nxt[edge_cnt] = head[u]
+            head[u] = edge_cnt
+            edge_cnt += 1
+
+            to[edge_cnt] = u
+            weight[edge_cnt] = w
+            nxt[edge_cnt] = head[v]
+            head[v] = edge_cnt
+            edge_cnt += 1
+
+        tin = [0] * (n + 1)
+        tout = [0] * (n + 1)
+        depth = [0] * (n + 1)
+        edge_weight = [0] * (n + 1)
+        parent = [0] * (n + 1)
+        initial_dist = [0] * (n + 1)
+
+        curr_edge = list(head)
+        stack = [1]
+        timer = 1
+        tin[1] = 1
+
+        while stack:
+            u = stack[-1]
+            e = curr_edge[u]
+            if e != -1:
+                curr_edge[u] = nxt[e]
+                v = to[e]
+                w = weight[e]
+                if v != parent[u]:
+                    parent[v] = u
+                    depth[v] = depth[u] + 1
+                    edge_weight[v] = w
+                    initial_dist[v] = initial_dist[u] + w
+                    timer += 1
+                    tin[v] = timer
+                    stack.append(v)
+            else:
+                tout[u] = timer
+                stack.pop()
+
+        bit = [0] * (n + 2)
+
+        def update(x: int, delta: int):
+            while x <= n + 1:
+                bit[x] += delta
+                x += x & -x
+
+        def query(x: int) -> int:
+            s = 0
+            while x > 0:
+                s += bit[x]
+                x -= x & -x
+            return s
+
+        ans = []
+        for q in queries:
+            if q[0] == 1:
+                u, v, w_new = q[1], q[2], q[3]
+                c = u if depth[u] > depth[v] else v
+                delta = w_new - edge_weight[c]
+                edge_weight[c] = w_new
+                update(tin[c], delta)
+                update(tout[c] + 1, -delta)
+            else:
+                x = q[1]
+                ans.append(initial_dist[x] + query(tin[x]))
+
+        return ans
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public int[] treeQueries(int n, int[][] edges, int[][] queries) {
+        int[] head = new int[n + 1];
+        Arrays.fill(head, -1);
+        int[] to = new int[2 * n];
+        int[] weight = new int[2 * n];
+        int[] nxt = new int[2 * n];
+        int edgeCnt = 0;
 
+        for (int[] e : edges) {
+            int u = e[0], v = e[1], w = e[2];
+            to[edgeCnt] = v;
+            weight[edgeCnt] = w;
+            nxt[edgeCnt] = head[u];
+            head[u] = edgeCnt++;
+
+            to[edgeCnt] = u;
+            weight[edgeCnt] = w;
+            nxt[edgeCnt] = head[v];
+            head[v] = edgeCnt++;
+        }
+
+        int[] tin = new int[n + 1];
+        int[] tout = new int[n + 1];
+        int[] depth = new int[n + 1];
+        int[] edgeWeight = new int[n + 1];
+        int[] parent = new int[n + 1];
+        int[] initialDist = new int[n + 1];
+
+        int[] currEdge = head.clone();
+        int[] stack = new int[n + 1];
+        int top = 0;
+        stack[top] = 1;
+        int timer = 1;
+        tin[1] = 1;
+
+        while (top >= 0) {
+            int u = stack[top];
+            int e = currEdge[u];
+            if (e != -1) {
+                currEdge[u] = nxt[e];
+                int v = to[e];
+                int w = weight[e];
+                if (v != parent[u]) {
+                    parent[v] = u;
+                    depth[v] = depth[u] + 1;
+                    edgeWeight[v] = w;
+                    initialDist[v] = initialDist[u] + w;
+                    tin[v] = ++timer;
+                    stack[++top] = v;
+                }
+            } else {
+                tout[u] = timer;
+                top--;
+            }
+        }
+
+        int[] bit = new int[n + 2];
+
+        int qCount = 0;
+        for (int[] q : queries) {
+            if (q[0] == 2) qCount++;
+        }
+
+        int[] ans = new int[qCount];
+        int ansIdx = 0;
+
+        for (int[] q : queries) {
+            if (q[0] == 1) {
+                int u = q[1], v = q[2], wNew = q[3];
+                int c = (depth[u] > depth[v]) ? u : v;
+                int delta = wNew - edgeWeight[c];
+                edgeWeight[c] = wNew;
+
+                for (int idx = tin[c]; idx <= n + 1; idx += idx & -idx) bit[idx] += delta;
+                for (int idx = tout[c] + 1; idx <= n + 1; idx += idx & -idx) bit[idx] -= delta;
+            } else {
+                int x = q[1];
+                int sum = 0;
+                for (int idx = tin[x]; idx > 0; idx -= idx & -idx) sum += bit[idx];
+                ans[ansIdx++] = initialDist[x] + sum;
+            }
+        }
+
+        return ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    vector<int> treeQueries(int n, vector<vector<int>>& edges, vector<vector<int>>& queries) {
+        vector<int> head(n + 1, -1);
+        vector<int> to(2 * n);
+        vector<int> weight(2 * n);
+        vector<int> nxt(2 * n);
+        int edgeCnt = 0;
 
+        auto addEdge = [&](int u, int v, int w) {
+            to[edgeCnt] = v;
+            weight[edgeCnt] = w;
+            nxt[edgeCnt] = head[u];
+            head[u] = edgeCnt++;
+        };
+
+        for (const auto& e : edges) {
+            addEdge(e[0], e[1], e[2]);
+            addEdge(e[1], e[0], e[2]);
+        }
+
+        vector<int> tin(n + 1), tout(n + 1), depth(n + 1), edgeWeight(n + 1), parent(n + 1);
+        vector<int> initialDist(n + 1);
+
+        vector<int> currEdge = head;
+        vector<int> stack;
+        stack.reserve(n);
+        stack.push_back(1);
+        int timer = 1;
+        tin[1] = 1;
+
+        while (!stack.empty()) {
+            int u = stack.back();
+            int e = currEdge[u];
+            if (e != -1) {
+                currEdge[u] = nxt[e];
+                int v = to[e];
+                int w = weight[e];
+                if (v != parent[u]) {
+                    parent[v] = u;
+                    depth[v] = depth[u] + 1;
+                    edgeWeight[v] = w;
+                    initialDist[v] = initialDist[u] + w;
+                    tin[v] = ++timer;
+                    stack.push_back(v);
+                }
+            } else {
+                tout[u] = timer;
+                stack.pop_back();
+            }
+        }
+
+        vector<int> bit(n + 2, 0);
+
+        auto update = [&](int x, int delta) {
+            for (; x <= n + 1; x += x & -x) {
+                bit[x] += delta;
+            }
+        };
+
+        auto query = [&](int x) {
+            int sum = 0;
+            for (; x > 0; x -= x & -x) {
+                sum += bit[x];
+            }
+            return sum;
+        };
+
+        vector<int> ans;
+        ans.reserve(queries.size());
+
+        for (const auto& q : queries) {
+            if (q[0] == 1) {
+                int u = q[1], v = q[2], wNew = q[3];
+                int c = (depth[u] > depth[v]) ? u : v;
+                int delta = wNew - edgeWeight[c];
+                edgeWeight[c] = wNew;
+                update(tin[c], delta);
+                update(tout[c] + 1, -delta);
+            } else {
+                int x = q[1];
+                ans.push_back(initialDist[x] + query(tin[x]));
+            }
+        }
+
+        return ans;
+    }
+};
+```
+
+#### C
+
+```c
+#include <stdlib.h>
+#include <string.h>
+
+static void update(int* bit, int n, int x, int delta) {
+    while (x <= n) {
+        bit[x] += delta;
+        x += x & -x;
+    }
+}
+
+static int query(const int* bit, int x) {
+    int s = 0;
+    while (x > 0) {
+        s += bit[x];
+        x -= x & -x;
+    }
+    return s;
+}
+
+int* treeQueries(int n, int** edges, int edgesSize, int* edgesColSize, int** queries, int queriesSize,
+    int* queriesColSize, int* returnSize) {
+    int* head = (int*) malloc((n + 1) * sizeof(int));
+    int* to = (int*) malloc(2 * n * sizeof(int));
+    int* weight = (int*) malloc(2 * n * sizeof(int));
+    int* nxt = (int*) malloc(2 * n * sizeof(int));
+    for (int i = 0; i <= n; ++i) {
+        head[i] = -1;
+    }
+
+    int edgeCnt = 0;
+    for (int i = 0; i < edgesSize; ++i) {
+        int u = edges[i][0], v = edges[i][1], w = edges[i][2];
+        to[edgeCnt] = v;
+        weight[edgeCnt] = w;
+        nxt[edgeCnt] = head[u];
+        head[u] = edgeCnt++;
+
+        to[edgeCnt] = u;
+        weight[edgeCnt] = w;
+        nxt[edgeCnt] = head[v];
+        head[v] = edgeCnt++;
+    }
+
+    int* tin = (int*) calloc(n + 1, sizeof(int));
+    int* tout = (int*) calloc(n + 1, sizeof(int));
+    int* depth = (int*) calloc(n + 1, sizeof(int));
+    int* edgeWeight = (int*) calloc(n + 1, sizeof(int));
+    int* parent = (int*) calloc(n + 1, sizeof(int));
+    int* initialDist = (int*) calloc(n + 1, sizeof(int));
+    int* currEdge = (int*) malloc((n + 1) * sizeof(int));
+    memcpy(currEdge, head, (n + 1) * sizeof(int));
+
+    int* stack = (int*) malloc((n + 1) * sizeof(int));
+    int top = 0;
+    stack[top] = 1;
+    int timer = 1;
+    tin[1] = 1;
+
+    while (top >= 0) {
+        int u = stack[top];
+        int e = currEdge[u];
+        if (e != -1) {
+            currEdge[u] = nxt[e];
+            int v = to[e];
+            if (v != parent[u]) {
+                parent[v] = u;
+                depth[v] = depth[u] + 1;
+                edgeWeight[v] = weight[e];
+                initialDist[v] = initialDist[u] + weight[e];
+                ++timer;
+                tin[v] = timer;
+                stack[++top] = v;
+            }
+        } else {
+            tout[u] = timer;
+            --top;
+        }
+    }
+
+    int* bit = (int*) calloc(n + 2, sizeof(int));
+    int* ans = (int*) malloc((queriesSize > 0 ? queriesSize : 1) * sizeof(int));
+    int ansSize = 0;
+
+    for (int qi = 0; qi < queriesSize; ++qi) {
+        if (queries[qi][0] == 1) {
+            int u = queries[qi][1], v = queries[qi][2], wNew = queries[qi][3];
+            int c = depth[u] > depth[v] ? u : v;
+            int delta = wNew - edgeWeight[c];
+            edgeWeight[c] = wNew;
+            update(bit, n + 1, tin[c], delta);
+            update(bit, n + 1, tout[c] + 1, -delta);
+        } else {
+            int x = queries[qi][1];
+            ans[ansSize++] = initialDist[x] + query(bit, tin[x]);
+        }
+    }
+
+    *returnSize = ansSize;
+    free(head);
+    free(to);
+    free(weight);
+    free(nxt);
+    free(tin);
+    free(tout);
+    free(depth);
+    free(edgeWeight);
+    free(parent);
+    free(initialDist);
+    free(currEdge);
+    free(stack);
+    free(bit);
+    return ans;
+}
 ```
 
 #### Go
 
 ```go
+func treeQueries(n int, edges [][]int, queries [][]int) []int {
+	head := make([]int, n+1)
+	for i := range head {
+		head[i] = -1
+	}
+	to := make([]int, 2*n)
+	weight := make([]int, 2*n)
+	nxt := make([]int, 2*n)
+	edgeCnt := 0
 
+	for _, e := range edges {
+		u, v, w := e[0], e[1], e[2]
+		to[edgeCnt] = v
+		weight[edgeCnt] = w
+		nxt[edgeCnt] = head[u]
+		head[u] = edgeCnt
+		edgeCnt++
+
+		to[edgeCnt] = u
+		weight[edgeCnt] = w
+		nxt[edgeCnt] = head[v]
+		head[v] = edgeCnt
+		edgeCnt++
+	}
+
+	tin := make([]int, n+1)
+	tout := make([]int, n+1)
+	depth := make([]int, n+1)
+	edgeWeight := make([]int, n+1)
+	parent := make([]int, n+1)
+	initialDist := make([]int, n+1)
+
+	currEdge := make([]int, n+1)
+	copy(currEdge, head)
+
+	stack := make([]int, 0, n)
+	stack = append(stack, 1)
+	timer := 1
+	tin[1] = 1
+
+	for len(stack) > 0 {
+		u := stack[len(stack)-1]
+		e := currEdge[u]
+		if e != -1 {
+			currEdge[u] = nxt[e]
+			v := to[e]
+			w := weight[e]
+			if v != parent[u] {
+				parent[v] = u
+				depth[v] = depth[u] + 1
+				edgeWeight[v] = w
+				initialDist[v] = initialDist[u] + w
+				timer++
+				tin[v] = timer
+				stack = append(stack, v)
+			}
+		} else {
+			tout[u] = timer
+			stack = stack[:len(stack)-1]
+		}
+	}
+
+	bit := make([]int, n+2)
+
+	update := func(x, delta int) {
+		for ; x <= n+1; x += x & -x {
+			bit[x] += delta
+		}
+	}
+
+	query := func(x int) int {
+		s := 0
+		for ; x > 0; x -= x & -x {
+			s += bit[x]
+		}
+		return s
+	}
+
+	ans := make([]int, 0, len(queries))
+	for _, q := range queries {
+		if q[0] == 1 {
+			u, v, wNew := q[1], q[2], q[3]
+			c := v
+			if depth[u] > depth[v] {
+				c = u
+			}
+			delta := wNew - edgeWeight[c]
+			edgeWeight[c] = wNew
+			update(tin[c], delta)
+			update(tout[c]+1, -delta)
+		} else {
+			x := q[1]
+			ans = append(ans, initialDist[x]+query(tin[x]))
+		}
+	}
+
+	return ans
+}
+```
+
+#### TypeScript
+
+```ts
+function treeQueries(n: number, edges: number[][], queries: number[][]): number[] {
+    const head = new Int32Array(n + 1).fill(-1);
+    const to = new Int32Array(2 * n);
+    const weight = new Int32Array(2 * n);
+    const nxt = new Int32Array(2 * n);
+    let edgeCnt = 0;
+
+    for (let i = 0; i < edges.length; i++) {
+        const u = edges[i][0],
+            v = edges[i][1],
+            w = edges[i][2];
+        to[edgeCnt] = v;
+        weight[edgeCnt] = w;
+        nxt[edgeCnt] = head[u];
+        head[u] = edgeCnt++;
+
+        to[edgeCnt] = u;
+        weight[edgeCnt] = w;
+        nxt[edgeCnt] = head[v];
+        head[v] = edgeCnt++;
+    }
+
+    const tin = new Int32Array(n + 1);
+    const tout = new Int32Array(n + 1);
+    const depth = new Int32Array(n + 1);
+    const edgeWeight = new Int32Array(n + 1);
+    const parent = new Int32Array(n + 1);
+    const initialDist = new Int32Array(n + 1);
+
+    const currEdge = new Int32Array(head);
+    const stack = new Int32Array(n + 1);
+    let top = 0;
+    stack[top] = 1;
+    let timer = 1;
+    tin[1] = 1;
+
+    while (top >= 0) {
+        const u = stack[top];
+        const e = currEdge[u];
+        if (e !== -1) {
+            currEdge[u] = nxt[e];
+            const v = to[e];
+            const w = weight[e];
+            if (v !== parent[u]) {
+                parent[v] = u;
+                depth[v] = depth[u] + 1;
+                edgeWeight[v] = w;
+                initialDist[v] = initialDist[u] + w;
+                tin[v] = ++timer;
+                stack[++top] = v;
+            }
+        } else {
+            tout[u] = timer;
+            top--;
+        }
+    }
+
+    const bit = new Int32Array(n + 2);
+
+    let qCount = 0;
+    for (let i = 0; i < queries.length; i++) {
+        if (queries[i][0] === 2) qCount++;
+    }
+
+    const ans = new Int32Array(qCount);
+    let ansIdx = 0;
+
+    for (let i = 0; i < queries.length; i++) {
+        const q = queries[i];
+        if (q[0] === 1) {
+            const u = q[1],
+                v = q[2],
+                wNew = q[3];
+            const c = depth[u] > depth[v] ? u : v;
+            const delta = wNew - edgeWeight[c];
+            edgeWeight[c] = wNew;
+
+            for (let idx = tin[c]; idx <= n + 1; idx += idx & -idx) bit[idx] += delta;
+            for (let idx = tout[c] + 1; idx <= n + 1; idx += idx & -idx) bit[idx] -= delta;
+        } else {
+            const x = q[1];
+            let sum = 0;
+            for (let idx = tin[x]; idx > 0; idx -= idx & -idx) sum += bit[idx];
+            ans[ansIdx++] = initialDist[x] + sum;
+        }
+    }
+
+    return Array.from(ans);
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {number} n
+ * @param {number[][]} edges
+ * @param {number[][]} queries
+ * @return {number[]}
+ */
+var treeQueries = function (n, edges, queries) {
+    const head = new Int32Array(n + 1).fill(-1);
+    const to = new Int32Array(2 * n);
+    const weight = new Int32Array(2 * n);
+    const nxt = new Int32Array(2 * n);
+    let edgeCnt = 0;
+
+    for (let i = 0; i < edges.length; i++) {
+        const u = edges[i][0],
+            v = edges[i][1],
+            w = edges[i][2];
+        to[edgeCnt] = v;
+        weight[edgeCnt] = w;
+        nxt[edgeCnt] = head[u];
+        head[u] = edgeCnt++;
+
+        to[edgeCnt] = u;
+        weight[edgeCnt] = w;
+        nxt[edgeCnt] = head[v];
+        head[v] = edgeCnt++;
+    }
+
+    const tin = new Int32Array(n + 1);
+    const tout = new Int32Array(n + 1);
+    const depth = new Int32Array(n + 1);
+    const edgeWeight = new Int32Array(n + 1);
+    const parent = new Int32Array(n + 1);
+    const initialDist = new Int32Array(n + 1);
+
+    const currEdge = new Int32Array(head);
+    const stack = new Int32Array(n + 1);
+    let top = 0;
+    stack[top] = 1;
+    let timer = 1;
+    tin[1] = 1;
+
+    while (top >= 0) {
+        const u = stack[top];
+        const e = currEdge[u];
+        if (e !== -1) {
+            currEdge[u] = nxt[e];
+            const v = to[e];
+            const w = weight[e];
+            if (v !== parent[u]) {
+                parent[v] = u;
+                depth[v] = depth[u] + 1;
+                edgeWeight[v] = w;
+                initialDist[v] = initialDist[u] + w;
+                tin[v] = ++timer;
+                stack[++top] = v;
+            }
+        } else {
+            tout[u] = timer;
+            top--;
+        }
+    }
+
+    const bit = new Int32Array(n + 2);
+
+    let qCount = 0;
+    for (let i = 0; i < queries.length; i++) {
+        if (queries[i][0] === 2) qCount++;
+    }
+
+    const ans = new Int32Array(qCount);
+    let ansIdx = 0;
+
+    for (let i = 0; i < queries.length; i++) {
+        const q = queries[i];
+        if (q[0] === 1) {
+            const u = q[1],
+                v = q[2],
+                wNew = q[3];
+            const c = depth[u] > depth[v] ? u : v;
+            const delta = wNew - edgeWeight[c];
+            edgeWeight[c] = wNew;
+
+            for (let idx = tin[c]; idx <= n + 1; idx += idx & -idx) bit[idx] += delta;
+            for (let idx = tout[c] + 1; idx <= n + 1; idx += idx & -idx) bit[idx] -= delta;
+        } else {
+            const x = q[1];
+            let sum = 0;
+            for (let idx = tin[x]; idx > 0; idx -= idx & -idx) sum += bit[idx];
+            ans[ansIdx++] = initialDist[x] + sum;
+        }
+    }
+
+    return Array.from(ans);
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public int[] TreeQueries(int n, int[][] edges, int[][] queries) {
+        int[] head = new int[n + 1];
+        Array.Fill(head, -1);
+        int[] to = new int[2 * n];
+        int[] weight = new int[2 * n];
+        int[] nxt = new int[2 * n];
+        int edgeCnt = 0;
+
+        foreach (var e in edges) {
+            int u = e[0], v = e[1], w = e[2];
+            to[edgeCnt] = v;
+            weight[edgeCnt] = w;
+            nxt[edgeCnt] = head[u];
+            head[u] = edgeCnt++;
+
+            to[edgeCnt] = u;
+            weight[edgeCnt] = w;
+            nxt[edgeCnt] = head[v];
+            head[v] = edgeCnt++;
+        }
+
+        int[] tin = new int[n + 1];
+        int[] tout = new int[n + 1];
+        int[] depth = new int[n + 1];
+        int[] edgeWeight = new int[n + 1];
+        int[] parent = new int[n + 1];
+        int[] initialDist = new int[n + 1];
+
+        int[] currEdge = (int[])head.Clone();
+        int[] stack = new int[n + 1];
+        int top = 0;
+        stack[top] = 1;
+        int timer = 1;
+        tin[1] = 1;
+
+        while (top >= 0) {
+            int u = stack[top];
+            int e = currEdge[u];
+            if (e != -1) {
+                currEdge[u] = nxt[e];
+                int v = to[e];
+                int w = weight[e];
+                if (v != parent[u]) {
+                    parent[v] = u;
+                    depth[v] = depth[u] + 1;
+                    edgeWeight[v] = w;
+                    initialDist[v] = initialDist[u] + w;
+                    tin[v] = ++timer;
+                    stack[++top] = v;
+                }
+            } else {
+                tout[u] = timer;
+                top--;
+            }
+        }
+
+        int[] bit = new int[n + 2];
+
+        int qCount = 0;
+        foreach (var q in queries) {
+            if (q[0] == 2) qCount++;
+        }
+
+        int[] ans = new int[qCount];
+        int ansIdx = 0;
+
+        foreach (var q in queries) {
+            if (q[0] == 1) {
+                int u = q[1], v = q[2], wNew = q[3];
+                int c = (depth[u] > depth[v]) ? u : v;
+                int delta = wNew - edgeWeight[c];
+                edgeWeight[c] = wNew;
+
+                for (int idx = tin[c]; idx <= n + 1; idx += idx & -idx) bit[idx] += delta;
+                for (int idx = tout[c] + 1; idx <= n + 1; idx += idx & -idx) bit[idx] -= delta;
+            } else {
+                int x = q[1];
+                int sum = 0;
+                for (int idx = tin[x]; idx > 0; idx -= idx & -idx) sum += bit[idx];
+                ans[ansIdx++] = initialDist[x] + sum;
+            }
+        }
+
+        return ans;
+    }
+}
 ```
 
 <!-- tabs:end -->

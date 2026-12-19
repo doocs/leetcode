@@ -102,32 +102,165 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：一次扫描
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> 子串非法，当且仅当它盖住了某个 `abc`。枚举两端是 $O(n^2)$，而 $n \le 10^5$。
+>
+> 一旦 `abc` 在下标 $j$ 结束，起点不超过它首字符的子串都非法。后面的字符只会把这道界限往右推。
+>
+> 令 $\textit{last}$ 为结束位置不超过 $j$ 的最右一个 `abc` 的起点，没有则为 $-1$。以 $j$ 结尾的合法子串，就是起点落在 $(\textit{last},j]$ 里的那些，一共 $j-\textit{last}$ 个。
+
+<!-- thinking:end -->
+
+从左到右扫描 $s$。若 $s[j-2..j]$ 是 `abc`，把 $\textit{lastInvalid}$ 更新为 $j-2$。答案加上 $j-\textit{lastInvalid}$。初值 $-1$ 表示还没有出现过 `abc`，在此之前每个子串都合法。
+
+时间复杂度 $O(n)$，空间复杂度 $O(1)$。其中 $n$ 是字符串长度。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def countValidSubstrings(self, s: str) -> int:
+        count = 0
+        last_invalid = -1
 
+        for j, ch in enumerate(s):
+            if ch == 'c' and j >= 2 and s[j - 1] == 'b' and s[j - 2] == 'a':
+                last_invalid = j - 2
+            count += j - last_invalid
+
+        return count
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public long countValidSubstrings(String s) {
+        long count = 0;
+        int lastInvalid = -1;
+        int n = s.length();
 
+        for (int j = 0; j < n; j++) {
+            if (s.charAt(j) == 'c' && j >= 2 && s.charAt(j - 1) == 'b' && s.charAt(j - 2) == 'a') {
+                lastInvalid = j - 2;
+            }
+            count += (j - lastInvalid);
+        }
+
+        return count;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    long long countValidSubstrings(const string& s) {
+        long long count = 0;
+        int lastInvalid = -1;
+        int n = s.size();
 
+        for (int j = 0; j < n; ++j) {
+            if (s[j] == 'c' && j >= 2 && s[j - 1] == 'b' && s[j - 2] == 'a') {
+                lastInvalid = j - 2;
+            }
+            count += (j - lastInvalid);
+        }
+
+        return count;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func countValidSubstrings(s string) int64 {
+	var count int64 = 0
+	lastInvalid := -1
+	n := len(s)
 
+	for j := 0; j < n; j++ {
+		if s[j] == 'c' && j >= 2 && s[j-1] == 'b' && s[j-2] == 'a' {
+			lastInvalid = j - 2
+		}
+		count += int64(j - lastInvalid)
+	}
+
+	return count
+}
+```
+
+#### TypeScript
+
+```ts
+function countValidSubstrings(s: string): number {
+    let count = 0;
+    let lastInvalid = -1;
+    const n = s.length;
+
+    for (let j = 0; j < n; j++) {
+        if (s[j] === 'c' && j >= 2 && s[j - 1] === 'b' && s[j - 2] === 'a') {
+            lastInvalid = j - 2;
+        }
+        count += j - lastInvalid;
+    }
+
+    return count;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {string} s
+ * @return {number}
+ */
+var countValidSubstrings = function (s) {
+    let count = 0;
+    let lastInvalid = -1;
+    const n = s.length;
+
+    for (let j = 0; j < n; j++) {
+        if (s[j] === 'c' && j >= 2 && s[j - 1] === 'b' && s[j - 2] === 'a') {
+            lastInvalid = j - 2;
+        }
+        count += j - lastInvalid;
+    }
+
+    return count;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public long CountValidSubstrings(string s) {
+        long count = 0;
+        int lastInvalid = -1;
+        int n = s.Length;
+
+        for (int j = 0; j < n; j++) {
+            if (s[j] == 'c' && j >= 2 && s[j - 1] == 'b' && s[j - 2] == 'a') {
+                lastInvalid = j - 2;
+            }
+            count += (j - lastInvalid);
+        }
+
+        return count;
+    }
+}
 ```
 
 <!-- tabs:end -->
