@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Medium
+rating: 1725
+source: Weekly Contest 532 Q3
 ---
 
 <!-- problem:start -->

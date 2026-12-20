@@ -38,6 +38,13 @@ If you want to estimate your score changes after the contest ends, you can visit
 
 ## Past Contests
 
+#### Weekly Contest 533
+
+- [4148. Total Character Score](/solution/4100-4199/4148.Total%20Character%20Score/README_EN.md)
+- [4149. Sum of Subarray Extremum Ratios III](/solution/4100-4199/4149.Sum%20of%20Subarray%20Extremum%20Ratios%20III/README_EN.md)
+- [4150. Count Good Arrays](/solution/4100-4199/4150.Count%20Good%20Arrays/README_EN.md)
+- [4151. Sum of Subarray Extremum Ratios IV](/solution/4100-4199/4151.Sum%20of%20Subarray%20Extremum%20Ratios%20IV/README_EN.md)
+
 #### Biweekly Contest 198
 
 - [4144. Sum of Subarray Extremum Ratios I](/solution/4100-4199/4144.Sum%20of%20Subarray%20Extremum%20Ratios%20I/README_EN.md)
