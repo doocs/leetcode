@@ -38,6 +38,13 @@ If you want to estimate your score changes after the contest ends, you can visit
 
 ## Past Contests
 
+#### Biweekly Contest 198
+
+- [4144. Sum of Subarray Extremum Ratios I](/solution/4100-4199/4144.Sum%20of%20Subarray%20Extremum%20Ratios%20I/README_EN.md)
+- [4145. Count Subarrays With Exactly Two Equal Endpoints](/solution/4100-4199/4145.Count%20Subarrays%20With%20Exactly%20Two%20Equal%20Endpoints/README_EN.md)
+- [4146. Maximum Score With Switching and Decay Penalties I](/solution/4100-4199/4146.Maximum%20Score%20With%20Switching%20and%20Decay%20Penalties%20I/README_EN.md)
+- [4147. Sum of Subarray Extremum Ratios II](/solution/4100-4199/4147.Sum%20of%20Subarray%20Extremum%20Ratios%20II/README_EN.md)
+
 #### Weekly Contest 532
 
 - [4139. Longest Subsequence With Prime Differences I](/solution/4100-4199/4139.Longest%20Subsequence%20With%20Prime%20Differences%20I/README_EN.md)
