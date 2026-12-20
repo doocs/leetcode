@@ -35,6 +35,13 @@ comments: true
 
 ## 往期竞赛
 
+#### 第 198 场双周赛(2026-12-19 22:30, 90 分钟) 参赛人数 768
+
+- [4144. 子数组极值比之和 I](/solution/4100-4199/4144.Sum%20of%20Subarray%20Extremum%20Ratios%20I/README.md)
+- [4145. 统计恰好两端等值子数组数目](/solution/4100-4199/4145.Count%20Subarrays%20With%20Exactly%20Two%20Equal%20Endpoints/README.md)
+- [4146. 切换和衰减惩罚下的最大得分 I](/solution/4100-4199/4146.Maximum%20Score%20With%20Switching%20and%20Decay%20Penalties%20I/README.md)
+- [4147. 子数组极值比之和 II](/solution/4100-4199/4147.Sum%20of%20Subarray%20Extremum%20Ratios%20II/README.md)
+
 #### 第 532 场周赛(2026-12-13 10:30, 90 分钟) 参赛人数 977
 
 - [4139. 质数差的最长子序列 I](/solution/4100-4199/4139.Longest%20Subsequence%20With%20Prime%20Differences%20I/README.md)
