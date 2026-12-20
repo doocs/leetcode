@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Hard
+rating: 1989
+source: Weekly Contest 532 Q4
 ---
 
 <!-- problem:start -->

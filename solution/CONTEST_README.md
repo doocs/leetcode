@@ -35,6 +35,13 @@ comments: true
 
 ## 往期竞赛
 
+#### 第 533 场周赛(2026-12-20 10:30, 90 分钟) 参赛人数 954
+
+- [4148. 字符总分](/solution/4100-4199/4148.Total%20Character%20Score/README.md)
+- [4149. 子数组极值比之和 III](/solution/4100-4199/4149.Sum%20of%20Subarray%20Extremum%20Ratios%20III/README.md)
+- [4150. 统计好数组的数目](/solution/4100-4199/4150.Count%20Good%20Arrays/README.md)
+- [4151. 子数组极值比之和 IV](/solution/4100-4199/4151.Sum%20of%20Subarray%20Extremum%20Ratios%20IV/README.md)
+
 #### 第 198 场双周赛(2026-12-19 22:30, 90 分钟) 参赛人数 768
 
 - [4144. 子数组极值比之和 I](/solution/4100-4199/4144.Sum%20of%20Subarray%20Extremum%20Ratios%20I/README.md)

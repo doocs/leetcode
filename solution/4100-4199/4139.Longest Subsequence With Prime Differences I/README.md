@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: 简单
+rating: 1331
+source: 第 532 场周赛 Q1
 ---
 
 <!-- problem:start -->
