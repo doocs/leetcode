@@ -1,6 +1,7 @@
 ---
 comments: true
 difficulty: 中等
+source: 第 533 场周赛 Q2
 ---
 
 <!-- problem:start -->
@@ -168,32 +169,110 @@ difficulty: 中等
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：计数相等段
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $n$ 达到 $10^5$，枚举全部子数组会超时。极值比是 $\lfloor \textit{mn}/\textit{mx}\rfloor$，而数组元素都是正整数，因此 $\textit{mn}\le \textit{mx}$。
+>
+> 当 $\textit{mn}=\textit{mx}$ 时，向下取整得到 $1$；当 $\textit{mn}<\textit{mx}$ 时，商小于 $1$，向下取整得到 $0$。所以答案等于所有元素全部相等的子数组个数。
+>
+> 这样的子数组只能落在一段连续相等的区间里。从左到右扫描时，用 $\textit{cnt}$ 记录以当前位置结尾的连续相等长度。每走到一个新位置，以它为右端点的全等子数组恰好有 $\textit{cnt}$ 个，把这个值累加即可。
+
+<!-- thinking:end -->
+
+由于元素均为正整数，子数组的最小值不超过最大值。向下取整后的极值比只有在最小值等于最大值时为 $1$，否则为 $0$。因此我们只需统计所有元素全部相等的子数组。
+
+初始化答案和当前连续相等长度为 $1$，对应第一个元素构成的子数组。随后从左到右扫描：若当前元素与前一个元素相等，连续长度加一；否则连续长度重置为 $1$。每一步都把当前连续长度累加到答案中，因为以当前位置为右端点、且全部元素相等的子数组个数正好等于这段连续相等的长度。
+
+时间复杂度 $O(n)$，空间复杂度 $O(1)$。其中 $n$ 是数组长度。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def extremumRatioSum(self, nums: list[int]) -> int:
+        ans = cnt = 1
+        for a, b in pairwise(nums):
+            if a == b:
+                cnt += 1
+            else:
+                cnt = 1
+            ans += cnt
+        return ans
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public long extremumRatioSum(int[] nums) {
+        long ans = 1, cnt = 1;
+        for (int i = 1; i < nums.length; i++) {
+            if (nums[i - 1] == nums[i]) {
+                cnt++;
+            } else {
+                cnt = 1;
+            }
+            ans += cnt;
+        }
+        return ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    long long extremumRatioSum(vector<int>& nums) {
+        long long ans = 1, cnt = 1;
+        for (auto [a, b] : nums | views::pairwise) {
+            cnt = (a == b) ? cnt + 1 : 1;
+            ans += cnt;
+        }
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func extremumRatioSum(nums []int) int64 {
+	ans, cnt := int64(1), int64(1)
+	for i := 1; i < len(nums); i++ {
+		if nums[i-1] == nums[i] {
+			cnt++
+		} else {
+			cnt = 1
+		}
+		ans += cnt
+	}
+	return ans
+}
+```
 
+#### TypeScript
+
+```ts
+function extremumRatioSum(nums: number[]): number {
+    let [ans, cnt] = [1, 1];
+    for (let i = 1; i < nums.length; i++) {
+        if (nums[i - 1] === nums[i]) {
+            cnt++;
+        } else {
+            cnt = 1;
+        }
+        ans += cnt;
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->
