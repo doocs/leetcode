@@ -1,6 +1,7 @@
 ---
 comments: true
 difficulty: 简单
+source: 第 533 场周赛 Q1
 ---
 
 <!-- problem:start -->
@@ -96,32 +97,106 @@ difficulty: 简单
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：计数
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $\textit{word}$ 的长度不超过 $100$，逐个字符判断当前是第几次出现也可以完成。每个计分字符的贡献只取决于它在 $\textit{word}$ 中出现了多少次，以及对应的上限 $\textit{limits}[i]$。
+>
+> 先统计 $\textit{word}$ 中每个字母的出现次数。对 $\textit{chars}[i]$，前 $\textit{limits}[i]$ 次出现各得 $1$ 分，超出部分得 $0$ 分，因此该字符的得分就是出现次数与上限的较小值。
+>
+> 未出现在 $\textit{chars}$ 中的字母本来就是 $0$ 分，不必单独处理。把每个计分字符的得分加起来即可。
+
+<!-- thinking:end -->
+
+我们先统计 $\textit{word}$ 中每个字符的出现次数。然后遍历 $\textit{chars}$，对第 $i$ 个字符，把 $\min(\textit{limits}[i], \textit{cnt}[\textit{chars}[i]])$ 累加到答案中。
+
+时间复杂度 $O(n+m)$，空间复杂度 $O(|\Sigma|)$。其中 $n$ 和 $m$ 分别是 $\textit{word}$ 与 $\textit{chars}$ 的长度，而 $|\Sigma|=26$ 是字母表大小。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def calculateScore(self, word: str, chars: str, limits: list[int]) -> int:
+        cnt = Counter(word)
+        return sum(min(lim, cnt[c]) for lim, c in zip(limits, chars))
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public int calculateScore(String word, String chars, int[] limits) {
+        int[] cnt = new int[26];
+        for (char c : word.toCharArray()) {
+            cnt[c - 'a']++;
+        }
 
+        int total = 0;
+        for (int i = 0; i < chars.length(); i++) {
+            total += Math.min(limits[i], cnt[chars.charAt(i) - 'a']);
+        }
+        return total;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    int calculateScore(string word, string chars, vector<int>& limits) {
+        array<int, 26> cnt{};
+        for (char c : word) {
+            ++cnt[c - 'a'];
+        }
 
+        int total = 0;
+        for (auto [i, c] : views::enumerate(chars)) {
+            total += min(limits[i], cnt[c - 'a']);
+        }
+        return total;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func calculateScore(word string, chars string, limits []int) int {
+	var cnt [26]int
+	for i := 0; i < len(word); i++ {
+		cnt[word[i]-'a']++
+	}
 
+	total := 0
+	for i := 0; i < len(chars); i++ {
+		total += min(limits[i], cnt[chars[i]-'a'])
+	}
+	return total
+}
+```
+
+#### TypeScript
+
+```ts
+function calculateScore(word: string, chars: string, limits: number[]): number {
+    const cnt = new Int32Array(26);
+    for (let i = 0; i < word.length; i++) {
+        cnt[word.charCodeAt(i) - 97]++;
+    }
+
+    let total = 0;
+    for (let i = 0; i < chars.length; i++) {
+        total += Math.min(limits[i], cnt[chars.charCodeAt(i) - 97]);
+    }
+    return total;
+}
 ```
 
 <!-- tabs:end -->

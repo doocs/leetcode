@@ -1,6 +1,7 @@
 ---
 comments: true
 difficulty: Medium
+source: Weekly Contest 533 Q2
 ---
 
 <!-- problem:start -->
@@ -167,32 +168,110 @@ difficulty: Medium
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Count Equal Runs
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> $n$ reaches $10^5$, so enumerating every subarray is too slow. The extremum ratio is $\lfloor \textit{mn}/\textit{mx}\rfloor$, and every value is a positive integer, so $\textit{mn}\le \textit{mx}$.
+>
+> When $\textit{mn}=\textit{mx}$, the floored ratio is $1$. When $\textit{mn}<\textit{mx}$, the quotient is less than $1$ and floors to $0$. The answer is therefore the number of subarrays whose elements are all equal.
+>
+> Such a subarray can only lie inside one consecutive run of equal values. In a left-to-right scan, $\textit{cnt}$ stores the length of the equal run ending at the current index. Each new position contributes exactly $\textit{cnt}$ all-equal subarrays that end there.
+
+<!-- thinking:end -->
+
+Every value is a positive integer, so the minimum of a subarray is at most its maximum. After flooring, the extremum ratio is $1$ only when the minimum equals the maximum, and $0$ otherwise. We therefore only need to count the subarrays whose elements are all equal.
+
+Initialize both the answer and the current equal-run length to $1$, which accounts for the first element. Then scan from left to right. If the current value equals the previous one, the run length increases by one; otherwise it resets to $1$. After each step, add the current run length to the answer, because that is exactly the number of all-equal subarrays ending at the current index.
+
+The time complexity is $O(n)$, and the space complexity is $O(1)$. Here $n$ is the length of the array.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def extremumRatioSum(self, nums: list[int]) -> int:
+        ans = cnt = 1
+        for a, b in pairwise(nums):
+            if a == b:
+                cnt += 1
+            else:
+                cnt = 1
+            ans += cnt
+        return ans
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public long extremumRatioSum(int[] nums) {
+        long ans = 1, cnt = 1;
+        for (int i = 1; i < nums.length; i++) {
+            if (nums[i - 1] == nums[i]) {
+                cnt++;
+            } else {
+                cnt = 1;
+            }
+            ans += cnt;
+        }
+        return ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    long long extremumRatioSum(vector<int>& nums) {
+        long long ans = 1, cnt = 1;
+        for (auto [a, b] : nums | views::pairwise) {
+            cnt = (a == b) ? cnt + 1 : 1;
+            ans += cnt;
+        }
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func extremumRatioSum(nums []int) int64 {
+	ans, cnt := int64(1), int64(1)
+	for i := 1; i < len(nums); i++ {
+		if nums[i-1] == nums[i] {
+			cnt++
+		} else {
+			cnt = 1
+		}
+		ans += cnt
+	}
+	return ans
+}
+```
 
+#### TypeScript
+
+```ts
+function extremumRatioSum(nums: number[]): number {
+    let [ans, cnt] = [1, 1];
+    for (let i = 1; i < nums.length; i++) {
+        if (nums[i - 1] === nums[i]) {
+            cnt++;
+        } else {
+            cnt = 1;
+        }
+        ans += cnt;
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->
