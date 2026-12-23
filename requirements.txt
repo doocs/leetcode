@@ -1,5 +1,5 @@
 black==26.12.0
-clang-format==23.1.5
+clang-format==23.1.8
 PyYAML==6.0.5
 requests==2.34.2
 urllib3==2.8.1
