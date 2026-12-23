@@ -1,7 +1,7 @@
 black==26.12.0
 Requests==2.34.2
 sortedcontainers==2.4.0
-urllib3==2.8.0
+urllib3==2.8.1
 mkdocs-material[imaging]==9.8.3
 mkdocs-glightbox==0.5.3
 jieba==0.42.1
