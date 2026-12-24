@@ -1,6 +1,7 @@
 ---
 comments: true
 difficulty: Medium
+source: Weekly Contest 533 Q3
 ---
 
 <!-- problem:start -->
@@ -75,32 +76,156 @@ difficulty: Medium
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Dynamic Programming
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> $n$ reaches $10^5$, and each position has at most $100$ replacements, so enumerating every filling is impossible. A good array only requires adjacent values to differ by at most $1$, so the current choice depends only on the previous position.
+>
+> Let $f[i][j]$ be the number of ways to fill the first $i+1$ positions with position $i$ equal to $j$. Position $0$ may take any value in $[1,\textit{nums}[0]]$, and each of those choices has $1$ way.
+>
+> To place $j$ at position $i$, the previous position can only be $j-1$, $j$, or $j+1$, and those values must also lie in the previous allowed range. Out-of-range states stay $0$, so the three predecessors can be added directly.
+>
+> With $\textit{nums}[i]\le 100$, there are about $100n$ states and each transition is constant time. The answer is the sum of all legal values at the last position.
+
+<!-- thinking:end -->
+
+We define $f[i][j]$ as the number of good arrays for the first $i+1$ positions that end with value $j$. Initially, $f[0][j]=1$ for $j=1,\ldots,\textit{nums}[0]$.
+
+Then we move from left to right. For position $i$ and value $j\in[1,\textit{nums}[i]]$,
+
+$$
+f[i][j]=(f[i-1][j-1]+f[i-1][j]+f[i-1][j+1]) \bmod (10^9+7)
+$$
+
+States with out-of-range indices are $0$. The answer is $\sum_{j=1}^{\textit{nums}[n-1]} f[n-1][j]$, taken modulo $10^9+7$.
+
+The time complexity is $O(n\times M)$, and the space complexity is $O(n\times M)$. Here $n$ is the length of the array, and $M=\max(\textit{nums})$.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def countGoodArrays(self, nums: list[int]) -> int:
+        mod = 10**9 + 7
+        mx = max(nums)
+        n = len(nums)
+        f = [[0] * (mx + 2) for _ in range(n)]
+        for j in range(1, nums[0] + 1):
+            f[0][j] = 1
+        for i in range(1, n):
+            for j in range(1, nums[i] + 1):
+                f[i][j] = (f[i - 1][j - 1] + f[i - 1][j] + f[i - 1][j + 1]) % mod
+        return sum(f[-1][1 : nums[-1] + 1]) % mod
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int countGoodArrays(int[] nums) {
+        int mod = 1_000_000_007;
+        int mx = 0;
+        for (int x : nums) mx = Math.max(mx, x);
+        int n = nums.length;
+        long[][] f = new long[n][mx + 2];
+        for (int j = 1; j <= nums[0]; j++) {
+            f[0][j] = 1;
+        }
+        for (int i = 1; i < n; i++) {
+            for (int j = 1; j <= nums[i]; j++) {
+                f[i][j] = (f[i - 1][j - 1] + f[i - 1][j] + f[i - 1][j + 1]) % mod;
+            }
+        }
+        long ans = 0;
+        for (int j = 1; j <= nums[n - 1]; j++) {
+            ans = (ans + f[n - 1][j]) % mod;
+        }
+        return (int) ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    int countGoodArrays(vector<int>& nums) {
+        const long long mod = 1000000007LL;
+        int mx = ranges::max(nums);
+        int n = nums.size();
+        vector<vector<long long>> f(n, vector<long long>(mx + 2, 0));
+        for (int j = 1; j <= nums[0]; j++) {
+            f[0][j] = 1;
+        }
+        for (int i = 1; i < n; i++) {
+            for (int j = 1; j <= nums[i]; j++) {
+                f[i][j] = (f[i - 1][j - 1] + f[i - 1][j] + f[i - 1][j + 1]) % mod;
+            }
+        }
+        long long ans = 0;
+        for (int j = 1; j <= nums[n - 1]; j++) {
+            ans = (ans + f[n - 1][j]) % mod;
+        }
+        return (int) ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func countGoodArrays(nums []int) int {
+	const mod = 1000000007
+	mx := slices.Max(nums)
+	n := len(nums)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, mx+2)
+	}
+	for j := 1; j <= nums[0]; j++ {
+		f[0][j] = 1
+	}
+	for i := 1; i < n; i++ {
+		for j := 1; j <= nums[i]; j++ {
+			f[i][j] = (f[i-1][j-1] + f[i-1][j] + f[i-1][j+1]) % mod
+		}
+	}
+	ans := 0
+	for j := 1; j <= nums[n-1]; j++ {
+		ans = (ans + f[n-1][j]) % mod
+	}
+	return ans
+}
+```
 
+#### TypeScript
+
+```ts
+function countGoodArrays(nums: number[]): number {
+    const mod = 1000000007;
+    const mx = Math.max(...nums);
+    const n = nums.length;
+    const f: number[][] = Array.from({ length: n }, () => new Array(mx + 2).fill(0));
+    for (let j = 1; j <= nums[0]; j++) {
+        f[0][j] = 1;
+    }
+    for (let i = 1; i < n; i++) {
+        for (let j = 1; j <= nums[i]; j++) {
+            f[i][j] = (f[i - 1][j - 1] + f[i - 1][j] + f[i - 1][j + 1]) % mod;
+        }
+    }
+    let ans = 0;
+    for (let j = 1; j <= nums[n - 1]; j++) {
+        ans = (ans + f[n - 1][j]) % mod;
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->
