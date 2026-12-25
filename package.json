@@ -9,8 +9,8 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@prettier/plugin-php": "^0.26.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.7.0",
-    "prettier": "^3.10.2",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
     "prettier-plugin-sql-cst": "^0.27.0"
   },
   "lint-staged": {
@@ -20,5 +20,5 @@
     "*.go": "node scripts/run-py.js run_format.py --gofmt",
     "*.rs": "rustfmt --edition 2021"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.30.1"
 }

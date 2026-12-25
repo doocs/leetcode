@@ -1,7 +1,6 @@
 ---
 comments: true
 difficulty: 困难
-source: 第 198 场双周赛 Q4
 ---
 
 <!-- problem:start -->

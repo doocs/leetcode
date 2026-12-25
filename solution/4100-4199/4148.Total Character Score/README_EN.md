@@ -94,32 +94,106 @@ difficulty: Easy
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Counting
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> The length of $\textit{word}$ is at most $100$, so scanning each character and tracking its occurrence index is already enough. The contribution of a scored character depends only on how many times it appears in $\textit{word}$ and on its cap $\textit{limits}[i]$.
+>
+> Count the letters of $\textit{word}$ first. For $\textit{chars}[i]$, the first $\textit{limits}[i]$ occurrences each earn $1$ point and later occurrences earn $0$, so the score of that character is the minimum of its frequency and the cap.
+>
+> Letters that do not appear in $\textit{chars}$ already contribute $0$ and need no extra handling. Adding the scores of the scored characters gives the answer.
+
+<!-- thinking:end -->
+
+We first count the occurrences of every character in $\textit{word}$. Then we iterate over $\textit{chars}$ and add $\min(\textit{limits}[i], \textit{cnt}[\textit{chars}[i]])$ to the answer for the $i$-th character.
+
+The time complexity is $O(n+m)$, and the space complexity is $O(|\Sigma|)$. Here $n$ and $m$ are the lengths of $\textit{word}$ and $\textit{chars}$, and $|\Sigma|=26$ is the alphabet size.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def calculateScore(self, word: str, chars: str, limits: list[int]) -> int:
+        cnt = Counter(word)
+        return sum(min(lim, cnt[c]) for lim, c in zip(limits, chars))
 ```
 
 #### Java
 
 ```java
+class Solution {
+    public int calculateScore(String word, String chars, int[] limits) {
+        int[] cnt = new int[26];
+        for (char c : word.toCharArray()) {
+            cnt[c - 'a']++;
+        }
 
+        int total = 0;
+        for (int i = 0; i < chars.length(); i++) {
+            total += Math.min(limits[i], cnt[chars.charAt(i) - 'a']);
+        }
+        return total;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
+class Solution {
+public:
+    int calculateScore(string word, string chars, vector<int>& limits) {
+        array<int, 26> cnt{};
+        for (char c : word) {
+            ++cnt[c - 'a'];
+        }
 
+        int total = 0;
+        for (auto [i, c] : views::enumerate(chars)) {
+            total += min(limits[i], cnt[c - 'a']);
+        }
+        return total;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func calculateScore(word string, chars string, limits []int) int {
+	var cnt [26]int
+	for i := 0; i < len(word); i++ {
+		cnt[word[i]-'a']++
+	}
 
+	total := 0
+	for i := 0; i < len(chars); i++ {
+		total += min(limits[i], cnt[chars[i]-'a'])
+	}
+	return total
+}
+```
+
+#### TypeScript
+
+```ts
+function calculateScore(word: string, chars: string, limits: number[]): number {
+    const cnt = new Int32Array(26);
+    for (let i = 0; i < word.length; i++) {
+        cnt[word.charCodeAt(i) - 97]++;
+    }
+
+    let total = 0;
+    for (let i = 0; i < chars.length; i++) {
+        total += Math.min(limits[i], cnt[chars.charCodeAt(i) - 97]);
+    }
+    return total;
+}
 ```
 
 <!-- tabs:end -->

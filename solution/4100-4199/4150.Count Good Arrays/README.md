@@ -76,32 +76,156 @@ difficulty: 中等
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：动态规划
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $n$ 达到 $10^5$，每个位置最多有 $100$ 种替换，枚举全部填法会爆炸。好数组只要求相邻元素差的绝对值不超过 $1$，因此当前选择只依赖前一个位置的取值。
+>
+> 设 $f[i][j]$ 表示前 $i+1$ 个位置已经填好、且第 $i$ 个位置填成 $j$ 的方案数。第 $0$ 个位置可以填 $[1,\textit{nums}[0]]$ 中的任意值，方案数都是 $1$。
+>
+> 转移到位置 $i$ 且填 $j$ 时，前一个位置只能是 $j-1$、 $j$ 或 $j+1$，并且这些值必须落在前一个位置的允许范围内。越界的状态保持为 $0$，直接相加即可。
+>
+> $\textit{nums}[i]\le 100$，状态数约为 $100n$，转移是常数时间，可以接受。最后把最后一个位置所有合法取值的方案数加起来。
+
+<!-- thinking:end -->
+
+我们定义 $f[i][j]$ 表示考虑到第 $i$ 个位置、且该位置填成 $j$ 时的好数组数目。初始时，对 $j=1,\ldots,\textit{nums}[0]$，令 $f[0][j]=1$。
+
+随后从左到右转移。对位置 $i$ 和取值 $j\in[1,\textit{nums}[i]]$，有
+
+$$
+f[i][j]=(f[i-1][j-1]+f[i-1][j]+f[i-1][j+1]) \bmod (10^9+7)
+$$
+
+其中越界下标对应的状态为 $0$。答案是 $\sum_{j=1}^{\textit{nums}[n-1]} f[n-1][j]$ 再对 $10^9+7$ 取模。
+
+时间复杂度 $O(n\times M)$，空间复杂度 $O(n\times M)$。其中 $n$ 是数组长度，而 $M=\max(\textit{nums})$。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def countGoodArrays(self, nums: list[int]) -> int:
+        mod = 10**9 + 7
+        mx = max(nums)
+        n = len(nums)
+        f = [[0] * (mx + 2) for _ in range(n)]
+        for j in range(1, nums[0] + 1):
+            f[0][j] = 1
+        for i in range(1, n):
+            for j in range(1, nums[i] + 1):
+                f[i][j] = (f[i - 1][j - 1] + f[i - 1][j] + f[i - 1][j + 1]) % mod
+        return sum(f[-1][1 : nums[-1] + 1]) % mod
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int countGoodArrays(int[] nums) {
+        int mod = 1_000_000_007;
+        int mx = 0;
+        for (int x : nums) mx = Math.max(mx, x);
+        int n = nums.length;
+        long[][] f = new long[n][mx + 2];
+        for (int j = 1; j <= nums[0]; j++) {
+            f[0][j] = 1;
+        }
+        for (int i = 1; i < n; i++) {
+            for (int j = 1; j <= nums[i]; j++) {
+                f[i][j] = (f[i - 1][j - 1] + f[i - 1][j] + f[i - 1][j + 1]) % mod;
+            }
+        }
+        long ans = 0;
+        for (int j = 1; j <= nums[n - 1]; j++) {
+            ans = (ans + f[n - 1][j]) % mod;
+        }
+        return (int) ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    int countGoodArrays(vector<int>& nums) {
+        const long long mod = 1000000007LL;
+        int mx = ranges::max(nums);
+        int n = nums.size();
+        vector<vector<long long>> f(n, vector<long long>(mx + 2, 0));
+        for (int j = 1; j <= nums[0]; j++) {
+            f[0][j] = 1;
+        }
+        for (int i = 1; i < n; i++) {
+            for (int j = 1; j <= nums[i]; j++) {
+                f[i][j] = (f[i - 1][j - 1] + f[i - 1][j] + f[i - 1][j + 1]) % mod;
+            }
+        }
+        long long ans = 0;
+        for (int j = 1; j <= nums[n - 1]; j++) {
+            ans = (ans + f[n - 1][j]) % mod;
+        }
+        return (int) ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func countGoodArrays(nums []int) int {
+	const mod = 1000000007
+	mx := slices.Max(nums)
+	n := len(nums)
+	f := make([][]int, n)
+	for i := range f {
+		f[i] = make([]int, mx+2)
+	}
+	for j := 1; j <= nums[0]; j++ {
+		f[0][j] = 1
+	}
+	for i := 1; i < n; i++ {
+		for j := 1; j <= nums[i]; j++ {
+			f[i][j] = (f[i-1][j-1] + f[i-1][j] + f[i-1][j+1]) % mod
+		}
+	}
+	ans := 0
+	for j := 1; j <= nums[n-1]; j++ {
+		ans = (ans + f[n-1][j]) % mod
+	}
+	return ans
+}
+```
 
+#### TypeScript
+
+```ts
+function countGoodArrays(nums: number[]): number {
+    const mod = 1000000007;
+    const mx = Math.max(...nums);
+    const n = nums.length;
+    const f: number[][] = Array.from({ length: n }, () => new Array(mx + 2).fill(0));
+    for (let j = 1; j <= nums[0]; j++) {
+        f[0][j] = 1;
+    }
+    for (let i = 1; i < n; i++) {
+        for (let j = 1; j <= nums[i]; j++) {
+            f[i][j] = (f[i - 1][j - 1] + f[i - 1][j] + f[i - 1][j + 1]) % mod;
+        }
+    }
+    let ans = 0;
+    for (let j = 1; j <= nums[n - 1]; j++) {
+        ans = (ans + f[n - 1][j]) % mod;
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->

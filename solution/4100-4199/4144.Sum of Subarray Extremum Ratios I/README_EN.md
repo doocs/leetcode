@@ -1,7 +1,6 @@
 ---
 comments: true
 difficulty: Easy
-source: Biweekly Contest 198 Q1
 ---
 
 <!-- problem:start -->
