@@ -135,6 +135,309 @@ tags:
 
 <!-- tabs:start -->
 
+#### Python3
+
+```python
+class Solution:
+    def possiblyEquals(self, s1: str, s2: str) -> bool:
+        n, m = len(s1), len(s2)
+
+        @cache
+        def dfs(i: int, j: int, diff: int) -> bool:
+            if i == n and j == m:
+                return diff == 0
+
+            if diff > 0:
+                if j < m and s2[j].isdigit():
+                    val = 0
+                    for k in range(j, min(m, j + 3)):
+                        if not s2[k].isdigit():
+                            break
+                        val = val * 10 + int(s2[k])
+                        if dfs(i, k + 1, diff - val):
+                            return True
+                elif j < m and not s2[j].isdigit():
+                    if dfs(i, j + 1, diff - 1):
+                        return True
+                return False
+
+            if diff < 0:
+                if i < n and s1[i].isdigit():
+                    val = 0
+                    for k in range(i, min(n, i + 3)):
+                        if not s1[k].isdigit():
+                            break
+                        val = val * 10 + int(s1[k])
+                        if dfs(k + 1, j, diff + val):
+                            return True
+                elif i < n and not s1[i].isdigit():
+                    if dfs(i + 1, j, diff + 1):
+                        return True
+                return False
+
+            if i < n and s1[i].isdigit():
+                val = 0
+                for k in range(i, min(n, i + 3)):
+                    if not s1[k].isdigit():
+                        break
+                    val = val * 10 + int(s1[k])
+                    if dfs(k + 1, j, diff + val):
+                        return True
+
+            if j < m and s2[j].isdigit():
+                val = 0
+                for k in range(j, min(m, j + 3)):
+                    if not s2[k].isdigit():
+                        break
+                    val = val * 10 + int(s2[k])
+                    if dfs(i, k + 1, diff - val):
+                        return True
+
+            if i < n and j < m and not s1[i].isdigit() and not s2[j].isdigit() and s1[i] == s2[j]:
+                if dfs(i + 1, j + 1, 0):
+                    return True
+
+            return False
+
+        return dfs(0, 0, 0)
+```
+
+#### C++
+
+```cpp
+static const auto fast_io = []() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr);
+    return 0;
+}();
+
+class Solution {
+    bool visited[41][41][2001];
+    int n, m;
+    string s1, s2;
+
+    bool dfs(int i, int j, int diff) {
+        if (i == n && j == m) return diff == 0;
+        if (visited[i][j][diff + 1000]) return false;
+        visited[i][j][diff + 1000] = true;
+
+        if (diff > 0) {
+            if (j < m && isdigit(s2[j])) {
+                int val = 0;
+                for (int k = j; k < min(m, j + 3) && isdigit(s2[k]); ++k) {
+                    val = val * 10 + (s2[k] - '0');
+                    if (dfs(i, k + 1, diff - val)) return true;
+                }
+            } else if (j < m && !isdigit(s2[j])) {
+                if (dfs(i, j + 1, diff - 1)) return true;
+            }
+            return false;
+        }
+
+        if (diff < 0) {
+            if (i < n && isdigit(s1[i])) {
+                int val = 0;
+                for (int k = i; k < min(n, i + 3) && isdigit(s1[k]); ++k) {
+                    val = val * 10 + (s1[k] - '0');
+                    if (dfs(k + 1, j, diff + val)) return true;
+                }
+            } else if (i < n && !isdigit(s1[i])) {
+                if (dfs(i + 1, j, diff + 1)) return true;
+            }
+            return false;
+        }
+
+        if (i < n && isdigit(s1[i])) {
+            int val = 0;
+            for (int k = i; k < min(n, i + 3) && isdigit(s1[k]); ++k) {
+                val = val * 10 + (s1[k] - '0');
+                if (dfs(k + 1, j, diff + val)) return true;
+            }
+        }
+        if (j < m && isdigit(s2[j])) {
+            int val = 0;
+            for (int k = j; k < min(m, j + 3) && isdigit(s2[k]); ++k) {
+                val = val * 10 + (s2[k] - '0');
+                if (dfs(i, k + 1, diff - val)) return true;
+            }
+        }
+        if (i < n && j < m && !isdigit(s1[i]) && !isdigit(s2[j]) && s1[i] == s2[j]) {
+            if (dfs(i + 1, j + 1, 0)) return true;
+        }
+
+        return false;
+    }
+
+public:
+    bool possiblyEquals(string s1, string s2) {
+        this->s1 = s1;
+        this->s2 = s2;
+        this->n = s1.size();
+        this->m = s2.size();
+        memset(visited, 0, sizeof(visited));
+        return dfs(0, 0, 0);
+    }
+};
+```
+
+#### Java
+
+```java
+class Solution {
+    private boolean[][][] visited;
+    private int n, m;
+    private String s1, s2;
+
+    private boolean dfs(int i, int j, int diff) {
+        if (i == n && j == m) return diff == 0;
+        if (visited[i][j][diff + 1000]) return false;
+        visited[i][j][diff + 1000] = true;
+
+        if (diff > 0) {
+            if (j < m && Character.isDigit(s2.charAt(j))) {
+                int val = 0;
+                for (int k = j; k < Math.min(m, j + 3) && Character.isDigit(s2.charAt(k)); ++k) {
+                    val = val * 10 + (s2.charAt(k) - '0');
+                    if (dfs(i, k + 1, diff - val)) return true;
+                }
+            } else if (j < m && !Character.isDigit(s2.charAt(j))) {
+                if (dfs(i, j + 1, diff - 1)) return true;
+            }
+            return false;
+        }
+
+        if (diff < 0) {
+            if (i < n && Character.isDigit(s1.charAt(i))) {
+                int val = 0;
+                for (int k = i; k < Math.min(n, i + 3) && Character.isDigit(s1.charAt(k)); ++k) {
+                    val = val * 10 + (s1.charAt(k) - '0');
+                    if (dfs(k + 1, j, diff + val)) return true;
+                }
+            } else if (i < n && !Character.isDigit(s1.charAt(i))) {
+                if (dfs(i + 1, j, diff + 1)) return true;
+            }
+            return false;
+        }
+
+        if (i < n && Character.isDigit(s1.charAt(i))) {
+            int val = 0;
+            for (int k = i; k < Math.min(n, i + 3) && Character.isDigit(s1.charAt(k)); ++k) {
+                val = val * 10 + (s1.charAt(k) - '0');
+                if (dfs(k + 1, j, diff + val)) return true;
+            }
+        }
+        if (j < m && Character.isDigit(s2.charAt(j))) {
+            int val = 0;
+            for (int k = j; k < Math.min(m, j + 3) && Character.isDigit(s2.charAt(k)); ++k) {
+                val = val * 10 + (s2.charAt(k) - '0');
+                if (dfs(i, k + 1, diff - val)) return true;
+            }
+        }
+        if (i < n && j < m && !Character.isDigit(s1.charAt(i)) && !Character.isDigit(s2.charAt(j)) && s1.charAt(i) == s2.charAt(j)) {
+            if (dfs(i + 1, j + 1, 0)) return true;
+        }
+
+        return false;
+    }
+
+    public boolean possiblyEquals(String s1, String s2) {
+        this.s1 = s1;
+        this.s2 = s2;
+        this.n = s1.length();
+        this.m = s2.length();
+        this.visited = new boolean[n + 1][m + 1][2001];
+        return dfs(0, 0, 0);
+    }
+}
+```
+
+#### Go
+
+```go
+func possiblyEquals(s1 string, s2 string) bool {
+    n, m := len(s1), len(s2)
+    visited := make([]bool, (n+1)*(m+1)*2001)
+
+    isDigit := func(b byte) bool {
+        return b >= '0' && b <= '9'
+    }
+
+    var dfs func(i, j, diff int) bool
+    dfs = func(i, j, diff int) bool {
+        if i == n && j == m {
+            return diff == 0
+        }
+        idx := (i*(m+1)+j)*2001 + (diff + 1000)
+        if visited[idx] {
+            return false
+        }
+        visited[idx] = true
+
+        if diff > 0 {
+            if j < m && isDigit(s2[j]) {
+                val := 0
+                for k := j; k < j+3 && k < m && isDigit(s2[k]); k++ {
+                    val = val*10 + int(s2[k]-'0')
+                    if dfs(i, k+1, diff-val) {
+                        return true
+                    }
+                }
+            } else if j < m && !isDigit(s2[j]) {
+                if dfs(i, j+1, diff-1) {
+                    return true
+                }
+            }
+            return false
+        }
+
+        if diff < 0 {
+            if i < n && isDigit(s1[i]) {
+                val := 0
+                for k := i; k < i+3 && k < n && isDigit(s1[k]); k++ {
+                    val = val*10 + int(s1[k]-'0')
+                    if dfs(k+1, j, diff+val) {
+                        return true
+                    }
+                }
+            } else if i < n && !isDigit(s1[i]) {
+                if dfs(i+1, j, diff+1) {
+                    return true
+                }
+            }
+            return false
+        }
+
+        if i < n && isDigit(s1[i]) {
+            val := 0
+            for k := i; k < i+3 && k < n && isDigit(s1[k]); k++ {
+                val = val*10 + int(s1[k]-'0')
+                if dfs(k+1, j, diff+val) {
+                    return true
+                }
+            }
+        }
+        if j < m && isDigit(s2[j]) {
+            val := 0
+            for k := j; k < j+3 && k < m && isDigit(s2[k]); k++ {
+                val = val*10 + int(s2[k]-'0')
+                if dfs(i, k+1, diff-val) {
+                    return true
+                }
+            }
+        }
+        if i < n && j < m && !isDigit(s1[i]) && !isDigit(s2[j]) && s1[i] == s2[j] {
+            if dfs(i+1, j+1, 0) {
+                return true
+            }
+        }
+
+        return false
+    }
+
+    return dfs(0, 0, 0)
+}
+```
+
 #### TypeScript
 
 ```ts
@@ -192,6 +495,156 @@ function possiblyEquals(s1: string, s2: string): boolean {
 
 function isDigit(char: string): boolean {
     return /^\d{1}$/g.test(char);
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {string} s1
+ * @param {string} s2
+ * @return {boolean}
+ */
+var possiblyEquals = function (s1, s2) {
+    const n = s1.length,
+        m = s2.length;
+    const visited = new Uint8Array((n + 1) * (m + 1) * 2001);
+
+    function isDigit(code) {
+        return code >= 48 && code <= 57;
+    }
+
+    const c1 = new Int32Array(n);
+    for (let i = 0; i < n; i++) c1[i] = s1.charCodeAt(i);
+    const c2 = new Int32Array(m);
+    for (let j = 0; j < m; j++) c2[j] = s2.charCodeAt(j);
+
+    function dfs(i, j, diff) {
+        if (i === n && j === m) return diff === 0;
+        const idx = (i * (m + 1) + j) * 2001 + (diff + 1000);
+        if (visited[idx]) return false;
+        visited[idx] = 1;
+
+        if (diff > 0) {
+            if (j < m && isDigit(c2[j])) {
+                let val = 0;
+                for (let k = j; k < Math.min(m, j + 3) && isDigit(c2[k]); ++k) {
+                    val = val * 10 + (c2[k] - 48);
+                    if (dfs(i, k + 1, diff - val)) return true;
+                }
+            } else if (j < m && !isDigit(c2[j])) {
+                if (dfs(i, j + 1, diff - 1)) return true;
+            }
+            return false;
+        }
+
+        if (diff < 0) {
+            if (i < n && isDigit(c1[i])) {
+                let val = 0;
+                for (let k = i; k < Math.min(n, i + 3) && isDigit(c1[k]); ++k) {
+                    val = val * 10 + (c1[k] - 48);
+                    if (dfs(k + 1, j, diff + val)) return true;
+                }
+            } else if (i < n && !isDigit(c1[i])) {
+                if (dfs(i + 1, j, diff + 1)) return true;
+            }
+            return false;
+        }
+
+        if (i < n && isDigit(c1[i])) {
+            let val = 0;
+            for (let k = i; k < Math.min(n, i + 3) && isDigit(c1[k]); ++k) {
+                val = val * 10 + (c1[k] - 48);
+                if (dfs(k + 1, j, diff + val)) return true;
+            }
+        }
+        if (j < m && isDigit(c2[j])) {
+            let val = 0;
+            for (let k = j; k < Math.min(m, j + 3) && isDigit(c2[k]); ++k) {
+                val = val * 10 + (c2[k] - 48);
+                if (dfs(i, k + 1, diff - val)) return true;
+            }
+        }
+        if (i < n && j < m && !isDigit(c1[i]) && !isDigit(c2[j]) && c1[i] === c2[j]) {
+            if (dfs(i + 1, j + 1, 0)) return true;
+        }
+
+        return false;
+    }
+
+    return dfs(0, 0, 0);
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    private bool[,,] visited;
+    private int n, m;
+    private string s1, s2;
+
+    private bool Dfs(int i, int j, int diff) {
+        if (i == n && j == m) return diff == 0;
+        if (visited[i, j, diff + 1000]) return false;
+        visited[i, j, diff + 1000] = true;
+
+        if (diff > 0) {
+            if (j < m && char.IsDigit(s2[j])) {
+                int val = 0;
+                for (int k = j; k < Math.Min(m, j + 3) && char.IsDigit(s2[k]); ++k) {
+                    val = val * 10 + (s2[k] - '0');
+                    if (Dfs(i, k + 1, diff - val)) return true;
+                }
+            } else if (j < m && !char.IsDigit(s2[j])) {
+                if (Dfs(i, j + 1, diff - 1)) return true;
+            }
+            return false;
+        }
+
+        if (diff < 0) {
+            if (i < n && char.IsDigit(s1[i])) {
+                int val = 0;
+                for (int k = i; k < Math.Min(n, i + 3) && char.IsDigit(s1[k]); ++k) {
+                    val = val * 10 + (s1[k] - '0');
+                    if (Dfs(k + 1, j, diff + val)) return true;
+                }
+            } else if (i < n && !char.IsDigit(s1[i])) {
+                if (Dfs(i + 1, j, diff + 1)) return true;
+            }
+            return false;
+        }
+
+        if (i < n && char.IsDigit(s1[i])) {
+            int val = 0;
+            for (int k = i; k < Math.Min(n, i + 3) && char.IsDigit(s1[k]); ++k) {
+                val = val * 10 + (s1[k] - '0');
+                if (Dfs(k + 1, j, diff + val)) return true;
+            }
+        }
+        if (j < m && char.IsDigit(s2[j])) {
+            int val = 0;
+            for (int k = j; k < Math.Min(m, j + 3) && char.IsDigit(s2[k]); ++k) {
+                val = val * 10 + (s2[k] - '0');
+                if (Dfs(i, k + 1, diff - val)) return true;
+            }
+        }
+        if (i < n && j < m && !char.IsDigit(s1[i]) && !char.IsDigit(s2[j]) && s1[i] == s2[j]) {
+            if (Dfs(i + 1, j + 1, 0)) return true;
+        }
+
+        return false;
+    }
+
+    public bool PossiblyEquals(string s1, string s2) {
+        this.s1 = s1;
+        this.s2 = s2;
+        this.n = s1.Length;
+        this.m = s2.Length;
+        this.visited = new bool[n + 1, m + 1, 2001];
+        return Dfs(0, 0, 0);
+    }
 }
 ```
 

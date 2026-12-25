@@ -195,6 +195,188 @@ func flipLights(n int, presses int) int {
 }
 ```
 
+#### TypeScript
+
+```ts
+function flipLights(n: number, presses: number): number {
+    if (presses === 0) return 1;
+    if (n === 1) return 2;
+    if (n === 2) return presses === 1 ? 3 : 4;
+    if (presses === 1) return 4;
+    if (presses === 2) return 7;
+    return 8;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {number} n
+ * @param {number} presses
+ * @return {number}
+ */
+var flipLights = function (n, presses) {
+    if (presses === 0) return 1;
+    if (n === 1) return 2;
+    if (n === 2) return presses === 1 ? 3 : 4;
+    if (presses === 1) return 4;
+    if (presses === 2) return 7;
+    return 8;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public int FlipLights(int n, int presses) {
+        if (presses == 0) return 1;
+        if (n == 1) return 2;
+        if (n == 2) return presses == 1 ? 3 : 4;
+        if (presses == 1) return 4;
+        if (presses == 2) return 7;
+        return 8;
+    }
+}
+```
+
+### Solution 2
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> Due to the periodicities of $2$ and $3$, bulb states repeat every $\text{lcm}(2, 3) = 6$ positions. Furthermore, the state of bulb $4$ is linearly dependent on the first three bulbs:
+> $$\text{Bulb 4} = \text{Bulb 1} \oplus \text{Bulb 2} \oplus \text{Bulb 3}$$
+
+> Thus, the configuration of the entire system is uniquely determined by just the first $\min(n, 3)$ bulbs.
+
+<!-- thinking:end -->
+
+<!-- tabs:start -->
+
+#### Python3
+
+```python
+class Solution:
+    def flipLights(self, n: int, presses: int) -> int:
+        if presses == 0:
+            return 1
+        if n == 1:
+            return 2
+        if n == 2:
+            return 3 if presses == 1 else 4
+        if presses == 1:
+            return 4
+        if presses == 2:
+            return 7
+        return 8
+```
+
+#### Java
+
+```java
+class Solution {
+    public int flipLights(int n, int presses) {
+        if (presses == 0) return 1;
+        if (n == 1) return 2;
+        if (n == 2) return presses == 1 ? 3 : 4;
+        if (presses == 1) return 4;
+        if (presses == 2) return 7;
+        return 8;
+    }
+}
+```
+
+#### C++
+
+```cpp
+class Solution {
+public:
+    int flipLights(int n, int presses) {
+        if (presses == 0) return 1;
+        if (n == 1) return 2;
+        if (n == 2) return presses == 1 ? 3 : 4;
+        if (presses == 1) return 4;
+        if (presses == 2) return 7;
+        return 8;
+    }
+};
+```
+
+#### Go
+
+```go
+func flipLights(n int, presses int) int {
+    if presses == 0 {
+        return 1
+    }
+    if n == 1 {
+        return 2
+    }
+    if n == 2 {
+        if presses == 1 {
+            return 3
+        }
+        return 4
+    }
+    if presses == 1 {
+        return 4
+    }
+    if presses == 2 {
+        return 7
+    }
+    return 8
+}
+```
+
+#### TypeScript
+
+```ts
+function flipLights(n: number, presses: number): number {
+    if (presses === 0) return 1;
+    if (n === 1) return 2;
+    if (n === 2) return presses === 1 ? 3 : 4;
+    if (presses === 1) return 4;
+    if (presses === 2) return 7;
+    return 8;
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {number} n
+ * @param {number} presses
+ * @return {number}
+ */
+var flipLights = function (n, presses) {
+    if (presses === 0) return 1;
+    if (n === 1) return 2;
+    if (n === 2) return presses === 1 ? 3 : 4;
+    if (presses === 1) return 4;
+    if (presses === 2) return 7;
+    return 8;
+};
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public int FlipLights(int n, int presses) {
+        if (presses == 0) return 1;
+        if (n == 1) return 2;
+        if (n == 2) return presses == 1 ? 3 : 4;
+        if (presses == 1) return 4;
+        if (presses == 2) return 7;
+        return 8;
+    }
+}
+```
+
 <!-- tabs:end -->
 
 <!-- solution:end -->
