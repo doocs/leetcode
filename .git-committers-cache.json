@@ -1,5 +1,5 @@
 {
-  "cache_date": 1798113906,
+  "cache_date": 1798366225,
   "page_authors": {
     "solution/0000-0099/0001.Two Sum/README.md": {
       "authors": [
@@ -140473,7 +140473,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1797775207
+      "retrieved": 1798365597
     },
     "solution/CONTEST_README.md": {
       "authors": [
@@ -140484,7 +140484,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1797775205
+      "retrieved": 1798365598
     },
     "solution/4000-4099/4049.Count Values With Equally Spaced Occurrences II/README_EN.md": {
       "authors": [
@@ -142641,7 +142641,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113264
+      "retrieved": 1798365598
     },
     "solution/4100-4199/4146.Maximum Score With Switching and Decay Penalties I/README.md": {
       "authors": [
@@ -142652,7 +142652,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113264
+      "retrieved": 1798365598
     },
     "solution/4100-4199/4147.Sum of Subarray Extremum Ratios II/README.md": {
       "authors": [
@@ -142663,7 +142663,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113264
+      "retrieved": 1798365598
     },
     "solution/4100-4199/4145.Count Subarrays With Exactly Two Equal Endpoints/README.md": {
       "authors": [
@@ -142674,7 +142674,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113264
+      "retrieved": 1798365598
     },
     "solution/4100-4199/4144.Sum of Subarray Extremum Ratios I/README_EN.md": {
       "authors": [
@@ -142685,7 +142685,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113278
+      "retrieved": 1798365597
     },
     "solution/4100-4199/4147.Sum of Subarray Extremum Ratios II/README_EN.md": {
       "authors": [
@@ -142696,7 +142696,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113278
+      "retrieved": 1798365597
     },
     "solution/4100-4199/4145.Count Subarrays With Exactly Two Equal Endpoints/README_EN.md": {
       "authors": [
@@ -142707,7 +142707,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113278
+      "retrieved": 1798365597
     },
     "solution/4100-4199/4146.Maximum Score With Switching and Decay Penalties I/README_EN.md": {
       "authors": [
@@ -142718,7 +142718,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113278
+      "retrieved": 1798365597
     },
     "solution/4100-4199/4149.Sum of Subarray Extremum Ratios III/README.md": {
       "authors": [
@@ -142729,7 +142729,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113264
+      "retrieved": 1798365598
     },
     "solution/4100-4199/4148.Total Character Score/README.md": {
       "authors": [
@@ -142740,7 +142740,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113264
+      "retrieved": 1798365598
     },
     "solution/4100-4199/4150.Count Good Arrays/README.md": {
       "authors": [
@@ -142751,7 +142751,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113264
+      "retrieved": 1798365598
     },
     "solution/4100-4199/4151.Sum of Subarray Extremum Ratios IV/README.md": {
       "authors": [
@@ -142762,7 +142762,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1797775205
+      "retrieved": 1798365598
     },
     "solution/4100-4199/4148.Total Character Score/README_EN.md": {
       "authors": [
@@ -142773,7 +142773,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113278
+      "retrieved": 1798365597
     },
     "solution/4100-4199/4149.Sum of Subarray Extremum Ratios III/README_EN.md": {
       "authors": [
@@ -142784,7 +142784,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113278
+      "retrieved": 1798365597
     },
     "solution/4100-4199/4150.Count Good Arrays/README_EN.md": {
       "authors": [
@@ -142795,7 +142795,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1798113278
+      "retrieved": 1798365597
     },
     "solution/4100-4199/4151.Sum of Subarray Extremum Ratios IV/README_EN.md": {
       "authors": [
@@ -142806,7 +142806,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
         }
       ],
-      "retrieved": 1797775207
+      "retrieved": 1798365597
     },
     "solution/4100-4199/4152.Maximum Score With Switching and Decay Penalties II/README.md": {
       "authors": [
@@ -142829,6 +142829,94 @@
         }
       ],
       "retrieved": 1798113278
+    },
+    "solution/4100-4199/4155.Number of Subarrays With Bitwise AND Equal to GCD I/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1798365598
+    },
+    "solution/4100-4199/4153.Maximum Reachable Level/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1798365598
+    },
+    "solution/4100-4199/4154.Permutation Difference Between Two Strings II/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1798365598
+    },
+    "solution/4100-4199/4156.Number of Subarrays With Bitwise AND Equal to GCD II/README.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1798365598
+    },
+    "solution/4100-4199/4155.Number of Subarrays With Bitwise AND Equal to GCD I/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1798365597
+    },
+    "solution/4100-4199/4153.Maximum Reachable Level/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1798365597
+    },
+    "solution/4100-4199/4156.Number of Subarrays With Bitwise AND Equal to GCD II/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1798365597
+    },
+    "solution/4100-4199/4154.Permutation Difference Between Two Strings II/README_EN.md": {
+      "authors": [
+        {
+          "login": "yanglbme",
+          "name": "yanglbme",
+          "url": "https://github.com/yanglbme",
+          "avatar": "https://avatars.githubusercontent.com/u/21008209?v=4"
+        }
+      ],
+      "retrieved": 1798365597
     }
   }
 }
