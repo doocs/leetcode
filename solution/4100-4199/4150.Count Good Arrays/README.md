@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: 中等
+rating: 1697
+source: 第 533 场周赛 Q3
 ---
 
 <!-- problem:start -->

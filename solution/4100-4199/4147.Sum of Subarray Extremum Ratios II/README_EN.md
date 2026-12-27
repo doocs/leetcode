@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Hard
+rating: 2345
+source: Biweekly Contest 198 Q4
 ---
 
 <!-- problem:start -->

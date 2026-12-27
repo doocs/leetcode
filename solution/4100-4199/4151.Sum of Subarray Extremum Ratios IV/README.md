@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: 困难
+rating: 2401
+source: 第 533 场周赛 Q4
 ---
 
 <!-- problem:start -->

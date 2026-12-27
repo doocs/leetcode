@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Medium
+rating: 1861
+source: Biweekly Contest 198 Q3
 ---
 
 <!-- problem:start -->
