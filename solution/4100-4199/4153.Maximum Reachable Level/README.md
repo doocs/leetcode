@@ -76,32 +76,110 @@ difficulty: 简单
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：模拟
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> 等级上限是 $100$，从 $x$ 出发最多再升 $100-x$ 级。每一级的耗时只由当前等级决定，按规则逐级模拟就能得到答案。
+>
+> 当前等级小于 $70$ 时，升一级需要 $\textit{fastRate}$ 分钟；否则需要 $\textit{slowRate}$ 分钟。剩余时间足够支付这一级时，扣除对应时间并把等级加一。
+>
+> 时间不够时停止。继续等待也不会再升级，此时的等级就是最大可达等级。等级已经是 $100$ 时同样停止。
+
+<!-- thinking:end -->
+
+我们从当前等级 $x$ 开始模拟。当 $x<100$ 时，若 $x<70$，下一级需要 $\textit{fastRate}$ 分钟，否则需要 $\textit{slowRate}$ 分钟。若剩余时间 $t$ 不足，则停止；否则扣除这段时间并将 $x$ 加一。循环结束后返回 $x$。
+
+时间复杂度 $O(1)$，空间复杂度 $O(1)$。等级上限为 $100$，循环次数有常数上界。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def maxLevel(self, x: int, fastRate: int, slowRate: int, t: int) -> int:
+        while x < 100:
+            need = fastRate if x < 70 else slowRate
+            if t < need:
+                break
+            t -= need
+            x += 1
+        return x
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int maxLevel(int x, int fastRate, int slowRate, int t) {
+        while (x < 100) {
+            int need = x < 70 ? fastRate : slowRate;
+            if (t < need) {
+                break;
+            }
+            t -= need;
+            x++;
+        }
+        return x;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    int maxLevel(int x, int fastRate, int slowRate, int t) {
+        while (x < 100) {
+            int need = x < 70 ? fastRate : slowRate;
+            if (t < need) {
+                break;
+            }
+            t -= need;
+            x++;
+        }
+        return x;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func maxLevel(x int, fastRate int, slowRate int, t int) int {
+	for x < 100 {
+		need := slowRate
+		if x < 70 {
+			need = fastRate
+		}
+		if t < need {
+			break
+		}
+		t -= need
+		x++
+	}
+	return x
+}
+```
 
+#### TypeScript
+
+```ts
+function maxLevel(x: number, fastRate: number, slowRate: number, t: number): number {
+    while (x < 100) {
+        const need = x < 70 ? fastRate : slowRate;
+        if (t < need) {
+            break;
+        }
+        t -= need;
+        x++;
+    }
+    return x;
+}
 ```
 
 <!-- tabs:end -->
