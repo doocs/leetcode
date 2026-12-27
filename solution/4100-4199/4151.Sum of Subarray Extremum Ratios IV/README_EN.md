@@ -1,6 +1,8 @@
 ---
 comments: true
 difficulty: Hard
+rating: 2401
+source: Weekly Contest 533 Q4
 ---
 
 <!-- problem:start -->

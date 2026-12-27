@@ -35,6 +35,13 @@ comments: true
 
 ## 往期竞赛
 
+#### 第 534 场周赛(2026-12-27 10:30, 90 分钟) 参赛人数 866
+
+- [4153. 最大可达等级](/solution/4100-4199/4153.Maximum%20Reachable%20Level/README.md)
+- [4154. 两个字符串的排列差 II](/solution/4100-4199/4154.Permutation%20Difference%20Between%20Two%20Strings%20II/README.md)
+- [4155. 按位与等于 GCD 的子数组数目 I](/solution/4100-4199/4155.Number%20of%20Subarrays%20With%20Bitwise%20AND%20Equal%20to%20GCD%20I/README.md)
+- [4156. 按位与等于 GCD 的子数组数目 II](/solution/4100-4199/4156.Number%20of%20Subarrays%20With%20Bitwise%20AND%20Equal%20to%20GCD%20II/README.md)
+
 #### 第 533 场周赛(2026-12-20 10:30, 90 分钟) 参赛人数 954
 
 - [4148. 字符总分](/solution/4100-4199/4148.Total%20Character%20Score/README.md)
