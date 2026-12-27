@@ -76,32 +76,110 @@ difficulty: Easy
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Simulation
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> The level cannot exceed $100$, so at most $100-x$ further levels can be gained from $x$. The time needed for the next level depends only on the current level, so simulating one level at a time is enough.
+>
+> If the current level is less than $70$, the next level costs $\textit{fastRate}$ minutes; otherwise it costs $\textit{slowRate}$ minutes. When the remaining time can pay for that level, subtract the cost and increase the level by one.
+>
+> Stop when the remaining time is insufficient. Waiting longer cannot raise the level further, so the current level is the maximum reachable one. The same stop applies once the level is already $100$.
+
+<!-- thinking:end -->
+
+We simulate from the current level $x$. While $x<100$, the next level costs $\textit{fastRate}$ minutes if $x<70$, and $\textit{slowRate}$ minutes otherwise. If the remaining time $t$ is insufficient, we stop; otherwise we subtract that cost and increase $x$ by one. After the loop ends, return $x$.
+
+The time complexity is $O(1)$, and the space complexity is $O(1)$. The level is capped at $100$, so the loop runs a constant number of times.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def maxLevel(self, x: int, fastRate: int, slowRate: int, t: int) -> int:
+        while x < 100:
+            need = fastRate if x < 70 else slowRate
+            if t < need:
+                break
+            t -= need
+            x += 1
+        return x
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public int maxLevel(int x, int fastRate, int slowRate, int t) {
+        while (x < 100) {
+            int need = x < 70 ? fastRate : slowRate;
+            if (t < need) {
+                break;
+            }
+            t -= need;
+            x++;
+        }
+        return x;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    int maxLevel(int x, int fastRate, int slowRate, int t) {
+        while (x < 100) {
+            int need = x < 70 ? fastRate : slowRate;
+            if (t < need) {
+                break;
+            }
+            t -= need;
+            x++;
+        }
+        return x;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func maxLevel(x int, fastRate int, slowRate int, t int) int {
+	for x < 100 {
+		need := slowRate
+		if x < 70 {
+			need = fastRate
+		}
+		if t < need {
+			break
+		}
+		t -= need
+		x++
+	}
+	return x
+}
+```
 
+#### TypeScript
+
+```ts
+function maxLevel(x: number, fastRate: number, slowRate: number, t: number): number {
+    while (x < 100) {
+        const need = x < 70 ? fastRate : slowRate;
+        if (t < need) {
+            break;
+        }
+        t -= need;
+        x++;
+    }
+    return x;
+}
 ```
 
 <!-- tabs:end -->

@@ -170,32 +170,126 @@ difficulty: Medium
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Greedy
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> $n$ reaches $5\times 10^5$, so enumerating every pairing of each character is too slow. A valid pairing matches equal characters one-to-one, and different characters do not affect one another.
+>
+> For one character, sort its indices in $s$ and in $t$ separately. Pairing them in that order costs the sum of absolute index differences. Uncrossing any two pairs does not increase the total cost, so pairing by occurrence order is optimal.
+>
+> Collect the indices of each character in $t$ from left to right; those lists are already increasing. Then scan $s$ from left to right, take the next unused index of the same character, and add the absolute difference to the answer.
+
+<!-- thinking:end -->
+
+We first scan $t$ and record the indices of every character in order. Then we scan $s$. For the character at index $i$, we take the next unused index $j$ of that character and add $|i-j|$ to the answer. Pairing every character by occurrence order yields the minimum permutation difference.
+
+The time complexity is $O(n)$, and the space complexity is $O(n)$. Here $n$ is the length of the strings.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def findPermutationDifference(self, s: str, t: str) -> int:
+        pos = defaultdict(deque)
+        for i, c in enumerate(t):
+            pos[c].append(i)
+        ans = 0
+        for i, c in enumerate(s):
+            j = pos[c].popleft()
+            ans += abs(i - j)
+        return ans
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public long findPermutationDifference(String s, String t) {
+        var pos = new ArrayDeque[26];
+        Arrays.setAll(pos, k -> new ArrayDeque<>());
+        for (int i = 0; i < t.length(); i++) {
+            pos[t.charAt(i) - 'a'].offer(i);
+        }
+        long ans = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int j = (int) pos[s.charAt(i) - 'a'].poll();
+            ans += Math.abs(i - j);
+        }
+        return ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    long long findPermutationDifference(string s, string t) {
+        queue<int> pos[26];
+        for (int i = 0; i < t.size(); i++) {
+            pos[t[i] - 'a'].push(i);
+        }
+        long long ans = 0;
+        for (int i = 0; i < s.size(); i++) {
+            auto& q = pos[s[i] - 'a'];
+            ans += abs(i - q.front());
+            q.pop();
+        }
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func findPermutationDifference(s string, t string) int64 {
+	var pos [26][]int
+	for i, c := range t {
+		pos[c-'a'] = append(pos[c-'a'], i)
+	}
+	var idx [26]int
+	var ans int64
+	for i, c := range s {
+		k := c - 'a'
+		j := pos[k][idx[k]]
+		idx[k]++
+		ans += int64(abs(i - j))
+	}
+	return ans
+}
 
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+#### TypeScript
+
+```ts
+function findPermutationDifference(s: string, t: string): number {
+    const pos = Array.from({ length: 26 }, () => [] as number[]);
+    for (const [i, c] of [...t].entries()) {
+        pos[c.charCodeAt(0) - 97].push(i);
+    }
+    const idx = Array(26).fill(0);
+    let ans = 0;
+    for (const [i, c] of [...s].entries()) {
+        const k = c.charCodeAt(0) - 97;
+        const j = pos[k][idx[k]++];
+        ans += Math.abs(i - j);
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->

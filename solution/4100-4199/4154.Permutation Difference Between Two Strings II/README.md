@@ -172,32 +172,126 @@ difficulty: 中等
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：贪心
+
+<!-- thinking:start -->
+
+> **思考**
+>
+> $n$ 达到 $5\times 10^5$，枚举每个字符的全部配对会超时。有效配对要求相同字符一一对应，不同字符之间互不影响。
+>
+> 对同一个字符，把它在 $s$ 与 $t$ 中的下标分别按从小到大排好。按这个顺序配对时，代价是各对下标绝对差之和。若把交叉的两对改成顺序配对，总代价不会变大，因此按出现顺序配对就是最优的。
+>
+> 先从左到右收集 $t$ 中每个字符的下标，这些下标已经递增。再从左到右扫描 $s$，每次取出该字符下一个尚未使用的下标，把绝对差累加进答案。
+
+<!-- thinking:end -->
+
+我们先遍历 $t$，把每个字符出现的下标按顺序记录下来。再遍历 $s$，对位置 $i$ 上的字符，取出该字符下一个尚未使用的下标 $j$，把 $|i-j|$ 累加到答案中。每个字符的下标都按出现顺序配对，得到的就是最小排列差。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 是字符串的长度。
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
-
+class Solution:
+    def findPermutationDifference(self, s: str, t: str) -> int:
+        pos = defaultdict(deque)
+        for i, c in enumerate(t):
+            pos[c].append(i)
+        ans = 0
+        for i, c in enumerate(s):
+            j = pos[c].popleft()
+            ans += abs(i - j)
+        return ans
 ```
 
 #### Java
 
 ```java
-
+class Solution {
+    public long findPermutationDifference(String s, String t) {
+        var pos = new ArrayDeque[26];
+        Arrays.setAll(pos, k -> new ArrayDeque<>());
+        for (int i = 0; i < t.length(); i++) {
+            pos[t.charAt(i) - 'a'].offer(i);
+        }
+        long ans = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int j = (int) pos[s.charAt(i) - 'a'].poll();
+            ans += Math.abs(i - j);
+        }
+        return ans;
+    }
+}
 ```
 
 #### C++
 
 ```cpp
-
+class Solution {
+public:
+    long long findPermutationDifference(string s, string t) {
+        queue<int> pos[26];
+        for (int i = 0; i < t.size(); i++) {
+            pos[t[i] - 'a'].push(i);
+        }
+        long long ans = 0;
+        for (int i = 0; i < s.size(); i++) {
+            auto& q = pos[s[i] - 'a'];
+            ans += abs(i - q.front());
+            q.pop();
+        }
+        return ans;
+    }
+};
 ```
 
 #### Go
 
 ```go
+func findPermutationDifference(s string, t string) int64 {
+	var pos [26][]int
+	for i, c := range t {
+		pos[c-'a'] = append(pos[c-'a'], i)
+	}
+	var idx [26]int
+	var ans int64
+	for i, c := range s {
+		k := c - 'a'
+		j := pos[k][idx[k]]
+		idx[k]++
+		ans += int64(abs(i - j))
+	}
+	return ans
+}
 
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+```
+
+#### TypeScript
+
+```ts
+function findPermutationDifference(s: string, t: string): number {
+    const pos = Array.from({ length: 26 }, () => [] as number[]);
+    for (const [i, c] of [...t].entries()) {
+        pos[c.charCodeAt(0) - 97].push(i);
+    }
+    const idx = Array(26).fill(0);
+    let ans = 0;
+    for (const [i, c] of [...s].entries()) {
+        const k = c.charCodeAt(0) - 97;
+        const j = pos[k][idx[k]++];
+        ans += Math.abs(i - j);
+    }
+    return ans;
+}
 ```
 
 <!-- tabs:end -->
