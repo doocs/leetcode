@@ -1,5 +1,5 @@
 {
-  "cache_date": 1798457955,
+  "cache_date": 1798458578,
   "page_authors": {
     "solution/0000-0099/0001.Two Sum/README.md": {
       "authors": [
@@ -2106,6 +2106,12 @@
     "solution/0000-0099/0011.Container With Most Water/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -2130,7 +2136,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0100-0199/0110.Balanced Binary Tree/README.md": {
       "authors": [
@@ -4131,6 +4137,12 @@
     "solution/0000-0099/0012.Integer to Roman/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "mehdijony",
           "name": "mehdijony",
           "url": "https://github.com/mehdijony",
@@ -4173,7 +4185,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/50797868?v=4"
         }
       ],
-      "retrieved": 1796713878
+      "retrieved": 1798458150
     },
     "solution/0100-0199/0120.Triangle/README.md": {
       "authors": [
@@ -6048,6 +6060,12 @@
     "solution/0000-0099/0013.Roman to Integer/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -6084,7 +6102,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/50797868?v=4"
         }
       ],
-      "retrieved": 1791072472
+      "retrieved": 1798458150
     },
     "solution/0100-0199/0130.Surrounded Regions/README.md": {
       "authors": [
@@ -9852,6 +9870,12 @@
     "solution/0000-0099/0015.3Sum/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -9888,7 +9912,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/193441053?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0100-0199/0150.Evaluate Reverse Polish Notation/README.md": {
       "authors": [
@@ -11799,6 +11823,12 @@
     "solution/0000-0099/0016.3Sum Closest/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -11829,7 +11859,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/193441053?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0100-0199/0160.Intersection of Two Linked Lists/README.md": {
       "authors": [
@@ -13974,6 +14004,12 @@
     "solution/0000-0099/0017.Letter Combinations of a Phone Number/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -13998,7 +14034,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0100-0199/0170.Two Sum III - Data structure design/README.md": {
       "authors": [
@@ -19826,6 +19862,12 @@
     "solution/0000-0099/0020.Valid Parentheses/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -19856,7 +19898,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1793576651
+      "retrieved": 1798458150
     },
     "solution/0200-0299/0200.Number of Islands/README.md": {
       "authors": [
@@ -23360,6 +23402,12 @@
     "solution/0000-0099/0022.Generate Parentheses/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -23408,7 +23456,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0200-0299/0220.Contains Duplicate III/README.md": {
       "authors": [
@@ -39352,6 +39400,12 @@
     "solution/0000-0099/0031.Next Permutation/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -39376,7 +39430,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/53973174?v=4"
         }
       ],
-      "retrieved": 1794483603
+      "retrieved": 1798458150
     },
     "solution/0300-0399/0310.Minimum Height Trees/README.md": {
       "authors": [
@@ -40687,6 +40741,12 @@
     "solution/0000-0099/0032.Longest Valid Parentheses/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -40717,7 +40777,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/117748716?v=4"
         }
       ],
-      "retrieved": 1793749094
+      "retrieved": 1798458150
     },
     "solution/0300-0399/0320.Generalized Abbreviation/README.md": {
       "authors": [
@@ -42016,6 +42076,12 @@
     "solution/0000-0099/0033.Search in Rotated Sorted Array/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -42058,7 +42124,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/11976651?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0300-0399/0330.Patching Array/README.md": {
       "authors": [
@@ -43405,6 +43471,12 @@
     "solution/0000-0099/0034.Find First and Last Position of Element in Sorted Array/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -43447,7 +43519,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0300-0399/0340.Longest Substring with At Most K Distinct Characters/README.md": {
       "authors": [
@@ -45447,6 +45519,12 @@
     "solution/0000-0099/0036.Valid Sudoku/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -45459,7 +45537,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/84593674?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0300-0399/0360.Sort Transformed Array/README.md": {
       "authors": [
@@ -46050,6 +46128,12 @@
     "solution/0000-0099/0039.Combination Sum/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -46074,7 +46158,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0300-0399/0390.Elimination Game/README.md": {
       "authors": [
@@ -46495,6 +46579,12 @@
     "solution/0000-0099/0041.First Missing Positive/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -46519,7 +46609,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0400-0499/0410.Split Array Largest Sum/README.md": {
       "authors": [
@@ -46718,6 +46808,12 @@
     "solution/0000-0099/0042.Trapping Rain Water/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -46748,7 +46844,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0400-0499/0420.Strong Password Checker/README.md": {
       "authors": [
@@ -47315,6 +47411,12 @@
     "solution/0000-0099/0045.Jump Game II/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -47333,7 +47435,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0400-0499/0450.Delete Node in a BST/README.md": {
       "authors": [
@@ -47514,6 +47616,12 @@
     "solution/0000-0099/0046.Permutations/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -47544,7 +47652,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0400-0499/0460.LFU Cache/README.md": {
       "authors": [
@@ -47948,6 +48056,12 @@
     "solution/0000-0099/0048.Rotate Image/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -47978,7 +48092,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0400-0499/0480.Sliding Window Median/README.md": {
       "authors": [
@@ -48171,6 +48285,12 @@
     "solution/0000-0099/0049.Group Anagrams/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -48189,7 +48309,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0400-0499/0490.The Maze/README.md": {
       "authors": [
@@ -48352,6 +48472,12 @@
     "solution/0000-0099/0005.Longest Palindromic Substring/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -48394,10 +48520,16 @@
           "avatar": "https://avatars.githubusercontent.com/u/38415384?v=4"
         }
       ],
-      "retrieved": 1793576651
+      "retrieved": 1798458150
     },
     "solution/0000-0099/0050.Pow(x, n)/README.md": {
       "authors": [
+        {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
         {
           "login": "yanglbme",
           "name": "yanglbme",
@@ -48417,7 +48549,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1790688691
+      "retrieved": 1798458150
     },
     "solution/0500-0599/0500.Keyboard Row/README.md": {
       "authors": [
@@ -48966,6 +49098,12 @@
     "solution/0000-0099/0053.Maximum Subarray/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -48978,7 +49116,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0500-0599/0530.Minimum Absolute Difference in BST/README.md": {
       "authors": [
@@ -49388,6 +49526,12 @@
     "solution/0000-0099/0055.Jump Game/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -49400,7 +49544,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/91381303?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0500-0599/0550.Game Play Analysis IV/README.md": {
       "authors": [
@@ -49587,6 +49731,12 @@
     "solution/0000-0099/0056.Merge Intervals/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -49611,7 +49761,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0500-0599/0560.Subarray Sum Equals K/README.md": {
       "authors": [
@@ -50533,6 +50683,12 @@
     "solution/0000-0099/0006.Zigzag Conversion/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -50563,7 +50719,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/117748716?v=4"
         }
       ],
-      "retrieved": 1790688691
+      "retrieved": 1798458150
     },
     "solution/0000-0099/0060.Permutation Sequence/README.md": {
       "authors": [
@@ -51580,6 +51736,12 @@
     "solution/0000-0099/0064.Minimum Path Sum/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -51598,7 +51760,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458150
     },
     "solution/0600-0699/0640.Solve the Equation/README.md": {
       "authors": [
@@ -52183,6 +52345,12 @@
     "solution/0000-0099/0067.Add Binary/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -52207,7 +52375,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/58163275?v=4"
         }
       ],
-      "retrieved": 1793535784
+      "retrieved": 1798458150
     },
     "solution/0600-0699/0670.Maximum Swap/README.md": {
       "authors": [
@@ -52786,6 +52954,12 @@
     "solution/0000-0099/0007.Reverse Integer/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -52816,7 +52990,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/50797868?v=4"
         }
       ],
-      "retrieved": 1793576651
+      "retrieved": 1798458150
     },
     "solution/0000-0099/0070.Climbing Stairs/README.md": {
       "authors": [
@@ -56596,6 +56770,12 @@
     "solution/0000-0099/0009.Palindrome Number/README.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -56626,7 +56806,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1793535784
+      "retrieved": 1798458150
     },
     "solution/0000-0099/0090.Subsets II/README.md": {
       "authors": [
@@ -70055,6 +70235,12 @@
     "solution/0000-0099/0011.Container With Most Water/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -70079,7 +70265,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0100-0199/0110.Balanced Binary Tree/README_EN.md": {
       "authors": [
@@ -72068,6 +72254,12 @@
     "solution/0000-0099/0012.Integer to Roman/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "mehdijony",
           "name": "mehdijony",
           "url": "https://github.com/mehdijony",
@@ -72110,7 +72302,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/50797868?v=4"
         }
       ],
-      "retrieved": 1796713934
+      "retrieved": 1798458141
     },
     "solution/0100-0199/0120.Triangle/README_EN.md": {
       "authors": [
@@ -73967,6 +74159,12 @@
     "solution/0000-0099/0013.Roman to Integer/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -74003,7 +74201,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/50797868?v=4"
         }
       ],
-      "retrieved": 1793535829
+      "retrieved": 1798458141
     },
     "solution/0100-0199/0130.Surrounded Regions/README_EN.md": {
       "authors": [
@@ -77807,6 +78005,12 @@
     "solution/0000-0099/0015.3Sum/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -77843,7 +78047,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/193441053?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0100-0199/0150.Evaluate Reverse Polish Notation/README_EN.md": {
       "authors": [
@@ -79754,6 +79958,12 @@
     "solution/0000-0099/0016.3Sum Closest/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -79784,7 +79994,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/193441053?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0100-0199/0160.Intersection of Two Linked Lists/README_EN.md": {
       "authors": [
@@ -81965,6 +82175,12 @@
     "solution/0000-0099/0017.Letter Combinations of a Phone Number/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -81989,7 +82205,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0100-0199/0170.Two Sum III - Data structure design/README_EN.md": {
       "authors": [
@@ -87955,6 +88171,12 @@
     "solution/0000-0099/0020.Valid Parentheses/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -87985,7 +88207,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1793576641
+      "retrieved": 1798458141
     },
     "solution/0200-0299/0200.Number of Islands/README_EN.md": {
       "authors": [
@@ -91477,6 +91699,12 @@
     "solution/0000-0099/0022.Generate Parentheses/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -91519,7 +91747,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0200-0299/0220.Contains Duplicate III/README_EN.md": {
       "authors": [
@@ -107277,6 +107505,12 @@
     "solution/0000-0099/0031.Next Permutation/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -107301,7 +107535,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/53973174?v=4"
         }
       ],
-      "retrieved": 1794483591
+      "retrieved": 1798458141
     },
     "solution/0300-0399/0310.Minimum Height Trees/README_EN.md": {
       "authors": [
@@ -108606,6 +108840,12 @@
     "solution/0000-0099/0032.Longest Valid Parentheses/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -108636,7 +108876,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/117748716?v=4"
         }
       ],
-      "retrieved": 1793749075
+      "retrieved": 1798458141
     },
     "solution/0300-0399/0320.Generalized Abbreviation/README_EN.md": {
       "authors": [
@@ -109911,6 +110151,12 @@
     "solution/0000-0099/0033.Search in Rotated Sorted Array/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -109947,7 +110193,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/11976651?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0300-0399/0330.Patching Array/README_EN.md": {
       "authors": [
@@ -111282,6 +111528,12 @@
     "solution/0000-0099/0034.Find First and Last Position of Element in Sorted Array/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -111312,7 +111564,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0300-0399/0340.Longest Substring with At Most K Distinct Characters/README_EN.md": {
       "authors": [
@@ -113312,6 +113564,12 @@
     "solution/0000-0099/0036.Valid Sudoku/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -113324,7 +113582,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/84593674?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0300-0399/0360.Sort Transformed Array/README_EN.md": {
       "authors": [
@@ -113909,6 +114167,12 @@
     "solution/0000-0099/0039.Combination Sum/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -113927,7 +114191,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0300-0399/0390.Elimination Game/README_EN.md": {
       "authors": [
@@ -114342,6 +114606,12 @@
     "solution/0000-0099/0041.First Missing Positive/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -114366,7 +114636,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0400-0499/0410.Split Array Largest Sum/README_EN.md": {
       "authors": [
@@ -114559,6 +114829,12 @@
     "solution/0000-0099/0042.Trapping Rain Water/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -114589,7 +114865,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0400-0499/0420.Strong Password Checker/README_EN.md": {
       "authors": [
@@ -115156,6 +115432,12 @@
     "solution/0000-0099/0045.Jump Game II/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -115174,7 +115456,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0400-0499/0450.Delete Node in a BST/README_EN.md": {
       "authors": [
@@ -115355,6 +115637,12 @@
     "solution/0000-0099/0046.Permutations/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -115385,7 +115673,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0400-0499/0460.LFU Cache/README_EN.md": {
       "authors": [
@@ -115789,6 +116077,12 @@
     "solution/0000-0099/0048.Rotate Image/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -115819,7 +116113,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0400-0499/0480.Sliding Window Median/README_EN.md": {
       "authors": [
@@ -116000,6 +116294,12 @@
     "solution/0000-0099/0049.Group Anagrams/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -116018,7 +116318,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0400-0499/0490.The Maze/README_EN.md": {
       "authors": [
@@ -116181,6 +116481,12 @@
     "solution/0000-0099/0005.Longest Palindromic Substring/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -116223,10 +116529,16 @@
           "avatar": "https://avatars.githubusercontent.com/u/38415384?v=4"
         }
       ],
-      "retrieved": 1793576641
+      "retrieved": 1798458141
     },
     "solution/0000-0099/0050.Pow(x, n)/README_EN.md": {
       "authors": [
+        {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
         {
           "login": "yanglbme",
           "name": "yanglbme",
@@ -116246,7 +116558,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1793535829
+      "retrieved": 1798458141
     },
     "solution/0500-0599/0500.Keyboard Row/README_EN.md": {
       "authors": [
@@ -116795,6 +117107,12 @@
     "solution/0000-0099/0053.Maximum Subarray/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -116807,7 +117125,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0500-0599/0530.Minimum Absolute Difference in BST/README_EN.md": {
       "authors": [
@@ -117205,6 +117523,12 @@
     "solution/0000-0099/0055.Jump Game/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -117217,7 +117541,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/91381303?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0500-0599/0550.Game Play Analysis IV/README_EN.md": {
       "authors": [
@@ -117404,6 +117728,12 @@
     "solution/0000-0099/0056.Merge Intervals/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -117428,7 +117758,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0500-0599/0560.Subarray Sum Equals K/README_EN.md": {
       "authors": [
@@ -118338,6 +118668,12 @@
     "solution/0000-0099/0006.Zigzag Conversion/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -118362,7 +118698,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/117748716?v=4"
         }
       ],
-      "retrieved": 1793535829
+      "retrieved": 1798458141
     },
     "solution/0000-0099/0060.Permutation Sequence/README_EN.md": {
       "authors": [
@@ -119373,6 +119709,12 @@
     "solution/0000-0099/0064.Minimum Path Sum/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -119391,7 +119733,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/22462923?v=4"
         }
       ],
-      "retrieved": 1794188004
+      "retrieved": 1798458141
     },
     "solution/0600-0699/0640.Solve the Equation/README_EN.md": {
       "authors": [
@@ -119964,6 +120306,12 @@
     "solution/0000-0099/0067.Add Binary/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -119988,7 +120336,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/58163275?v=4"
         }
       ],
-      "retrieved": 1793535829
+      "retrieved": 1798458141
     },
     "solution/0600-0699/0670.Maximum Swap/README_EN.md": {
       "authors": [
@@ -120555,6 +120903,12 @@
     "solution/0000-0099/0007.Reverse Integer/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -120585,7 +120939,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/50797868?v=4"
         }
       ],
-      "retrieved": 1793576641
+      "retrieved": 1798458141
     },
     "solution/0000-0099/0070.Climbing Stairs/README_EN.md": {
       "authors": [
@@ -124329,6 +124683,12 @@
     "solution/0000-0099/0009.Palindrome Number/README_EN.md": {
       "authors": [
         {
+          "login": "nateEc",
+          "name": "nateEc",
+          "url": "https://github.com/nateEc",
+          "avatar": "https://avatars.githubusercontent.com/u/92423096?v=4"
+        },
+        {
           "login": "yanglbme",
           "name": "yanglbme",
           "url": "https://github.com/yanglbme",
@@ -124359,7 +124719,7 @@
           "avatar": "https://avatars.githubusercontent.com/u/70502828?v=4"
         }
       ],
-      "retrieved": 1793535829
+      "retrieved": 1798458141
     },
     "solution/0000-0099/0090.Subsets II/README_EN.md": {
       "authors": [
