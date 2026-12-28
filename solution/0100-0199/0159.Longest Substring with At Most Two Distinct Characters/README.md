@@ -158,7 +158,7 @@ func lengthOfLongestSubstringTwoDistinct(s string) (ans int) {
 
 #### TypeScript
 
-```typescript
+```ts
 function lengthOfLongestSubstringTwoDistinct(s: string): number {
     const cnt = new Map<string, number>();
     let ans = 0;

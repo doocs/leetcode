@@ -199,7 +199,7 @@ func upsideDownBinaryTree(root *TreeNode) *TreeNode {
 
 #### TypeScript
 
-```typescript
+```ts
 /**
  * Definition for a binary tree node.
  * class TreeNode {
