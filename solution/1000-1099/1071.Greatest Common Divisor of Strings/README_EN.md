@@ -215,6 +215,101 @@ impl Solution {
 }
 ```
 
+#### TypeScript
+
+```ts
+function gcdOfStrings(str1: string, str2: string): string {
+    const m = str1.length,
+        n = str2.length;
+    let a = m,
+        b = n;
+    while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+    }
+    const g = a;
+
+    for (let i = 0; i < g; ++i) {
+        if (str1.charCodeAt(i) !== str2.charCodeAt(i)) return '';
+    }
+    for (let i = g; i < m; ++i) {
+        if (str1.charCodeAt(i) !== str1.charCodeAt(i - g)) return '';
+    }
+    for (let i = g; i < n; ++i) {
+        if (str2.charCodeAt(i) !== str2.charCodeAt(i - g)) return '';
+    }
+
+    return str1.slice(0, g);
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {string} str1
+ * @param {string} str2
+ * @return {string}
+ */
+var gcdOfStrings = function (str1, str2) {
+    const m = str1.length,
+        n = str2.length;
+    let a = m,
+        b = n;
+    while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+    }
+    const g = a;
+
+    for (let i = 0; i < g; ++i) {
+        if (str1.charCodeAt(i) !== str2.charCodeAt(i)) return '';
+    }
+    for (let i = g; i < m; ++i) {
+        if (str1.charCodeAt(i) !== str1.charCodeAt(i - g)) return '';
+    }
+    for (let i = g; i < n; ++i) {
+        if (str2.charCodeAt(i) !== str2.charCodeAt(i - g)) return '';
+    }
+
+    return str1.slice(0, g);
+};
+```
+
+#### CS
+
+```cs
+public class Solution {
+    public string GcdOfStrings(string str1, string str2) {
+        int m = str1.Length, n = str2.Length;
+        int g = Gcd(m, n);
+
+        for (int i = 0; i < g; ++i) {
+            if (str1[i] != str2[i]) return "";
+        }
+        for (int i = g; i < m; ++i) {
+            if (str1[i] != str1[i - g]) return "";
+        }
+        for (int i = g; i < n; ++i) {
+            if (str2[i] != str2[i - g]) return "";
+        }
+
+        return str1.Substring(0, g);
+    }
+
+    private int Gcd(int a, int b) {
+        while (b != 0) {
+            int t = b;
+            b = a % b;
+            a = t;
+        }
+        return a;
+    }
+}
+```
+
 <!-- tabs:end -->
 
 <!-- solution:end -->
