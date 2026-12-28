@@ -1,55 +1,69 @@
 function possiblyEquals(s1: string, s2: string): boolean {
     const n = s1.length,
         m = s2.length;
-    let dp: Array<Array<Set<number>>> = Array.from({ length: n + 1 }, v =>
-        Array.from({ length: m + 1 }, w => new Set()),
-    );
-    dp[0][0].add(0);
+    const visited = new Uint8Array((n + 1) * (m + 1) * 2001);
 
-    for (let i = 0; i <= n; i++) {
-        for (let j = 0; j <= m; j++) {
-            for (let delta of dp[i][j]) {
-                let num = 0;
-                if (delta <= 0) {
-                    for (let p = i; i < Math.min(i + 3, n); p++) {
-                        if (isDigit(s1[p])) {
-                            num = num * 10 + Number(s1[p]);
-                            dp[p + 1][j].add(delta + num);
-                        } else {
-                            break;
-                        }
-                    }
-                }
+    function isDigit(code: number): boolean {
+        return code >= 48 && code <= 57;
+    }
 
-                num = 0;
-                if (delta >= 0) {
-                    for (let q = j; q < Math.min(j + 3, m); q++) {
-                        if (isDigit(s2[q])) {
-                            num = num * 10 + Number(s2[q]);
-                            dp[i][q + 1].add(delta - num);
-                        } else {
-                            break;
-                        }
-                    }
-                }
+    const c1 = new Int32Array(n);
+    for (let i = 0; i < n; i++) c1[i] = s1.charCodeAt(i);
+    const c2 = new Int32Array(m);
+    for (let j = 0; j < m; j++) c2[j] = s2.charCodeAt(j);
 
-                if (i < n && delta < 0 && !isDigit(s1[i])) {
-                    dp[i + 1][j].add(delta + 1);
-                }
+    function dfs(i: number, j: number, diff: number): boolean {
+        if (i === n && j === m) return diff === 0;
+        const idx = (i * (m + 1) + j) * 2001 + (diff + 1000);
+        if (visited[idx]) return false;
+        visited[idx] = 1;
 
-                if (j < m && delta > 0 && !isDigit(s2[j])) {
-                    dp[i][j + 1].add(delta - 1);
+        if (diff > 0) {
+            if (j < m && isDigit(c2[j])) {
+                let val = 0;
+                for (let k = j; k < Math.min(m, j + 3) && isDigit(c2[k]); ++k) {
+                    val = val * 10 + (c2[k] - 48);
+                    if (dfs(i, k + 1, diff - val)) return true;
                 }
+            } else if (j < m && !isDigit(c2[j])) {
+                if (dfs(i, j + 1, diff - 1)) return true;
+            }
+            return false;
+        }
 
-                if (i < n && j < m && delta == 0 && s1[i] == s2[j]) {
-                    dp[i + 1][j + 1].add(0);
+        if (diff < 0) {
+            if (i < n && isDigit(c1[i])) {
+                let val = 0;
+                for (let k = i; k < Math.min(n, i + 3) && isDigit(c1[k]); ++k) {
+                    val = val * 10 + (c1[k] - 48);
+                    if (dfs(k + 1, j, diff + val)) return true;
                 }
+            } else if (i < n && !isDigit(c1[i])) {
+                if (dfs(i + 1, j, diff + 1)) return true;
+            }
+            return false;
+        }
+
+        if (i < n && isDigit(c1[i])) {
+            let val = 0;
+            for (let k = i; k < Math.min(n, i + 3) && isDigit(c1[k]); ++k) {
+                val = val * 10 + (c1[k] - 48);
+                if (dfs(k + 1, j, diff + val)) return true;
             }
         }
-    }
-    return dp[n][m].has(0);
-}
+        if (j < m && isDigit(c2[j])) {
+            let val = 0;
+            for (let k = j; k < Math.min(m, j + 3) && isDigit(c2[k]); ++k) {
+                val = val * 10 + (c2[k] - 48);
+                if (dfs(i, k + 1, diff - val)) return true;
+            }
+        }
+        if (i < n && j < m && !isDigit(c1[i]) && !isDigit(c2[j]) && c1[i] === c2[j]) {
+            if (dfs(i + 1, j + 1, 0)) return true;
+        }
 
-function isDigit(char: string): boolean {
-    return /^\d{1}$/g.test(char);
+        return false;
+    }
+
+    return dfs(0, 0, 0);
 }

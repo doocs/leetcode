@@ -219,6 +219,61 @@ impl Solution {
 }
 ```
 
+#### TypeScript
+
+```ts
+function gcdOfStrings(str1: string, str2: string): string {
+    if (str1 + str2 !== str2 + str1) {
+        return '';
+    }
+    const n = gcd(str1.length, str2.length);
+    return str1.slice(0, n);
+}
+
+function gcd(a: number, b: number): number {
+    return b === 0 ? a : gcd(b, a % b);
+}
+```
+
+#### JavaScript
+
+```js
+/**
+ * @param {string} str1
+ * @param {string} str2
+ * @return {string}
+ */
+var gcdOfStrings = function (str1, str2) {
+    if (str1 + str2 !== str2 + str1) {
+        return '';
+    }
+    const n = gcd(str1.length, str2.length);
+    return str1.slice(0, n);
+};
+
+function gcd(a, b) {
+    return b === 0 ? a : gcd(b, a % b);
+}
+```
+
+#### C#
+
+```cs
+public class Solution {
+    public string GcdOfStrings(string str1, string str2) {
+        if (str1 + str2 != str2 + str1) {
+            return "";
+        }
+        int n = Gcd(str1.Length, str2.Length);
+        return str1.Substring(0, n);
+    }
+
+    private int Gcd(int a, int b) {
+        return b == 0 ? a : Gcd(b, a % b);
+    }
+}
+```
+
 <!-- tabs:end -->
 
 <!-- solution:end -->
