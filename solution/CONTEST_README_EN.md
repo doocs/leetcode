@@ -38,6 +38,13 @@ If you want to estimate your score changes after the contest ends, you can visit
 
 ## Past Contests
 
+#### Weekly Contest 534
+
+- [4153. Maximum Reachable Level](/solution/4100-4199/4153.Maximum%20Reachable%20Level/README_EN.md)
+- [4154. Permutation Difference Between Two Strings II](/solution/4100-4199/4154.Permutation%20Difference%20Between%20Two%20Strings%20II/README_EN.md)
+- [4155. Number of Subarrays With Bitwise AND Equal to GCD I](/solution/4100-4199/4155.Number%20of%20Subarrays%20With%20Bitwise%20AND%20Equal%20to%20GCD%20I/README_EN.md)
+- [4156. Number of Subarrays With Bitwise AND Equal to GCD II](/solution/4100-4199/4156.Number%20of%20Subarrays%20With%20Bitwise%20AND%20Equal%20to%20GCD%20II/README_EN.md)
+
 #### Weekly Contest 533
 
 - [4148. Total Character Score](/solution/4100-4199/4148.Total%20Character%20Score/README_EN.md)
