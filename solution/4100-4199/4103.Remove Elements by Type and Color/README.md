@@ -104,9 +104,13 @@ tags:
 
 <!-- tabs:start -->
 
+#### Python3
+
 ```python
 class Solution:
-    def canRemoveAll(self, types: list[int], colors: list[int], groupSize: list[int]) -> bool:
+    def canRemoveAll(
+        self, types: list[int], colors: list[int], groupSize: list[int]
+    ) -> bool:
         st = []  # stores [type, color, count]
 
         for t, c in zip(types, colors):
@@ -160,12 +164,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 struct Element {
     int t;
     int c;
@@ -203,32 +201,32 @@ public:
 
 ```go
 func canRemoveAll(types []int, colors []int, groupSize []int) bool {
-    n := len(types)
-    type element struct {
-        t, c, cnt int
-    }
-    st := make([]element, n)
-    top := -1
+	n := len(types)
+	type element struct {
+		t, c, cnt int
+	}
+	st := make([]element, n)
+	top := -1
 
-    for i := 0; i < n; i++ {
-        t := types[i]
-        if groupSize[t] == 1 {
-            continue
-        }
-        c := colors[i]
+	for i := 0; i < n; i++ {
+		t := types[i]
+		if groupSize[t] == 1 {
+			continue
+		}
+		c := colors[i]
 
-        if top >= 0 && st[top].t == t && st[top].c == c {
-            st[top].cnt++
-            if st[top].cnt == groupSize[t] {
-                top--
-            }
-        } else {
-            top++
-            st[top] = element{t: t, c: c, cnt: 1}
-        }
-    }
+		if top >= 0 && st[top].t == t && st[top].c == c {
+			st[top].cnt++
+			if st[top].cnt == groupSize[t] {
+				top--
+			}
+		} else {
+			top++
+			st[top] = element{t: t, c: c, cnt: 1}
+		}
+	}
 
-    return top == -1
+	return top == -1
 }
 ```
 

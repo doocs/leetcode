@@ -1,5 +1,5 @@
 class Solution:
-    def minCost(self, n: int, colors: str, edges: List[List[int]]) -> int:
+    def minCost(self, n: int, colors: str, edges: list[list[int]]) -> int:
         if n == 1:
             return 0
 

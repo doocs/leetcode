@@ -144,12 +144,6 @@ class Solution {
 #### C++
 
 ```cpp
-static const auto fast_io = []() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(nullptr);
-    return 0;
-}();
-
 class Solution {
 public:
     long long countValidSubstrings(const string& s) {
@@ -173,18 +167,18 @@ public:
 
 ```go
 func countValidSubstrings(s string) int64 {
-    var count int64 = 0
-    lastInvalid := -1
-    n := len(s)
+	var count int64 = 0
+	lastInvalid := -1
+	n := len(s)
 
-    for j := 0; j < n; j++ {
-        if s[j] == 'c' && j >= 2 && s[j-1] == 'b' && s[j-2] == 'a' {
-            lastInvalid = j - 2
-        }
-        count += int64(j - lastInvalid)
-    }
+	for j := 0; j < n; j++ {
+		if s[j] == 'c' && j >= 2 && s[j-1] == 'b' && s[j-2] == 'a' {
+			lastInvalid = j - 2
+		}
+		count += int64(j - lastInvalid)
+	}
 
-    return count
+	return count
 }
 ```
 

@@ -209,61 +209,22 @@ func flipLights(n int, presses int) int {
 }
 ```
 
-#### TypeScript
+<!-- tabs:end -->
 
-```ts
-function flipLights(n: number, presses: number): number {
-    if (presses === 0) return 1;
-    if (n === 1) return 2;
-    if (n === 2) return presses === 1 ? 3 : 4;
-    if (presses === 1) return 4;
-    if (presses === 2) return 7;
-    return 8;
-}
-```
+<!-- solution:end -->
 
-#### JavaScript
+<!-- solution:start -->
 
-```js
-/**
- * @param {number} n
- * @param {number} presses
- * @return {number}
- */
-var flipLights = function (n, presses) {
-    if (presses === 0) return 1;
-    if (n === 1) return 2;
-    if (n === 2) return presses === 1 ? 3 : 4;
-    if (presses === 1) return 4;
-    if (presses === 2) return 7;
-    return 8;
-};
-```
-
-#### C#
-
-```cs
-public class Solution {
-    public int FlipLights(int n, int presses) {
-        if (presses == 0) return 1;
-        if (n == 1) return 2;
-        if (n == 2) return presses == 1 ? 3 : 4;
-        if (presses == 1) return 4;
-        if (presses == 2) return 7;
-        return 8;
-    }
-}
-```
-
-### Solution 2
+### 方法二：数学
 
 <!-- thinking:start -->
 
-> **Thinking**
+> **思考**
 >
 > 由于 $2$ 和 $3$ 的周期性，灯泡的状态每 $\text{lcm}(2, 3) = 6$ 个位置重复一次。此外，第 $4$ 个灯泡的状态与前三个灯泡线性相关：
+>
 > $$\text{灯泡 4} = \text{灯泡 1} \oplus \text{灯泡 2} \oplus \text{灯泡 3}$$
-
+>
 > 因此，整个系统的状态配置仅由前 $\min(n, 3)$ 个灯泡唯一确定。
 
 <!-- thinking:end -->
@@ -323,25 +284,25 @@ public:
 
 ```go
 func flipLights(n int, presses int) int {
-    if presses == 0 {
-        return 1
-    }
-    if n == 1 {
-        return 2
-    }
-    if n == 2 {
-        if presses == 1 {
-            return 3
-        }
-        return 4
-    }
-    if presses == 1 {
-        return 4
-    }
-    if presses == 2 {
-        return 7
-    }
-    return 8
+	if presses == 0 {
+		return 1
+	}
+	if n == 1 {
+		return 2
+	}
+	if n == 2 {
+		if presses == 1 {
+			return 3
+		}
+		return 4
+	}
+	if presses == 1 {
+		return 4
+	}
+	if presses == 2 {
+		return 7
+	}
+	return 8
 }
 ```
 

@@ -1,5 +1,3 @@
-package main
-
 func minActivationCost(edges [][]int, values []int) int {
 	n := len(values)
 	parity := make([]byte, n)
@@ -47,8 +45,4 @@ func minActivationCost(edges [][]int, values []int) int {
 		return -1
 	}
 	return ans
-}
-
-func minCost(edges [][]int, values []int) int {
-	return minActivationCost(edges, values)
 }

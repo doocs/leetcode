@@ -1,6 +1,3 @@
-using System;
-using System.Numerics;
-
 public class Solution {
     public int MinActivationCost(int[][] edges, int[] values) {
         int n = values.Length;
@@ -36,9 +33,5 @@ public class Solution {
         }
 
         return ans == INF ? -1 : ans;
-    }
-
-    public int MinCost(int[][] edges, int[] values) {
-        return MinActivationCost(edges, values);
     }
 }

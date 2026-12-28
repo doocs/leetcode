@@ -26,5 +26,3 @@ class Solution:
                     best[center] = cost
 
         return -1 if ans == INF else ans
-
-    minCost = minActivationCost

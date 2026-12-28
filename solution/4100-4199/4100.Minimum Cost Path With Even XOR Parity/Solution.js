@@ -52,5 +52,3 @@ var minActivationCost = function (edges, values) {
 
     return ans === INF ? -1 : ans;
 };
-
-var minCost = minActivationCost;

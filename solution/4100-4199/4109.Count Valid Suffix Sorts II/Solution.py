@@ -1,5 +1,5 @@
 class Solution:
-    def countSuffix(self, nums: List[int], target: List[int]) -> List[int]:
+    def countSuffix(self, nums: list[int], target: list[int]) -> list[int]:
         n, m = len(nums), len(target)
         ans_len = m - n + 1
         ans = [0] * ans_len

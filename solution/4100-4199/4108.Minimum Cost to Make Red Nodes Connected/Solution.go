@@ -1,5 +1,3 @@
-package main
-
 func minCost(n int, colors string, edges [][]int) int64 {
 	if n == 1 {
 		return 0
