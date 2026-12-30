@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Numerics;
 
 public class Solution {
     public int MaxProfit(int n, int[][] edges, int[] score) {

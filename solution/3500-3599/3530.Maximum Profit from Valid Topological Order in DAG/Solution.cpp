@@ -10,9 +10,9 @@ public:
             return profit;
         }
 
-        vector<uint32_t> req(n, 0);
+        vector<int> req(n, 0);
         for (const auto& e : edges) {
-            req[e[1]] |= (1U << e[0]);
+            req[e[1]] |= 1 << e[0];
         }
         for (int k = 0; k < n; ++k) {
             for (int i = 0; i < n; ++i) {
@@ -22,44 +22,45 @@ public:
             }
         }
 
-        vector<uint32_t> groups(n, 0);
+        vector<int> groups(n, 0);
         for (int i = 0; i < n; ++i) {
-            groups[std::popcount(req[i])] |= (1U << i);
+            groups[__builtin_popcount(req[i])] |= 1 << i;
         }
 
         vector<int> weight(n);
-        vector<uint32_t> deps(n, 0);
-        vector<uint32_t> bit(n, 0);
+        vector<int> deps(n, 0);
+        vector<int> bit(n, 0);
 
         int rank = 0;
         for (int count = 0; count < n; ++count) {
-            for (uint32_t x = groups[count]; x; x &= x - 1) {
-                int i = std::countr_zero(x);
-                bit[i] = (1U << rank);
+            for (int x = groups[count]; x != 0; x &= x - 1) {
+                int i = __builtin_ctz(x);
+                bit[i] = 1 << rank;
                 weight[rank] = score[i];
-                for (uint32_t y = req[i]; y; y &= y - 1) {
-                    deps[rank] |= bit[std::countr_zero(y)];
+                for (int y = req[i]; y != 0; y &= y - 1) {
+                    deps[rank] |= bit[__builtin_ctz(y)];
                 }
                 ++rank;
             }
         }
 
-        vector<int> dp(1U << n, 0);
-        uint32_t required[33] = {0};
-        const uint32_t all = (1U << n) - 1;
+        vector<int> dp(1 << n, 0);
+        int required[33] = {0};
+        const int all = (1 << n) - 1;
 
-        for (uint32_t visited = 0, last = 0; visited != all;) {
-            uint32_t i = std::countr_one(visited);
-            uint32_t higher = last & (visited + 1);
-            required[i] = deps[i] | required[std::countr_zero(higher)];
-            last = higher | (1U << i);
+        for (int visited = 0, last = 0; visited != all;) {
+            int i = __builtin_ctz(~visited);
+            int higher = last & (visited + 1);
+            int idx = higher ? __builtin_ctz(higher) : 32;
+            required[i] = deps[i] | required[idx];
+            last = higher | (1 << i);
             visited = last | required[i];
 
             int best = 0;
-            int pos = std::popcount(visited);
-            for (uint32_t x = last; x; x &= x - 1) {
-                uint32_t j = std::countr_zero(x);
-                uint32_t previous = visited ^ (1U << j);
+            int pos = __builtin_popcount(visited);
+            for (int x = last; x != 0; x &= x - 1) {
+                int j = __builtin_ctz(x);
+                int previous = visited ^ (1 << j);
                 best = max(best, dp[previous] + weight[j] * pos);
             }
             dp[visited] = best;

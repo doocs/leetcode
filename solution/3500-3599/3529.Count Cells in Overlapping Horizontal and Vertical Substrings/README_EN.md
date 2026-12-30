@@ -93,23 +93,9 @@ tags:
 
 > **Thinking**
 >
-> 1. **Grid Flattening & Index Mapping:**
->     - Let the grid have dimensions $m \times n$, with total cells $M = m \times n \le 10^5$.
->     - The horizontal reading order maps cell $(r, c)$ to index $h = r \cdot n + c \in [0, M - 1]$.
->     - The vertical reading order maps cell $(r, c)$ to index $v = c \cdot m + r \in [0, M - 1]$.
->     - Given a vertical index $v$, the cell is $(r, c) = (v \bmod m, \lfloor v / m \rfloor)$, and its corresponding horizontal index is $h = r \cdot n + c$.
-> 2. **Eliminating String Concatenation in KMP:**
->     - Instead of building concatenated strings like $\textit{pattern} + \text{"\#"} + \textit{text}$ (which doubles memory and takes extra allocation time), we compute the $\pi$-table (longest prefix-suffix array) solely for $\textit{pattern}$ of length $L = |\textit{pattern}|$.
->     - We then stream characters directly from $\textit{grid}$ into the KMP automaton for both horizontal and vertical passes.
-> 3. **Optimal $\mathcal{O}(M)$ Coverage via Reverse Greedy Reach:**
->     - A match ending at index $i$ covers the interval $[i - L + 1, i]$.
->     - Instead of difference arrays, interval trees, or prefix-sum sweeps, we can determine coverage in a single backward pass:
->       Maintain an integer counter $\text{rem}$ initialized to $0$. Moving backwards from $M - 1$ down to $0$:
->         - If a match ends at index $i$, update $\text{rem} = \max(\text{rem}, L)$.
->         - If $\text{rem} > 0$, then index $i$ is covered; decrement $\text{rem}$ by $1$.
->     - This reduces the interval coverage check to $\mathcal{O}(1)$ time and $\mathcal{O}(1)$ auxiliary space per element.
-> 4. **Single Intersection Counter:**
->     - For the vertical pass, we perform the backward coverage sweep on-the-fly: whenever vertical index $v$ is covered, map it to cell $(r, c)$ and check if horizontal index $r \cdot n + c$ was marked as covered. If so, increment the answer.
+> Sliding the pattern over the grid in four directions is too slow because the flattened strings both have length $M = m \times n \le 10^5$. A cell must belong to at least one horizontal match and at least one vertical match, so we flatten the grid row by row and column by column, then intersect the two sets of covered positions.
+>
+> Building $\textit{pattern} + \# + \textit{text}$ and running KMP on it doubles the memory and needs extra allocations, so we compute the $\pi$ table only for the pattern and feed the characters of both directions directly into the same KMP state. Every match ending at index $i$ covers $[i - L + 1, i]$; a backward sweep handles these intervals without a difference array: keep a counter $\textit{rem}$, reset it to $L$ at a match end, and while it is positive mark the position and decrement it. The vertical sweep performs that coverage check on the fly, maps each covered vertical index back to a cell, and counts the cells already marked by the horizontal sweep.
 
 <!-- thinking:end -->
 
@@ -302,7 +288,7 @@ public:
         }
 
         // 2. Horizontal KMP stream
-        vector<uint8_t> horiz(mn, 0);
+        vector<char> horiz(mn, 0);
         int j = 0;
         for (int r = 0; r < m; ++r) {
             int r_offset = r * n;
@@ -326,7 +312,7 @@ public:
         }
 
         // 3. Vertical KMP stream
-        vector<uint8_t> vert(mn, 0);
+        vector<char> vert(mn, 0);
         j = 0;
         for (int c = 0; c < n; ++c) {
             int c_offset = c * m;
@@ -365,101 +351,101 @@ public:
 
 ```go
 func countCells(grid [][]byte, pattern string) int {
-    m, n := len(grid), len(grid[0])
-    L := len(pattern)
-    mn := m * n
-    if L > mn {
-        return 0
-    }
+	m, n := len(grid), len(grid[0])
+	L := len(pattern)
+	mn := m * n
+	if L > mn {
+		return 0
+	}
 
-    // 1. Compute KMP pi array for pattern
-    pi := make([]int, L)
-    for i, j := 1, 0; i < L; i++ {
-        for j > 0 && pattern[i] != pattern[j] {
-            j = pi[j-1]
-        }
-        if pattern[i] == pattern[j] {
-            j++
-        }
-        pi[i] = j
-    }
+	// 1. Compute KMP pi array for pattern
+	pi := make([]int, L)
+	for i, j := 1, 0; i < L; i++ {
+		for j > 0 && pattern[i] != pattern[j] {
+			j = pi[j-1]
+		}
+		if pattern[i] == pattern[j] {
+			j++
+		}
+		pi[i] = j
+	}
 
-    // 2. Horizontal KMP stream
-    horiz := make([]byte, mn)
-    j := 0
-    for r := 0; r < m; r++ {
-        rOffset := r * n
-        for c := 0; c < n; c++ {
-            ch := grid[r][c]
-            for j > 0 && ch != pattern[j] {
-                j = pi[j-1]
-            }
-            if ch == pattern[j] {
-                j++
-            }
-            if j == L {
-                horiz[rOffset+c] = 1
-                j = pi[j-1]
-            }
-        }
-    }
+	// 2. Horizontal KMP stream
+	horiz := make([]byte, mn)
+	j := 0
+	for r := 0; r < m; r++ {
+		rOffset := r * n
+		for c := 0; c < n; c++ {
+			ch := grid[r][c]
+			for j > 0 && ch != pattern[j] {
+				j = pi[j-1]
+			}
+			if ch == pattern[j] {
+				j++
+			}
+			if j == L {
+				horiz[rOffset+c] = 1
+				j = pi[j-1]
+			}
+		}
+	}
 
-    // Horizontal backward coverage sweep
-    rem := 0
-    for i := mn - 1; i >= 0; i-- {
-        if horiz[i] == 1 {
-            if L > rem {
-                rem = L
-            }
-        }
-        if rem > 0 {
-            horiz[i] = 1
-            rem--
-        } else {
-            horiz[i] = 0
-        }
-    }
+	// Horizontal backward coverage sweep
+	rem := 0
+	for i := mn - 1; i >= 0; i-- {
+		if horiz[i] == 1 {
+			if L > rem {
+				rem = L
+			}
+		}
+		if rem > 0 {
+			horiz[i] = 1
+			rem--
+		} else {
+			horiz[i] = 0
+		}
+	}
 
-    // 3. Vertical KMP stream
-    vert := make([]byte, mn)
-    j = 0
-    for c := 0; c < n; c++ {
-        cOffset := c * m
-        for r := 0; r < m; r++ {
-            ch := grid[r][c]
-            for j > 0 && ch != pattern[j] {
-                j = pi[j-1]
-            }
-            if ch == pattern[j] {
-                j++
-            }
-            if j == L {
-                vert[cOffset+r] = 1
-                j = pi[j-1]
-            }
-        }
-    }
+	// 3. Vertical KMP stream
+	vert := make([]byte, mn)
+	j = 0
+	for c := 0; c < n; c++ {
+		cOffset := c * m
+		for r := 0; r < m; r++ {
+			ch := grid[r][c]
+			for j > 0 && ch != pattern[j] {
+				j = pi[j-1]
+			}
+			if ch == pattern[j] {
+				j++
+			}
+			if j == L {
+				vert[cOffset+r] = 1
+				j = pi[j-1]
+			}
+		}
+	}
 
-    // Vertical backward coverage sweep and intersection check
-    ans := 0
-    rem = 0
-    for i := mn - 1; i >= 0; i-- {
-        if vert[i] == 1 {
-            if L > rem {
-                rem = L
-            }
-        }
-        if rem > 0 {
-            c := i / m
-            r := i % m
-            if horiz[r*n+c] == 1 {
-                ans++
-            }
-            rem--
-        }
-    }
+	// Vertical backward coverage sweep and intersection check
+	ans := 0
+	rem = 0
+	for i := mn - 1; i >= 0; i-- {
+		if vert[i] == 1 {
+			if L > rem {
+				rem = L
+			}
+		}
+		if rem > 0 {
+			c := i / m
+			r := i % m
+			if horiz[r*n+c] == 1 {
+				ans++
+			}
+			rem--
+		}
+	}
 
-    return ans
+	return ans
 }
 ```
 
@@ -670,20 +656,20 @@ public class Solution {
 
         // 2. Horizontal KMP stream
         byte[] horiz = new byte[mn];
-        int jStream = 0;
+        int j = 0;
         for (int r = 0; r < m; ++r) {
             int rOffset = r * n;
             for (int c = 0; c < n; ++c) {
                 char ch = grid[r][c];
-                while (jStream > 0 && ch != pattern[jStream]) {
-                    jStream = pi[jStream - 1];
+                while (j > 0 && ch != pattern[j]) {
+                    j = pi[j - 1];
                 }
-                if (ch == pattern[jStream]) {
-                    ++jStream;
+                if (ch == pattern[j]) {
+                    ++j;
                 }
-                if (jStream == L) {
+                if (j == L) {
                     horiz[rOffset + c] = 1;
-                    jStream = pi[jStream - 1];
+                    j = pi[j - 1];
                 }
             }
         }
@@ -698,20 +684,20 @@ public class Solution {
 
         // 3. Vertical KMP stream
         byte[] vert = new byte[mn];
-        jStream = 0;
+        j = 0;
         for (int c = 0; c < n; ++c) {
             int cOffset = c * m;
             for (int r = 0; r < m; ++r) {
                 char ch = grid[r][c];
-                while (jStream > 0 && ch != pattern[jStream]) {
-                    jStream = pi[jStream - 1];
+                while (j > 0 && ch != pattern[j]) {
+                    j = pi[j - 1];
                 }
-                if (ch == pattern[jStream]) {
-                    ++jStream;
+                if (ch == pattern[j]) {
+                    ++j;
                 }
-                if (jStream == L) {
+                if (j == L) {
                     vert[cOffset + r] = 1;
-                    jStream = pi[jStream - 1];
+                    j = pi[j - 1];
                 }
             }
         }

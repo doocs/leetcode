@@ -19,20 +19,20 @@ public class Solution {
 
         // 2. Horizontal KMP stream
         byte[] horiz = new byte[mn];
-        int jStream = 0;
+        int j = 0;
         for (int r = 0; r < m; ++r) {
             int rOffset = r * n;
             for (int c = 0; c < n; ++c) {
                 char ch = grid[r][c];
-                while (jStream > 0 && ch != pattern[jStream]) {
-                    jStream = pi[jStream - 1];
+                while (j > 0 && ch != pattern[j]) {
+                    j = pi[j - 1];
                 }
-                if (ch == pattern[jStream]) {
-                    ++jStream;
+                if (ch == pattern[j]) {
+                    ++j;
                 }
-                if (jStream == L) {
+                if (j == L) {
                     horiz[rOffset + c] = 1;
-                    jStream = pi[jStream - 1];
+                    j = pi[j - 1];
                 }
             }
         }
@@ -47,20 +47,20 @@ public class Solution {
 
         // 3. Vertical KMP stream
         byte[] vert = new byte[mn];
-        jStream = 0;
+        j = 0;
         for (int c = 0; c < n; ++c) {
             int cOffset = c * m;
             for (int r = 0; r < m; ++r) {
                 char ch = grid[r][c];
-                while (jStream > 0 && ch != pattern[jStream]) {
-                    jStream = pi[jStream - 1];
+                while (j > 0 && ch != pattern[j]) {
+                    j = pi[j - 1];
                 }
-                if (ch == pattern[jStream]) {
-                    ++jStream;
+                if (ch == pattern[j]) {
+                    ++j;
                 }
-                if (jStream == L) {
+                if (j == L) {
                     vert[cOffset + r] = 1;
-                    jStream = pi[jStream - 1];
+                    j = pi[j - 1];
                 }
             }
         }

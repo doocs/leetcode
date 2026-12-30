@@ -15,7 +15,7 @@ public:
         }
 
         // 2. Horizontal KMP stream
-        vector<uint8_t> horiz(mn, 0);
+        vector<char> horiz(mn, 0);
         int j = 0;
         for (int r = 0; r < m; ++r) {
             int r_offset = r * n;
@@ -39,7 +39,7 @@ public:
         }
 
         // 3. Vertical KMP stream
-        vector<uint8_t> vert(mn, 0);
+        vector<char> vert(mn, 0);
         j = 0;
         for (int c = 0; c < n; ++c) {
             int c_offset = c * m;

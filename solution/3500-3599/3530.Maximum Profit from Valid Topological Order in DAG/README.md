@@ -150,34 +150,17 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：偏序集向下集进位 DP 与拓扑重编号
 
 <!-- thinking:start -->
 
 > **思考**
 >
-> 1. **空 DAG 的重排不等式：**
->    如果 $E = \emptyset$，任何排列都是合法的拓扑序。为了最大化 $\sum \text{score}[i] \times \text{pos}[i]$，我们将分数按非递减顺序排序，并按 $\mathcal{O}(n \log n)$ 的时间依次分配位置 $1, 2, \dots, n$。
+> 直接做子集 DP 时，每个位掩码都是状态，还要尝试所有前置条件已满足的未处理节点。 $n \le 22$ 时 $2^n$ 已有四百万，不能再把不是合法前缀的掩码也当作状态来枚举。
 >
-> 2. **偏序集的向下集（理想）：**
->    合法拓扑排序中的每个前缀节点都构成该 DAG 的一个**理想 / 向下集** $S$：对于每个 $u \in S$，$u$ 的所有祖先也必须属于 $S$。
->    我们不必遍历所有 $2^n$ 个位掩码，而只需访问表示合法向下集的掩码。
+> 合法前缀恰好是 DAG 的向下集：只要包含 $v$，就必须包含 $v$ 的全部祖先。按祖先数量对节点重新编号后，每个祖先都位于更低的比特；借助一个隐式二进制计数器，就能只枚举向下集，并利用最低未置位比特与必须保留的极大元素直接跳到下一个向下集。对每个向下集，最后加入的节点只能取自它的极大元素，因此状态转移就是枚举删去其中哪个极大元素，再加上它的分数与新位置之积。
 >
-> 3. **按祖先数量进行拓扑重编号：**
->    计算每个节点的前置条件 $\text{req}[u]$ 的传递闭包。如果 $u$ 是 $v$ 的祖先，那么 $\text{req}[u] \subsetneq \text{req}[v]$，因此 $|\text{req}[u]| < |\text{req}[v]|$。
->    通过按祖先数量 $|\text{req}[u]|$ 对节点排序，每个节点的前置条件都占据比该节点本身更低的位位置（$\text{rank}(u) < \text{rank}(v)$）。
->
-> 4. **直接生成向下集的进位：**
->    我们维护当前向下集 `visited` 及其极大元素 `last`（它们构成一个反链）。
->    在每一步中，我们找到最低的未置位比特 $i = \text{ctz}(\sim \text{visited})$。
->    任何包含 $i$ 的新向下集还必须包含 $i$ 的前置闭包 $\text{deps}[i]$，以及任何被保留的更高极大节点 `higher = last & (visited + 1)` 的前置闭包。
->    直接跳到 `visited = last | required[i]` 会绕过所有缺少这些必需祖先的非法掩码。
->
-> 5. **DP 状态转移：**
->    由于 `last` 包含 `visited` 的极大元素，移除任意节点 $j \in \text{last}$ 都会留下一个合法的子向下集 $\text{previous} = \text{visited} \setminus \{j\}$。
->    因为 $j$ 被放在位置 $\text{pos} = \text{popcount}(\text{visited})$：
->    $$\text{dp}[\text{visited}] = \max_{j \in \text{last}} \big(\text{dp}[\text{visited} \setminus \{j\}] + \text{weight}[j] \times \text{pos}\big)$$
->    由于 $\text{previous} < \text{visited}$ 在整数值上严格成立，$\text{dp}[\text{previous}]$ 保证已经被计算过。
+> 按祖先数量排序使前置闭包在位序上保持单调，进位式枚举因此能按位掩码递增顺序不重不漏地生成全部向下集。当 $E = \emptyset$ 时任意排列都合法，由重排不等式，把分数升序排序后依次分配到位置 $1, 2, \dots, n$ 即可。
 
 <!-- thinking:end -->
 
@@ -346,9 +329,9 @@ public:
             return profit;
         }
 
-        vector<uint32_t> req(n, 0);
+        vector<int> req(n, 0);
         for (const auto& e : edges) {
-            req[e[1]] |= (1U << e[0]);
+            req[e[1]] |= 1 << e[0];
         }
         for (int k = 0; k < n; ++k) {
             for (int i = 0; i < n; ++i) {
@@ -358,44 +341,45 @@ public:
             }
         }
 
-        vector<uint32_t> groups(n, 0);
+        vector<int> groups(n, 0);
         for (int i = 0; i < n; ++i) {
-            groups[std::popcount(req[i])] |= (1U << i);
+            groups[__builtin_popcount(req[i])] |= 1 << i;
         }
 
         vector<int> weight(n);
-        vector<uint32_t> deps(n, 0);
-        vector<uint32_t> bit(n, 0);
+        vector<int> deps(n, 0);
+        vector<int> bit(n, 0);
 
         int rank = 0;
         for (int count = 0; count < n; ++count) {
-            for (uint32_t x = groups[count]; x; x &= x - 1) {
-                int i = std::countr_zero(x);
-                bit[i] = (1U << rank);
+            for (int x = groups[count]; x != 0; x &= x - 1) {
+                int i = __builtin_ctz(x);
+                bit[i] = 1 << rank;
                 weight[rank] = score[i];
-                for (uint32_t y = req[i]; y; y &= y - 1) {
-                    deps[rank] |= bit[std::countr_zero(y)];
+                for (int y = req[i]; y != 0; y &= y - 1) {
+                    deps[rank] |= bit[__builtin_ctz(y)];
                 }
                 ++rank;
             }
         }
 
-        vector<int> dp(1U << n, 0);
-        uint32_t required[33] = {0};
-        const uint32_t all = (1U << n) - 1;
+        vector<int> dp(1 << n, 0);
+        int required[33] = {0};
+        const int all = (1 << n) - 1;
 
-        for (uint32_t visited = 0, last = 0; visited != all;) {
-            uint32_t i = std::countr_one(visited);
-            uint32_t higher = last & (visited + 1);
-            required[i] = deps[i] | required[std::countr_zero(higher)];
-            last = higher | (1U << i);
+        for (int visited = 0, last = 0; visited != all;) {
+            int i = __builtin_ctz(~visited);
+            int higher = last & (visited + 1);
+            int idx = higher ? __builtin_ctz(higher) : 32;
+            required[i] = deps[i] | required[idx];
+            last = higher | (1 << i);
             visited = last | required[i];
 
             int best = 0;
-            int pos = std::popcount(visited);
-            for (uint32_t x = last; x; x &= x - 1) {
-                uint32_t j = std::countr_zero(x);
-                uint32_t previous = visited ^ (1U << j);
+            int pos = __builtin_popcount(visited);
+            for (int x = last; x != 0; x &= x - 1) {
+                int j = __builtin_ctz(x);
+                int previous = visited ^ (1 << j);
                 best = max(best, dp[previous] + weight[j] * pos);
             }
             dp[visited] = best;
@@ -410,74 +394,74 @@ public:
 
 ```go
 func maxProfit(n int, edges [][]int, score []int) int {
-    if len(edges) == 0 {
-        sort.Ints(score)
-        profit := 0
-        for i, s := range score {
-            profit += s * (i + 1)
-        }
-        return profit
-    }
+	if len(edges) == 0 {
+		sort.Ints(score)
+		profit := 0
+		for i, s := range score {
+			profit += s * (i + 1)
+		}
+		return profit
+	}
 
-    req := make([]uint32, n)
-    for _, e := range edges {
-        req[e[1]] |= 1 << e[0]
-    }
-    for k := 0; k < n; k++ {
-        for i := 0; i < n; i++ {
-            if (req[i]>>k)&1 == 1 {
-                req[i] |= req[k]
-            }
-        }
-    }
+	req := make([]uint32, n)
+	for _, e := range edges {
+		req[e[1]] |= 1 << e[0]
+	}
+	for k := 0; k < n; k++ {
+		for i := 0; i < n; i++ {
+			if (req[i]>>k)&1 == 1 {
+				req[i] |= req[k]
+			}
+		}
+	}
 
-    groups := make([]uint32, n)
-    for i := 0; i < n; i++ {
-        groups[bits.OnesCount32(req[i])] |= 1 << i
-    }
+	groups := make([]uint32, n)
+	for i := 0; i < n; i++ {
+		groups[bits.OnesCount32(req[i])] |= 1 << i
+	}
 
-    weight := make([]int, n)
-    deps := make([]uint32, n)
-    bit := make([]uint32, n)
+	weight := make([]int, n)
+	deps := make([]uint32, n)
+	bit := make([]uint32, n)
 
-    rank := 0
-    for count := 0; count < n; count++ {
-        for x := groups[count]; x != 0; x &= x - 1 {
-            i := bits.TrailingZeros32(x)
-            bit[i] = 1 << rank
-            weight[rank] = score[i]
-            for y := req[i]; y != 0; y &= y - 1 {
-                deps[rank] |= bit[bits.TrailingZeros32(y)]
-            }
-            rank++
-        }
-    }
+	rank := 0
+	for count := 0; count < n; count++ {
+		for x := groups[count]; x != 0; x &= x - 1 {
+			i := bits.TrailingZeros32(x)
+			bit[i] = 1 << rank
+			weight[rank] = score[i]
+			for y := req[i]; y != 0; y &= y - 1 {
+				deps[rank] |= bit[bits.TrailingZeros32(y)]
+			}
+			rank++
+		}
+	}
 
-    dp := make([]int, 1<<n)
-    var required [33]uint32
-    all := uint32((1 << n) - 1)
+	dp := make([]int, 1<<n)
+	var required [33]uint32
+	all := uint32((1 << n) - 1)
 
-    for visited, last := uint32(0), uint32(0); visited != all; {
-        i := bits.TrailingZeros32(^visited)
-        higher := last & (visited + 1)
-        required[i] = deps[i] | required[bits.TrailingZeros32(higher)]
-        last = higher | (1 << i)
-        visited = last | required[i]
+	for visited, last := uint32(0), uint32(0); visited != all; {
+		i := bits.TrailingZeros32(^visited)
+		higher := last & (visited + 1)
+		required[i] = deps[i] | required[bits.TrailingZeros32(higher)]
+		last = higher | (1 << i)
+		visited = last | required[i]
 
-        best := 0
-        pos := bits.OnesCount32(visited)
-        for x := last; x != 0; x &= x - 1 {
-            j := bits.TrailingZeros32(x)
-            prev := visited ^ (1 << j)
-            val := dp[prev] + weight[j]*pos
-            if val > best {
-                best = val
-            }
-        }
-        dp[visited] = best
-    }
+		best := 0
+		pos := bits.OnesCount32(visited)
+		for x := last; x != 0; x &= x - 1 {
+			j := bits.TrailingZeros32(x)
+			prev := visited ^ (1 << j)
+			val := dp[prev] + weight[j]*pos
+			if val > best {
+				best = val
+			}
+		}
+		dp[visited] = best
+	}
 
-    return dp[all]
+	return dp[all]
 }
 ```
 
@@ -662,9 +646,6 @@ var maxProfit = function (n, edges, score) {
 #### C#
 
 ```cs
-using System;
-using System.Collections.Generic;
-using System.Numerics;
 
 public class Solution {
     public int MaxProfit(int n, int[][] edges, int[] score) {

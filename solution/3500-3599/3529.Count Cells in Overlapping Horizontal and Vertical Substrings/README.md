@@ -89,29 +89,15 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：网格上的流式 KMP 与原地区间覆盖
 
 <!-- thinking:start -->
 
 > **思考**
 >
-> 1. **网格展平与索引映射：**
->     - 设网格维度为 $m \times n$，总单元格数为 $M = m \times n \le 10^5$。
->     - 水平读取顺序将单元格 $(r, c)$ 映射为索引 $h = r \cdot n + c \in [0, M - 1]$。
->     - 垂直读取顺序将单元格 $(r, c)$ 映射为索引 $v = c \cdot m + r \in [0, M - 1]$。
->     - 给定垂直索引 $v$，对应单元格为 $(r, c) = (v \bmod m, \lfloor v / m \rfloor)$，其对应的水平索引为 $h = r \cdot n + c$。
-> 2. **消除 KMP 中的字符串拼接：**
->     - 我们不为 $\textit{pattern} + \text{"\#"} + \textit{text}$ 这样的拼接字符串构建（这会加倍内存并需要额外的分配时间），而是仅针对长度为 $L = |\textit{pattern}|$ 的 $\textit{pattern}$ 计算 $\pi$ 表（最长前缀-后缀数组）。
->     - 然后，在水平和垂直两遍扫描中，我们直接从 $\textit{grid}$ 流式读取字符送入 KMP 自动机。
-> 3. **通过反向贪心可达实现最优 $\mathcal{O}(M)$ 覆盖：**
->     - 在索引 $i$ 处结束的匹配覆盖区间 $[i - L + 1, i]$。
->     - 我们不用差分数组、区间树或前缀和扫描，而是可以在单次反向遍历中确定覆盖情况：
->       维护一个初始化为 $0$ 的整数计数器 $\text{rem}$。从 $M - 1$ 向下遍历到 $0$：
->         - 如果在索引 $i$ 处有匹配结束，则更新 $\text{rem} = \max(\text{rem}, L)$。
->         - 如果 $\text{rem} > 0$，则索引 $i$ 被覆盖；将 $\text{rem}$ 减 $1$。
->     - 这将区间覆盖检查降为每个元素 $\mathcal{O}(1)$ 时间和 $\mathcal{O}(1)$ 辅助空间。
-> 4. **单一交集计数器：**
->     - 对于垂直扫描，我们即时执行反向覆盖扫描：每当垂直索引 $v$ 被覆盖时，将其映射为单元格 $(r, c)$，并检查水平索引 $r \cdot n + c$ 是否被标记为已覆盖。如果是，则答案加一。
+> 在网格上沿四个方向滑动匹配太慢，因为按行、按列展平后的字符串长度都是 $M = m \times n \le 10^5$。一个单元格必须同时落在一次水平匹配和一次垂直匹配中，所以我们分别按行、按列展平网格，再对两份覆盖位置取交集。
+>
+> 直接拼接 $\textit{pattern} + \# + \textit{text}$ 再跑 KMP 会让内存翻倍并且需要额外分配，因此我们只为模式串计算 $\pi$ 表，再让两个方向的字符流送入同一个 KMP 状态。结束于索引 $i$ 的匹配覆盖区间 $[i - L + 1, i]$；反向扫描无需差分数组，只需维护计数器 $\textit{rem}$，在匹配结尾处将它重置为 $L$，为正时标记当前位置并递减。垂直扫描在反向覆盖的同时把被覆盖的垂直索引映射回单元格，统计已被水平扫描标记的单元格。
 
 <!-- thinking:end -->
 
@@ -236,6 +222,7 @@ class Solution {
             }
         }
 
+        // Horizontal backward coverage sweep
         int rem = 0;
         for (int i = mn - 1; i >= 0; --i) {
             if (horiz[i] == 1) rem = Math.max(rem, L);
@@ -243,6 +230,7 @@ class Solution {
             if (rem > 0) --rem;
         }
 
+        // 3. Vertical KMP stream
         byte[] vert = new byte[mn];
         j = 0;
         for (int c = 0; c < n; ++c) {
@@ -262,6 +250,7 @@ class Solution {
             }
         }
 
+        // Vertical backward coverage sweep and intersection check
         int ans = 0;
         rem = 0;
         for (int i = mn - 1; i >= 0; --i) {
@@ -292,6 +281,7 @@ public:
         int mn = m * n;
         if (L > mn) return 0;
 
+        // 1. Compute KMP pi array for pattern
         vector<int> pi(L, 0);
         for (int i = 1, j = 0; i < L; ++i) {
             while (j > 0 && pattern[i] != pattern[j]) j = pi[j - 1];
@@ -299,7 +289,8 @@ public:
             pi[i] = j;
         }
 
-        vector<uint8_t> horiz(mn, 0);
+        // 2. Horizontal KMP stream
+        vector<char> horiz(mn, 0);
         int j = 0;
         for (int r = 0; r < m; ++r) {
             int r_offset = r * n;
@@ -314,6 +305,7 @@ public:
             }
         }
 
+        // Horizontal backward coverage sweep
         int rem = 0;
         for (int i = mn - 1; i >= 0; --i) {
             if (horiz[i]) rem = max(rem, L);
@@ -321,7 +313,8 @@ public:
             if (rem > 0) --rem;
         }
 
-        vector<uint8_t> vert(mn, 0);
+        // 3. Vertical KMP stream
+        vector<char> vert(mn, 0);
         j = 0;
         for (int c = 0; c < n; ++c) {
             int c_offset = c * m;
@@ -336,6 +329,7 @@ public:
             }
         }
 
+        // Vertical backward coverage sweep and intersection check
         int ans = 0;
         rem = 0;
         for (int i = mn - 1; i >= 0; --i) {
@@ -359,96 +353,101 @@ public:
 
 ```go
 func countCells(grid [][]byte, pattern string) int {
-    m, n := len(grid), len(grid[0])
-    L := len(pattern)
-    mn := m * n
-    if L > mn {
-        return 0
-    }
+	m, n := len(grid), len(grid[0])
+	L := len(pattern)
+	mn := m * n
+	if L > mn {
+		return 0
+	}
 
-    pi := make([]int, L)
-    for i, j := 1, 0; i < L; i++ {
-        for j > 0 && pattern[i] != pattern[j] {
-            j = pi[j-1]
-        }
-        if pattern[i] == pattern[j] {
-            j++
-        }
-        pi[i] = j
-    }
+	// 1. Compute KMP pi array for pattern
+	pi := make([]int, L)
+	for i, j := 1, 0; i < L; i++ {
+		for j > 0 && pattern[i] != pattern[j] {
+			j = pi[j-1]
+		}
+		if pattern[i] == pattern[j] {
+			j++
+		}
+		pi[i] = j
+	}
 
-    horiz := make([]byte, mn)
-    j := 0
-    for r := 0; r < m; r++ {
-        rOffset := r * n
-        for c := 0; c < n; c++ {
-            ch := grid[r][c]
-            for j > 0 && ch != pattern[j] {
-                j = pi[j-1]
-            }
-            if ch == pattern[j] {
-                j++
-            }
-            if j == L {
-                horiz[rOffset+c] = 1
-                j = pi[j-1]
-            }
-        }
-    }
+	// 2. Horizontal KMP stream
+	horiz := make([]byte, mn)
+	j := 0
+	for r := 0; r < m; r++ {
+		rOffset := r * n
+		for c := 0; c < n; c++ {
+			ch := grid[r][c]
+			for j > 0 && ch != pattern[j] {
+				j = pi[j-1]
+			}
+			if ch == pattern[j] {
+				j++
+			}
+			if j == L {
+				horiz[rOffset+c] = 1
+				j = pi[j-1]
+			}
+		}
+	}
 
-    rem := 0
-    for i := mn - 1; i >= 0; i-- {
-        if horiz[i] == 1 {
-            if L > rem {
-                rem = L
-            }
-        }
-        if rem > 0 {
-            horiz[i] = 1
-            rem--
-        } else {
-            horiz[i] = 0
-        }
-    }
+	// Horizontal backward coverage sweep
+	rem := 0
+	for i := mn - 1; i >= 0; i-- {
+		if horiz[i] == 1 {
+			if L > rem {
+				rem = L
+			}
+		}
+		if rem > 0 {
+			horiz[i] = 1
+			rem--
+		} else {
+			horiz[i] = 0
+		}
+	}
 
-    vert := make([]byte, mn)
-    j = 0
-    for c := 0; c < n; c++ {
-        cOffset := c * m
-        for r := 0; r < m; r++ {
-            ch := grid[r][c]
-            for j > 0 && ch != pattern[j] {
-                j = pi[j-1]
-            }
-            if ch == pattern[j] {
-                j++
-            }
-            if j == L {
-                vert[cOffset+r] = 1
-                j = pi[j-1]
-            }
-        }
-    }
+	// 3. Vertical KMP stream
+	vert := make([]byte, mn)
+	j = 0
+	for c := 0; c < n; c++ {
+		cOffset := c * m
+		for r := 0; r < m; r++ {
+			ch := grid[r][c]
+			for j > 0 && ch != pattern[j] {
+				j = pi[j-1]
+			}
+			if ch == pattern[j] {
+				j++
+			}
+			if j == L {
+				vert[cOffset+r] = 1
+				j = pi[j-1]
+			}
+		}
+	}
 
-    ans := 0
-    rem = 0
-    for i := mn - 1; i >= 0; i-- {
-        if vert[i] == 1 {
-            if L > rem {
-                rem = L
-            }
-        }
-        if rem > 0 {
-            c := i / m
-            r := i % m
-            if horiz[r*n+c] == 1 {
-                ans++
-            }
-            rem--
-        }
-    }
+	// Vertical backward coverage sweep and intersection check
+	ans := 0
+	rem = 0
+	for i := mn - 1; i >= 0; i-- {
+		if vert[i] == 1 {
+			if L > rem {
+				rem = L
+			}
+		}
+		if rem > 0 {
+			c := i / m
+			r := i % m
+			if horiz[r*n+c] == 1 {
+				ans++
+			}
+			rem--
+		}
+	}
 
-    return ans
+	return ans
 }
 ```
 
@@ -462,6 +461,7 @@ function countCells(grid: string[][], pattern: string): number {
     const mn = m * n;
     if (L > mn) return 0;
 
+    // 1. Compute KMP pi array for pattern
     const pi = new Int32Array(L);
     for (let i = 1, j = 0; i < L; ++i) {
         while (j > 0 && pattern.charCodeAt(i) !== pattern.charCodeAt(j)) {
@@ -473,6 +473,7 @@ function countCells(grid: string[][], pattern: string): number {
         pi[i] = j;
     }
 
+    // 2. Horizontal KMP stream
     const horiz = new Uint8Array(mn);
     let j = 0;
     for (let r = 0; r < m; ++r) {
@@ -492,6 +493,7 @@ function countCells(grid: string[][], pattern: string): number {
         }
     }
 
+    // Horizontal backward coverage sweep
     let rem = 0;
     for (let i = mn - 1; i >= 0; --i) {
         if (horiz[i] === 1) rem = Math.max(rem, L);
@@ -499,6 +501,7 @@ function countCells(grid: string[][], pattern: string): number {
         if (rem > 0) --rem;
     }
 
+    // 3. Vertical KMP stream
     const vert = new Uint8Array(mn);
     j = 0;
     for (let c = 0; c < n; ++c) {
@@ -518,6 +521,7 @@ function countCells(grid: string[][], pattern: string): number {
         }
     }
 
+    // Vertical backward coverage sweep and intersection check
     let ans = 0;
     rem = 0;
     for (let i = mn - 1; i >= 0; --i) {
@@ -551,6 +555,7 @@ var countCells = function (grid, pattern) {
     const mn = m * n;
     if (L > mn) return 0;
 
+    // 1. Compute KMP pi array for pattern
     const pi = new Int32Array(L);
     for (let i = 1, j = 0; i < L; ++i) {
         while (j > 0 && pattern.charCodeAt(i) !== pattern.charCodeAt(j)) {
@@ -562,6 +567,7 @@ var countCells = function (grid, pattern) {
         pi[i] = j;
     }
 
+    // 2. Horizontal KMP stream
     const horiz = new Uint8Array(mn);
     let j = 0;
     for (let r = 0; r < m; ++r) {
@@ -581,6 +587,7 @@ var countCells = function (grid, pattern) {
         }
     }
 
+    // Horizontal backward coverage sweep
     let rem = 0;
     for (let i = mn - 1; i >= 0; --i) {
         if (horiz[i] === 1) rem = Math.max(rem, L);
@@ -588,6 +595,7 @@ var countCells = function (grid, pattern) {
         if (rem > 0) --rem;
     }
 
+    // 3. Vertical KMP stream
     const vert = new Uint8Array(mn);
     j = 0;
     for (let c = 0; c < n; ++c) {
@@ -607,6 +615,7 @@ var countCells = function (grid, pattern) {
         }
     }
 
+    // Vertical backward coverage sweep and intersection check
     let ans = 0;
     rem = 0;
     for (let i = mn - 1; i >= 0; --i) {
@@ -635,6 +644,7 @@ public class Solution {
         int mn = m * n;
         if (L > mn) return 0;
 
+        // 1. Compute KMP pi array for pattern
         int[] pi = new int[L];
         for (int i = 1, j = 0; i < L; ++i) {
             while (j > 0 && pattern[i] != pattern[j]) {
@@ -646,25 +656,27 @@ public class Solution {
             pi[i] = j;
         }
 
+        // 2. Horizontal KMP stream
         byte[] horiz = new byte[mn];
-        int jStream = 0;
+        int j = 0;
         for (int r = 0; r < m; ++r) {
             int rOffset = r * n;
             for (int c = 0; c < n; ++c) {
                 char ch = grid[r][c];
-                while (jStream > 0 && ch != pattern[jStream]) {
-                    jStream = pi[jStream - 1];
+                while (j > 0 && ch != pattern[j]) {
+                    j = pi[j - 1];
                 }
-                if (ch == pattern[jStream]) {
-                    ++jStream;
+                if (ch == pattern[j]) {
+                    ++j;
                 }
-                if (jStream == L) {
+                if (j == L) {
                     horiz[rOffset + c] = 1;
-                    jStream = pi[jStream - 1];
+                    j = pi[j - 1];
                 }
             }
         }
 
+        // Horizontal backward coverage sweep
         int rem = 0;
         for (int i = mn - 1; i >= 0; --i) {
             if (horiz[i] == 1) rem = Math.Max(rem, L);
@@ -672,25 +684,27 @@ public class Solution {
             if (rem > 0) --rem;
         }
 
+        // 3. Vertical KMP stream
         byte[] vert = new byte[mn];
-        jStream = 0;
+        j = 0;
         for (int c = 0; c < n; ++c) {
             int cOffset = c * m;
             for (int r = 0; r < m; ++r) {
                 char ch = grid[r][c];
-                while (jStream > 0 && ch != pattern[jStream]) {
-                    jStream = pi[jStream - 1];
+                while (j > 0 && ch != pattern[j]) {
+                    j = pi[j - 1];
                 }
-                if (ch == pattern[jStream]) {
-                    ++jStream;
+                if (ch == pattern[j]) {
+                    ++j;
                 }
-                if (jStream == L) {
+                if (j == L) {
                     vert[cOffset + r] = 1;
-                    jStream = pi[jStream - 1];
+                    j = pi[j - 1];
                 }
             }
         }
 
+        // Vertical backward coverage sweep and intersection check
         int ans = 0;
         rem = 0;
         for (int i = mn - 1; i >= 0; --i) {

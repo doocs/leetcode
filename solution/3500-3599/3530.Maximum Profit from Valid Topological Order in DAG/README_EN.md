@@ -154,28 +154,11 @@ tags:
 
 > **Thinking**
 >
-> 1. **Rearrangement Inequality for Empty DAGs:**
->    If $E = \emptyset$, any permutation is a valid topological order. To maximize $\sum \text{score}[i] \times \text{pos}[i]$, we sort scores in non-decreasing order and assign positions $1, 2, \dots, n$ in $\mathcal{O}(n \log n)$ time.
+> The direct subset DP uses every bitmask as a state and tries all unprocessed vertices whose prerequisites are already included. With $n \le 22$, $2^n$ is already four million, so we cannot afford to treat masks that are not valid prefixes as states.
 >
-> 2. **Down-Sets (Ideals) of a Poset:**
->    Every prefix of nodes in a valid topological sort forms an **ideal / down-set** $S$ of the DAG: for every $u \in S$, all ancestors of $u$ must also belong to $S$.
->    Instead of iterating over all $2^n$ bitmasks, we only need to visit masks that represent valid down-sets.
+> A valid prefix is exactly a down-set of the DAG: if it contains $v$, it contains every ancestor of $v$. After renumbering the vertices by ancestor count, every ancestor sits at a lower bit; an implicit binary counter can then enumerate only down-sets, jumping from one to the next using the lowest unset bit and the maximal elements that must be kept. In each down-set, the last placed vertex must be a maximal element, so the transition tries removing each maximal element and adds its score times the new position.
 >
-> 3. **Topological Renumbering by Ancestor Count:**
->    Compute the transitive closure of prerequisites $\text{req}[u]$ for each node. If $u$ is an ancestor of $v$, then $\text{req}[u] \subsetneq \text{req}[v]$, so $|\text{req}[u]| < |\text{req}[v]|$.
->    By sorting nodes by their ancestor count $|\text{req}[u]|$, every node's prerequisites occupy lower bit positions than the node itself ($\text{rank}(u) < \text{rank}(v)$).
->
-> 4. **Direct Down-Set Carry Generation:**
->    We maintain the current down-set `visited` and its maximal elements `last` (which form an antichain).
->    At each step, we find the lowest unset bit $i = \text{ctz}(\sim \text{visited})$.
->    Any new down-set containing $i$ must also include $i$'s prerequisite closure $\text{deps}[i]$ as well as the prerequisite closure of any preserved higher maximal nodes `higher = last & (visited + 1)`.
->    Skipping directly to `visited = last | required[i]` bypasses all invalid masks that lack these required ancestors.
->
-> 5. **DP State Transition:**
->    Since `last` contains the maximal elements of `visited`, removing any node $j \in \text{last}$ leaves a valid sub-downset $\text{previous} = \text{visited} \setminus \{j\}$.
->    Because $j$ is placed at position $\text{pos} = \text{popcount}(\text{visited})$:
->    $$\text{dp}[\text{visited}] = \max_{j \in \text{last}} \big(\text{dp}[\text{visited} \setminus \{j\}] + \text{weight}[j] \times \text{pos}\big)$$
->    Since $\text{previous} < \text{visited}$ strictly holds in integer value, $\text{dp}[\text{previous}]$ is guaranteed to be already computed.
+> Sorting by ancestor count is what makes the prerequisite closure monotone in bit order, so the carry-style enumeration produces every down-set exactly once and in increasing bitmask order. When $E = \emptyset$, every permutation is valid; the rearrangement inequality says to sort the scores and assign them to positions $1, 2, \dots, n$ in that order.
 
 <!-- thinking:end -->
 
@@ -344,9 +327,9 @@ public:
             return profit;
         }
 
-        vector<uint32_t> req(n, 0);
+        vector<int> req(n, 0);
         for (const auto& e : edges) {
-            req[e[1]] |= (1U << e[0]);
+            req[e[1]] |= 1 << e[0];
         }
         for (int k = 0; k < n; ++k) {
             for (int i = 0; i < n; ++i) {
@@ -356,44 +339,45 @@ public:
             }
         }
 
-        vector<uint32_t> groups(n, 0);
+        vector<int> groups(n, 0);
         for (int i = 0; i < n; ++i) {
-            groups[std::popcount(req[i])] |= (1U << i);
+            groups[__builtin_popcount(req[i])] |= 1 << i;
         }
 
         vector<int> weight(n);
-        vector<uint32_t> deps(n, 0);
-        vector<uint32_t> bit(n, 0);
+        vector<int> deps(n, 0);
+        vector<int> bit(n, 0);
 
         int rank = 0;
         for (int count = 0; count < n; ++count) {
-            for (uint32_t x = groups[count]; x; x &= x - 1) {
-                int i = std::countr_zero(x);
-                bit[i] = (1U << rank);
+            for (int x = groups[count]; x != 0; x &= x - 1) {
+                int i = __builtin_ctz(x);
+                bit[i] = 1 << rank;
                 weight[rank] = score[i];
-                for (uint32_t y = req[i]; y; y &= y - 1) {
-                    deps[rank] |= bit[std::countr_zero(y)];
+                for (int y = req[i]; y != 0; y &= y - 1) {
+                    deps[rank] |= bit[__builtin_ctz(y)];
                 }
                 ++rank;
             }
         }
 
-        vector<int> dp(1U << n, 0);
-        uint32_t required[33] = {0};
-        const uint32_t all = (1U << n) - 1;
+        vector<int> dp(1 << n, 0);
+        int required[33] = {0};
+        const int all = (1 << n) - 1;
 
-        for (uint32_t visited = 0, last = 0; visited != all;) {
-            uint32_t i = std::countr_one(visited);
-            uint32_t higher = last & (visited + 1);
-            required[i] = deps[i] | required[std::countr_zero(higher)];
-            last = higher | (1U << i);
+        for (int visited = 0, last = 0; visited != all;) {
+            int i = __builtin_ctz(~visited);
+            int higher = last & (visited + 1);
+            int idx = higher ? __builtin_ctz(higher) : 32;
+            required[i] = deps[i] | required[idx];
+            last = higher | (1 << i);
             visited = last | required[i];
 
             int best = 0;
-            int pos = std::popcount(visited);
-            for (uint32_t x = last; x; x &= x - 1) {
-                uint32_t j = std::countr_zero(x);
-                uint32_t previous = visited ^ (1U << j);
+            int pos = __builtin_popcount(visited);
+            for (int x = last; x != 0; x &= x - 1) {
+                int j = __builtin_ctz(x);
+                int previous = visited ^ (1 << j);
                 best = max(best, dp[previous] + weight[j] * pos);
             }
             dp[visited] = best;
@@ -408,74 +392,74 @@ public:
 
 ```go
 func maxProfit(n int, edges [][]int, score []int) int {
-    if len(edges) == 0 {
-        sort.Ints(score)
-        profit := 0
-        for i, s := range score {
-            profit += s * (i + 1)
-        }
-        return profit
-    }
+	if len(edges) == 0 {
+		sort.Ints(score)
+		profit := 0
+		for i, s := range score {
+			profit += s * (i + 1)
+		}
+		return profit
+	}
 
-    req := make([]uint32, n)
-    for _, e := range edges {
-        req[e[1]] |= 1 << e[0]
-    }
-    for k := 0; k < n; k++ {
-        for i := 0; i < n; i++ {
-            if (req[i]>>k)&1 == 1 {
-                req[i] |= req[k]
-            }
-        }
-    }
+	req := make([]uint32, n)
+	for _, e := range edges {
+		req[e[1]] |= 1 << e[0]
+	}
+	for k := 0; k < n; k++ {
+		for i := 0; i < n; i++ {
+			if (req[i]>>k)&1 == 1 {
+				req[i] |= req[k]
+			}
+		}
+	}
 
-    groups := make([]uint32, n)
-    for i := 0; i < n; i++ {
-        groups[bits.OnesCount32(req[i])] |= 1 << i
-    }
+	groups := make([]uint32, n)
+	for i := 0; i < n; i++ {
+		groups[bits.OnesCount32(req[i])] |= 1 << i
+	}
 
-    weight := make([]int, n)
-    deps := make([]uint32, n)
-    bit := make([]uint32, n)
+	weight := make([]int, n)
+	deps := make([]uint32, n)
+	bit := make([]uint32, n)
 
-    rank := 0
-    for count := 0; count < n; count++ {
-        for x := groups[count]; x != 0; x &= x - 1 {
-            i := bits.TrailingZeros32(x)
-            bit[i] = 1 << rank
-            weight[rank] = score[i]
-            for y := req[i]; y != 0; y &= y - 1 {
-                deps[rank] |= bit[bits.TrailingZeros32(y)]
-            }
-            rank++
-        }
-    }
+	rank := 0
+	for count := 0; count < n; count++ {
+		for x := groups[count]; x != 0; x &= x - 1 {
+			i := bits.TrailingZeros32(x)
+			bit[i] = 1 << rank
+			weight[rank] = score[i]
+			for y := req[i]; y != 0; y &= y - 1 {
+				deps[rank] |= bit[bits.TrailingZeros32(y)]
+			}
+			rank++
+		}
+	}
 
-    dp := make([]int, 1<<n)
-    var required [33]uint32
-    all := uint32((1 << n) - 1)
+	dp := make([]int, 1<<n)
+	var required [33]uint32
+	all := uint32((1 << n) - 1)
 
-    for visited, last := uint32(0), uint32(0); visited != all; {
-        i := bits.TrailingZeros32(^visited)
-        higher := last & (visited + 1)
-        required[i] = deps[i] | required[bits.TrailingZeros32(higher)]
-        last = higher | (1 << i)
-        visited = last | required[i]
+	for visited, last := uint32(0), uint32(0); visited != all; {
+		i := bits.TrailingZeros32(^visited)
+		higher := last & (visited + 1)
+		required[i] = deps[i] | required[bits.TrailingZeros32(higher)]
+		last = higher | (1 << i)
+		visited = last | required[i]
 
-        best := 0
-        pos := bits.OnesCount32(visited)
-        for x := last; x != 0; x &= x - 1 {
-            j := bits.TrailingZeros32(x)
-            prev := visited ^ (1 << j)
-            val := dp[prev] + weight[j]*pos
-            if val > best {
-                best = val
-            }
-        }
-        dp[visited] = best
-    }
+		best := 0
+		pos := bits.OnesCount32(visited)
+		for x := last; x != 0; x &= x - 1 {
+			j := bits.TrailingZeros32(x)
+			prev := visited ^ (1 << j)
+			val := dp[prev] + weight[j]*pos
+			if val > best {
+				best = val
+			}
+		}
+		dp[visited] = best
+	}
 
-    return dp[all]
+	return dp[all]
 }
 ```
 
@@ -660,9 +644,6 @@ var maxProfit = function (n, edges, score) {
 #### C#
 
 ```cs
-using System;
-using System.Collections.Generic;
-using System.Numerics;
 
 public class Solution {
     public int MaxProfit(int n, int[][] edges, int[] score) {
