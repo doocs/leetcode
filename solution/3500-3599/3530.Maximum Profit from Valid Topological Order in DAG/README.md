@@ -150,15 +150,17 @@ tags:
 
 <!-- solution:start -->
 
-### 方法一
+### 方法一：偏序集向下集进位 DP 与拓扑重编号
 
 <!-- thinking:start -->
 
 > **思考**
 >
-> 合法拓扑序有指数多个，但 $n \le 22$，可用子集表示已处理的节点。利润是 $\textit{score}[i]$ 乘以处理位次。
+> 直接做子集 DP 时，每个位掩码都是状态，还要尝试所有前置条件已满足的未处理节点。 $n \le 22$ 时 $2^n$ 已有四百万，不能再把不是合法前缀的掩码也当作状态来枚举。
 >
-> 令 $f[S]$ 为已处理集合 $S$ 时的最大利润，枚举 $S$ 外入度（相对 $S$）为 $0$ 的点 $v$ 转移，乘子为 $|S|+1$。最终 $f[U]$ 即答案。
+> 合法前缀恰好是 DAG 的向下集：只要包含 $v$，就必须包含 $v$ 的全部祖先。按祖先数量对节点重新编号后，每个祖先都位于更低的比特；借助一个隐式二进制计数器，就能只枚举向下集，并利用最低未置位比特与必须保留的极大元素直接跳到下一个向下集。对每个向下集，最后加入的节点只能取自它的极大元素，因此状态转移就是枚举删去其中哪个极大元素，再加上它的分数与新位置之积。
+>
+> 按祖先数量排序使前置闭包在位序上保持单调，进位式枚举因此能按位掩码递增顺序不重不漏地生成全部向下集。当 $E = \emptyset$ 时任意排列都合法，由重排不等式，把分数升序排序后依次分配到位置 $1, 2, \dots, n$ 即可。
 
 <!-- thinking:end -->
 
@@ -194,30 +196,86 @@ tags:
 impl Solution {
     pub fn max_profit(n: i32, edges: Vec<Vec<i32>>, score: Vec<i32>) -> i32 {
         let n = n as usize;
-        let mut pre = vec![0usize; n];
-        for e in &edges {
-            pre[e[1] as usize] |= 1 << e[0];
+        if edges.is_empty() {
+            let mut score = score;
+            score.sort();
+            return score
+                .iter()
+                .enumerate()
+                .map(|(i, &s)| s * (i as i32 + 1))
+                .sum();
         }
-        let full = (1usize << n) - 1;
-        let mut f = vec![-1i32; 1 << n];
-        f[0] = 0;
-        for mask in 0..=full {
-            let cur = f[mask];
-            if cur == -1 {
-                continue;
-            }
-            let pos = mask.count_ones() as i32 + 1;
-            let mut rem = full ^ mask;
-            while rem != 0 {
-                let i = rem.trailing_zeros() as usize;
-                rem &= rem - 1;
-                if mask & pre[i] == pre[i] {
-                    let next = mask | (1 << i);
-                    f[next] = f[next].max(cur + score[i] * pos);
+
+        let mut req = vec![0u32; n];
+        for e in &edges {
+            req[e[1] as usize] |= 1 << e[0];
+        }
+        for k in 0..n {
+            for i in 0..n {
+                if (req[i] >> k) & 1 == 1 {
+                    req[i] |= req[k];
                 }
             }
         }
-        f[full]
+
+        let mut groups = vec![0u32; n];
+        for i in 0..n {
+            groups[req[i].count_ones() as usize] |= 1 << i;
+        }
+
+        let mut weight = vec![0i32; n];
+        let mut deps = vec![0u32; n];
+        let mut bit = vec![0u32; n];
+
+        let mut rank = 0;
+        for count in 0..n {
+            let mut x = groups[count];
+            while x != 0 {
+                let i = x.trailing_zeros() as usize;
+                x &= x - 1;
+                bit[i] = 1 << rank;
+                weight[rank] = score[i];
+                let mut y = req[i];
+                while y != 0 {
+                    let j = y.trailing_zeros() as usize;
+                    y &= y - 1;
+                    deps[rank] |= bit[j];
+                }
+                rank += 1;
+            }
+        }
+
+        let mut dp = vec![0i32; 1 << n];
+        let mut required = [0u32; 33];
+        let all = (1u32 << n) - 1;
+
+        let mut visited = 0u32;
+        let mut last = 0u32;
+        while visited != all {
+            let i = visited.trailing_ones() as usize;
+            let higher = last & (visited + 1);
+            let idx = if higher == 0 {
+                32
+            } else {
+                higher.trailing_zeros() as usize
+            };
+            required[i] = deps[i] | required[idx];
+            last = higher | (1 << i);
+            visited = last | required[i];
+
+            let mut best = 0;
+            let pos = visited.count_ones() as i32;
+            let mut x = last;
+            while x != 0 {
+                let j = x.trailing_zeros() as usize;
+                x &= x - 1;
+                let previous = visited ^ (1 << j);
+                best = best.max(dp[previous as usize] + weight[j] * pos);
+            }
+            dp[visited as usize] = best;
+        }
+
+        dp[all as usize]
     }
 }
 ```
