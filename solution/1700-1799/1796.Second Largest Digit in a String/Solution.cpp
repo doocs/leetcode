@@ -6,7 +6,8 @@ public:
             if (isdigit(c)) {
                 int v = c - '0';
                 if (v > a) {
-                    b = a, a = v;
+                    b = a;
+                    a = v;
                 } else if (v > b && v < a) {
                     b = v;
                 }
