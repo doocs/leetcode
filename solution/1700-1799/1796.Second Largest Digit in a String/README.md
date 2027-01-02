@@ -69,7 +69,7 @@ tags:
 
 我们定义 $a$ 和 $b$ 分别表示字符串中出现的最大数字和第二大数字，初始时 $a = b = -1$。
 
-遍历字符串 $s$，如果当前字符是数字，我们将其转换为数字 $v$，如果 $v \gt a$，说明 $v$ 是当前出现的最大数字，我们将 $b$ 更新为 $a$，并将 $a$ 更新为 $v$；如果 $v \lt a$，说明 $v$ 是当前出现的第二大数字，我们将 $b$ 更新为 $v$。
+遍历字符串 $s$，如果当前字符是数字，我们将其转换为数字 $v$，如果 $v \gt a$，说明 $v$ 是当前出现的最大数字，我们将 $b$ 更新为 $a$，并将 $a$ 更新为 $v$；如果 $b \lt v \lt a$，说明 $v$ 是当前出现的第二大数字，我们将 $b$ 更新为 $v$。
 
 遍历结束，返回 $b$ 即可。
 
@@ -127,7 +127,8 @@ public:
             if (isdigit(c)) {
                 int v = c - '0';
                 if (v > a) {
-                    b = a, a = v;
+                    b = a;
+                    a = v;
                 } else if (v > b && v < a) {
                     b = v;
                 }
@@ -161,19 +162,19 @@ func secondHighest(s string) int {
 
 ```ts
 function secondHighest(s: string): number {
-    let first = -1;
-    let second = -1;
+    let a = -1,
+        b = -1;
     for (const c of s) {
         if (c >= '0' && c <= '9') {
-            const num = c.charCodeAt(0) - '0'.charCodeAt(0);
-            if (first < num) {
-                [first, second] = [num, first];
-            } else if (first !== num && second < num) {
-                second = num;
+            const v = c.charCodeAt(0) - '0'.charCodeAt(0);
+            if (v > a) {
+                [a, b] = [v, a];
+            } else if (v > b && v < a) {
+                b = v;
             }
         }
     }
-    return second;
+    return b;
 }
 ```
 
@@ -182,20 +183,20 @@ function secondHighest(s: string): number {
 ```rust
 impl Solution {
     pub fn second_highest(s: String) -> i32 {
-        let mut first = -1;
-        let mut second = -1;
+        let mut a = -1;
+        let mut b = -1;
         for c in s.as_bytes() {
             if char::is_digit(*c as char, 10) {
-                let num = (c - b'0') as i32;
-                if first < num {
-                    second = first;
-                    first = num;
-                } else if num < first && second < num {
-                    second = num;
+                let v = (c - b'0') as i32;
+                if v > a {
+                    b = a;
+                    a = v;
+                } else if v > b && v < a {
+                    b = v;
                 }
             }
         }
-        second
+        b
     }
 }
 ```
@@ -204,20 +205,19 @@ impl Solution {
 
 ```c
 int secondHighest(char* s) {
-    int first = -1;
-    int second = -1;
-    for (int i = 0; s[i]; i++) {
+    int a = -1, b = -1;
+    for (int i = 0; s[i]; ++i) {
         if (isdigit(s[i])) {
-            int num = s[i] - '0';
-            if (num > first) {
-                second = first;
-                first = num;
-            } else if (num < first && second < num) {
-                second = num;
+            int v = s[i] - '0';
+            if (v > a) {
+                b = a;
+                a = v;
+            } else if (v > b && v < a) {
+                b = v;
             }
         }
     }
-    return second;
+    return b;
 }
 ```
 
@@ -252,13 +252,16 @@ int secondHighest(char* s) {
 ```python
 class Solution:
     def secondHighest(self, s: str) -> int:
-        mask = reduce(or_, (1 << int(c) for c in s if c.isdigit()), 0)
+        mask = 0
+        for c in s:
+            if c.isdigit():
+                mask |= 1 << int(c)
         cnt = 0
         for i in range(9, -1, -1):
             if (mask >> i) & 1:
                 cnt += 1
-            if cnt == 2:
-                return i
+                if cnt == 2:
+                    return i
         return -1
 ```
 
@@ -291,10 +294,16 @@ class Solution {
 public:
     int secondHighest(string s) {
         int mask = 0;
-        for (char& c : s)
-            if (isdigit(c)) mask |= 1 << c - '0';
-        for (int i = 9, cnt = 0; ~i; --i)
-            if (mask >> i & 1 && ++cnt == 2) return i;
+        for (char& c : s) {
+            if (isdigit(c)) {
+                mask |= 1 << (c - '0');
+            }
+        }
+        for (int i = 9, cnt = 0; i >= 0; --i) {
+            if (((mask >> i) & 1) == 1 && ++cnt == 2) {
+                return i;
+            }
+        }
         return -1;
     }
 };
